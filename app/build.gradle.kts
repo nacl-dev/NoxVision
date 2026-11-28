@@ -22,6 +22,13 @@ val uploadStoreFilePath = readSecret("UPLOAD_STORE_FILE")
 val uploadStorePassword = readSecret("UPLOAD_STORE_PASSWORD")
 val uploadKeyAlias = readSecret("UPLOAD_KEY_ALIAS")
 val uploadKeyPassword = readSecret("UPLOAD_KEY_PASSWORD")
+/**
+ * `-PpreviewBuild`: installable test build of the release variant (R8 on) for GitHub
+ * pre-releases. Signed with the debug key and installed as a separate app
+ * (`com.noxvision.app.preview`, "NoxVision Preview"), so it never replaces the Play version.
+ */
+val previewBuild = project.hasProperty("previewBuild")
+
 val hasUploadSigning = listOf(
     uploadStoreFilePath,
     uploadStorePassword,
@@ -51,10 +58,11 @@ android {
         applicationId = "com.noxvision.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
-        versionName = "2.0.1"
+        versionCode = 7
+        versionName = "2.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["appLabel"] = "@string/app_name"
 
         ndk {
             abiFilters.clear()
@@ -81,7 +89,12 @@ android {
 
     buildTypes {
         release {
-            if (hasUploadSigning) {
+            if (previewBuild) {
+                signingConfig = signingConfigs.getByName("debug")
+                applicationIdSuffix = ".preview"
+                versionNameSuffix = "-preview"
+                manifestPlaceholders["appLabel"] = "NoxVision Preview"
+            } else if (hasUploadSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
             isMinifyEnabled = true

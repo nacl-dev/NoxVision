@@ -1,135 +1,177 @@
-# NoxVision
+<h1 align="center">NoxVision</h1>
 
-Android companion app for [Guide Sensmart](https://guideir-thermal.com) thermal cameras. Connects over Wi-Fi via RTSP streaming and the camera HTTP REST API.
+<p align="center">
+  <b>Thermal live view and field companion for Guide Sensmart cameras on Android.</b><br>
+  Wi-Fi pairing, stable RTSP stream, camera control, red-light night mode and a hunting assistant that works offline.
+</p>
 
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)
-![Android 24+](https://img.shields.io/badge/Android-24%2B-3DDC84.svg?style=flat-square&logo=android)
-![Kotlin 2.2.10](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF.svg?style=flat-square)
-![Version 2.0.0](https://img.shields.io/badge/Version-2.0.0-blue.svg?style=flat-square)
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.noxvision.app"><img alt="Google Play" src="https://img.shields.io/badge/Google_Play-Download-0F9D58?style=flat-square&logo=googleplay&logoColor=white"></a>
+  <a href="https://github.com/nacl-dev/NoxVision/releases"><img alt="Releases" src="https://img.shields.io/github/v/release/nacl-dev/NoxVision?include_prereleases&style=flat-square&label=release"></a>
+  <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white">
+  <img alt="Kotlin 2.4" src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=flat-square&logo=kotlin&logoColor=white">
+  <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack_Compose-Material_3-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square"></a>
+</p>
 
-**[☕ Support NoxVision on Ko-fi](https://ko-fi.com/nacl_dev)**
+<p align="center">
+  <a href="https://ko-fi.com/nacl_dev">☕ Support on Ko-fi</a> ·
+  <a href="docs/FAQ.md">FAQ</a> ·
+  <a href="docs/device-reticle-support.md">Device reticle</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="PRIVACY_POLICY.md">Privacy</a> ·
+  <a href="https://github.com/nacl-dev/NoxVision/issues">Issues</a>
+</p>
 
-**[Google Play](https://play.google.com/store/apps/details?id=com.noxvision.app)** · [FAQ](docs/FAQ.md) · [Device Reticle Support](docs/device-reticle-support.md) · [Support NoxVision](docs/SUPPORT.md) · [Privacy Policy](PRIVACY_POLICY.md) · [Issues](https://github.com/nacl-dev/NoxVision/issues)
+<p align="center">
+  <img src="docs/screenshots/live.png" width="230" alt="Live view with HUD and blurred backdrop">
+  &nbsp;
+  <img src="docs/screenshots/live-redlight.png" width="230" alt="Live view in red-light mode">
+  &nbsp;
+  <img src="docs/screenshots/hunt.png" width="230" alt="Hunt overview with legal daytime, wind and stands">
+</p>
+<p align="center"><sub>Rendered from the app's UI tests with a simulated thermal image.</sub></p>
 
-![NoxVision live stream preview](docs/preview.gif)
+---
 
-## Overview
+## Highlights
 
-NoxVision provides live thermal streaming, camera controls, and field tools for Guide devices. It is an independent application — not affiliated with Guide Infrared or their official app — with its own UI, hunting assistant, on-device object detection, and offline maps.
-
-A focus of the project is **reliable camera connection**: one-tap WiFi pairing, stable RTSP streaming, and reconnect when returning to the app.
-
-The app is available on Google Play. End users should install from the store; GitHub builds are intended for development and troubleshooting.
+| | |
+| --- | --- |
+| **Live view built for the field** | Full-screen thermal stream with a HUD that fades out, large shutter and record buttons for gloved hands, zoom steps, and a blurred backdrop that fills the screen without stretching the 4:3 image. Portrait and landscape. |
+| **Red-light mode** | Turns the whole interface deep red to protect night vision. On, off, or automatically between sunset and sunrise. |
+| **Reliable connection** | One-tap pairing with the camera hotspot, step-by-step connection status with a specific error per step, and a stream that survives rotation and resumes after the app was in the background. |
+| **Camera control** | Palettes, brightness, contrast, hotspot, image enhancement, zoom, audio, NUC, thermal measurement settings and the camera's own reticle on supported models. |
+| **Hunting assistant** | Legal daytime per § 19 BJagdG, sun and moon, wind now and for the next hours, which stand suits the current wind, and the bag of the hunting year. |
+| **On-device AI** | Optional detection of people, vehicles and animals in the thermal image with a distance estimate. Runs fully on the phone. |
+| **Private by design** | No account, no cloud. Media, settings and hunting data stay on the device. |
 
 ## Features
 
-**Connection**
+### Live view and camera
 
-- In-app WiFi auto-connect to the camera hotspot (Android 10+; SSID and password stored in Settings → Connection)
-- Process-bound to the camera network so streaming and REST control use the same link
-- RTSP over TCP with tuned buffering for a stable live view in the field
-- Stream resumes automatically when the app returns to the foreground
+- RTSP live view over TCP from the camera hotspot (default `192.168.42.1`), letterboxed in the camera's aspect ratio
+- HUD with status, recording timer, zoom rail (1×–4×) and quick chips for palette, app reticle, AI detection, NUC and disconnect
+- Image sheet over the live view: palette, brightness, contrast, hotspot marker, image enhancement, backdrop on/off
+- Photos and video recordings, saved to the phone gallery; in-app gallery for phone and camera media
+- App crosshair overlay (four styles) and the hardware reticle on models that support it — see the [Device Reticle Support Guide](docs/device-reticle-support.md)
+- Thermal measurement settings: emissivity, distance, humidity, reflected temperature, NUC shutter
 
-**Streaming & camera control**
+<p align="center">
+  <img src="docs/screenshots/live-landscape.png" width="600" alt="Live view in landscape with tool rail and capture controls">
+</p>
 
-- RTSP live view from Guide camera hotspots (default `192.168.42.1`)
-- Palette, brightness, contrast, zoom, audio, and hotspot controls
-- Thermal measurement settings (emissivity, distance, humidity, NUC shutter)
-- Screenshots and video recording with in-app gallery
-- On-device AI object detection (optional)
+### Connection
 
-**Hunting assistant**
+- Joins the camera Wi-Fi from inside the app (Android 10+) and binds the app to it, so streaming and camera control use the same link
+- Connection screen shows each step (Wi-Fi, video stream) with a concrete error message and a retry button
+- Camera address and HTTP port can be changed; only local network addresses are accepted
+- The Wi-Fi password is stored encrypted with a key in the Android Keystore
 
-- Shot documentation and journal entries
-- Weather and hourly wind forecast via [Open-Meteo](https://open-meteo.com) (no API key; data CC BY 4.0)
-- Hunting calendar and season tracking
-- Offline maps, waypoints, and compass navigation
+### Hunting assistant
 
-**App crosshair**
+- **Today:** legal shooting time for hoofed game (1.5 h before sunrise to 1.5 h after sunset, wild boar excepted; state law may differ), sunrise, sunset and moon phase — calculated offline
+- **Wind:** current direction and speed, gusts, and an hourly wind timeline for the evening
+- **Stands for this wind:** each stand stores the wind directions it can be hunted with; the overview marks stands as good or unfavourable for the current wind
+- **Kill records:** date and time, game type and sex/age class, weight, position, stand, shot distance, calibre, game tag, Trichinella sample number, tracking flag, photo, notes; moon phase and weather are added automatically
+- **Bag list** per hunting year (1 April – 31 March) with CSV and PDF export
+- **Tracking (Nachsuche):** waypoints for the shot site, blood trail, last seen and recovery, with compass
+- **Hunting seasons** for the German federal states, **offline maps** with stands and waypoints
+- Weather from [Open-Meteo](https://open-meteo.com) — no API key; data licensed CC BY 4.0
 
-- Stream overlay crosshair (all supported models)
-- Hardware device reticle on models that support it — see [Device Reticle Support Guide](docs/device-reticle-support.md)
+<p align="center">
+  <img src="docs/screenshots/connect.png" width="230" alt="Connection screen with step status and error message">
+  &nbsp;
+  <img src="docs/screenshots/design-system.png" width="230" alt="NoxVision design system components">
+</p>
 
-**Localization:** German, English, French, Spanish, Italian, Dutch, Polish, Ukrainian
+### Languages
+
+German, English, French, Spanish, Italian, Dutch, Polish, Ukrainian.
 
 ## Supported cameras
 
 NoxVision targets Guide Sensmart thermal cameras. Compatibility varies by model and firmware.
 
+| Series | Examples | Notes |
+| --- | --- | --- |
+| TE | TE211M (primary test device), TE211, TE411, TE421 | Monoculars; TE211M has no hardware reticle |
+| C | C400, C640, C800 | Handheld |
+| D | D160, D192, D384, D400 | Industrial modules |
+| B | B160, B256, B320 | Entry-level modules |
+| PS | PS series | Compact models |
 
-| Series | Examples                                          | Notes                                      |
-| ------ | ------------------------------------------------- | ------------------------------------------ |
-| TE     | TE211M (primary test device), TE211, TE411, TE421 | Monoculars; TE211M has no hardware reticle |
-| C      | C400, C640, C800                                  | Handheld                                   |
-| D      | D160, D192, D384, D400                            | Industrial modules                         |
-| B      | B160, B256, B320                                  | Entry-level modules                        |
-| PS     | PS series                                         | Compact models                             |
+Cameras that expose RTSP at `192.168.42.1:8554` typically work for streaming. Advanced features depend on the model and firmware. See the [FAQ](docs/FAQ.md) for details.
 
+## Install
 
-Cameras that expose RTSP at `192.168.42.1:8554` typically work for streaming. Advanced features depend on the specific model and firmware. See the [FAQ](docs/FAQ.md) for details.
+| Channel | For | Package |
+| --- | --- | --- |
+| [Google Play](https://play.google.com/store/apps/details?id=com.noxvision.app) | Everyone | `com.noxvision.app` |
+| [GitHub pre-releases](https://github.com/nacl-dev/NoxVision/releases) | Testers | `com.noxvision.app.preview` |
 
-## Project status
+Preview builds install as **NoxVision Preview** next to the Play version, with their own settings and hunting data. They are release builds (R8) signed with a debug key, so Android asks to allow installing from your browser or file manager. Devices with a 64-bit ARM CPU (arm64-v8a) and Android 7.0 or newer are supported.
 
+## Build from source
 
-|                  |                                                                                             |
-| ---------------- | ------------------------------------------------------------------------------------------- |
-| **Version**      | 2.0.0 (`versionCode` 5)                                                                     |
-| **Distribution** | [Google Play](https://play.google.com/store/apps/details?id=com.noxvision.app) (production) |
-| **License**      | MIT                                                                                         |
+**Requirements:** JDK 21, Android SDK with platform 37. No API keys are needed.
 
+```bash
+git clone https://github.com/nacl-dev/NoxVision.git
+cd NoxVision
+./gradlew assembleDebug                      # debug APK
+./gradlew testDebugUnitTest lintDebug        # unit, Robolectric and screenshot tests, lint
+./gradlew assembleRelease -PpreviewBuild     # installable R8 preview build (debug-signed)
+```
 
+Store releases are signed with an upload key read from `local.properties` or environment variables (`UPLOAD_STORE_FILE`, `UPLOAD_STORE_PASSWORD`, `UPLOAD_KEY_ALIAS`, `UPLOAD_KEY_PASSWORD`).
 
+Screenshot tests write PNGs of the UI in both palettes to `app/build/outputs/screenshots/`. CI runs tests, lint and the release build on every pull request; pushing a tag like `v2.1.0-preview.1` publishes a preview APK as a GitHub pre-release.
+
+### Architecture
+
+```
+ui/            Compose screens (NoxApp shell, live/, hunting/, dialogs/), LiveViewModel
+ui/theme/      NoxTheme design tokens: colors (dark, red-light), type scale, spacing, shapes
+ui/components/ Reusable components: HUD chip, shutter, zoom rail, status stepper, bottom sheet
+camera/        CameraSession: LibVLC player, Wi-Fi request, REST client, recording
+network/       Camera Wi-Fi pairing (WifiNetworkSpecifier)
+hunting/       Room database (schema in app/schemas), weather, sun and moon, bag list logic
+detection/     LiteRT object detection
+```
+
+The camera session lives in the ViewModel, so the stream and a running recording survive rotation and other configuration changes. Room schemas are exported to `app/schemas/` and migrations are tested against them.
 
 ## Support NoxVision
 
-NoxVision is free and open source.
+NoxVision is free and open source. Because it talks directly to physical thermal cameras, development and compatibility testing need the actual hardware — and thermal cameras are expensive.
 
-Because NoxVision communicates directly with physical thermal cameras, continued development and compatibility testing require access to the actual hardware. Thermal cameras are expensive, and as an independent developer it is not practical to purchase every supported model personally.
+Community support helps fund cameras for compatibility testing, hardware for additional Guide models, Android test devices, and continued maintenance.
 
-Community support helps make it possible to acquire additional hardware for development, testing, debugging, and future compatibility.
+**[☕ Support NoxVision on Ko-fi](https://ko-fi.com/nacl_dev)** · more in [Hardware & Community Support](docs/SUPPORT.md)
 
-**Your support can help fund:**
-
-- Thermal cameras for compatibility testing
-- Hardware required to support additional Guide models
-- Android test devices and accessories
-- Development and testing infrastructure
-- Continued maintenance and new features
-
-
-
-### Support the project
-
-**[☕ Support NoxVision on Ko-fi](https://ko-fi.com/nacl_dev#)**
-
-For more information about community support and how future hardware priorities are determined, see the [Hardware & Community Support](docs/SUPPORT.md) page.
-
-NoxVision remains free and open source regardless of whether you contribute.
+NoxVision remains free and open source whether or not you contribute.
 
 ## Documentation
 
-- [FAQ](docs/FAQ.md) — downloads, compatibility, and troubleshooting
+- [FAQ](docs/FAQ.md) — downloads, compatibility, troubleshooting
 - [Device Reticle Support Guide](docs/device-reticle-support.md) — hardware reticle support and testing
-- [Support & Hardware Fund](docs/SUPPORT.md) — current development hardware goals and funding
+- [Support & Hardware Fund](docs/SUPPORT.md) — hardware goals and funding
+- [Changelog](CHANGELOG.md)
 - [Contributing Guide](CONTRIBUTING.md)
 - [Privacy Policy](PRIVACY_POLICY.md)
 
-
-
 ## Contributing
 
-Bug reports and feature requests: [GitHub Issues](https://github.com/nacl-dev/NoxVision/issues)
+Bug reports and feature requests: [GitHub Issues](https://github.com/nacl-dev/NoxVision/issues).
+Please include the camera model and firmware, Android device and version, NoxVision version, and the steps to reproduce.
 
-When reporting a bug, please include the camera model, firmware version, Android device, Android version, NoxVision version, and steps to reproduce the issue where possible.
-
-Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md)
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). Bundled fonts (Barlow Condensed, IBM Plex Mono) are licensed under the SIL Open Font License; weather data from Open-Meteo is licensed under CC BY 4.0.
 
 ## Disclaimer
 
-NoxVision is an independent open-source project and is **not affiliated with, endorsed by, or sponsored by Guide Sensmart / Guide Infrared**.
-
-Camera functionality can vary between models and firmware versions. Features described as experimental or model-dependent should be verified on the actual camera hardware.
+NoxVision is an independent open-source project and is **not affiliated with, endorsed by, or sponsored by Guide Sensmart / Guide Infrared**. Camera functionality varies between models and firmware versions; features marked experimental or model-dependent should be verified on the actual hardware. Hunting-law information in the app is guidance only and does not replace the law of your state.
