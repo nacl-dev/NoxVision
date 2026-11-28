@@ -98,7 +98,9 @@ fun SettingsScreen(
     nightModeAutoLocationKnown: Boolean = true,
     onNightModeChange: (NightMode) -> Unit = {},
     /** False when shown as a navigation tab: the main page then has no back arrow. */
-    showBackOnMain: Boolean = true
+    showBackOnMain: Boolean = true,
+    /** Opens the tip page; the entry is hidden when null. */
+    onShowSupport: (() -> Unit)? = null
 ) {
     var currentPage by rememberSaveable { mutableStateOf(SettingsPage.MAIN) }
 
@@ -161,7 +163,8 @@ fun SettingsScreen(
                 onShowLog = { showLogDialog = true },
                 onShowAbout = { showAboutDialog = true },
                 onShowWhatsNew = { showWhatsNewDialog = true },
-                onShowLanguage = { showLanguageDialog = true }
+                onShowLanguage = { showLanguageDialog = true },
+                onShowSupport = onShowSupport
             )
             SettingsPage.CONNECTION -> ConnectionSettingsPage(
                 paddingValues = paddingValues,
@@ -257,7 +260,8 @@ private fun MainSettingsPage(
     onShowLog: () -> Unit,
     onShowAbout: () -> Unit,
     onShowWhatsNew: () -> Unit,
-    onShowLanguage: () -> Unit
+    onShowLanguage: () -> Unit,
+    onShowSupport: (() -> Unit)?
 ) {
     Column(
         modifier = Modifier
@@ -269,6 +273,23 @@ private fun MainSettingsPage(
     ) {
         Spacer(modifier = Modifier.height(8.dp))
 
+        // Each row shows the current value, as in the design mockup.
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val connectionValue = "${CameraSettings.getWifiSsid(context)} · ${CameraSettings.getCameraIp(context)}"
+        val thermalValue = String.format(
+            androidx.compose.ui.platform.LocalConfiguration.current.locales[0],
+            "ε %.2f · %d m",
+            CameraSettings.getEmissivity(context),
+            CameraSettings.getDistance(context).toInt()
+        )
+        val nightModeValue = stringResource(R.string.night_mode_title) + " · " + stringResource(
+            when (CameraSettings.getNightMode(context)) {
+                NightMode.OFF -> R.string.night_mode_off
+                NightMode.ON -> R.string.night_mode_on
+                NightMode.AUTO -> R.string.night_mode_auto
+            }
+        )
+
         // ═══════════════════════════════════════════════════════════
         // HAUPTKATEGORIEN
         // ═══════════════════════════════════════════════════════════
@@ -276,7 +297,7 @@ private fun MainSettingsPage(
         SettingsCategoryCard(
             icon = Icons.Filled.Wifi,
             title = stringResource(R.string.connection),
-            subtitle = stringResource(R.string.connection_subtitle),
+            subtitle = connectionValue,
             onClick = onNavigateToConnection
         )
 
@@ -290,14 +311,14 @@ private fun MainSettingsPage(
         SettingsCategoryCard(
             icon = Icons.Filled.Thermostat,
             title = stringResource(R.string.thermal_settings),
-            subtitle = stringResource(R.string.thermal_settings_subtitle),
+            subtitle = thermalValue,
             onClick = onShowThermalSettings
         )
 
         SettingsCategoryCard(
             icon = Icons.Filled.AutoAwesome,
             title = stringResource(R.string.app_features),
-            subtitle = stringResource(R.string.app_features_subtitle),
+            subtitle = nightModeValue,
             onClick = onNavigateToAppFeatures
         )
 
@@ -307,6 +328,15 @@ private fun MainSettingsPage(
             subtitle = LocaleHelper.getSelectedLanguageDisplayName(),
             onClick = onShowLanguage
         )
+
+        if (onShowSupport != null) {
+            SettingsCategoryCard(
+                icon = Icons.Filled.Favorite,
+                title = stringResource(R.string.support_title),
+                subtitle = stringResource(R.string.support_menu_subtitle),
+                onClick = onShowSupport
+            )
+        }
 
         HorizontalDivider(
             color = NightColors.surface,

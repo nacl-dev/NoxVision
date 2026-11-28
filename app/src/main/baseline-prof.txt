@@ -1,0 +1,20 @@
+# Baseline profile for NoxVision: code on the start-up path and in the live view is compiled
+# ahead of time on install (ProfileInstaller also applies it to sideloaded APKs).
+# Library profiles (Compose, Navigation, Room, OkHttp) are merged in automatically by AGP.
+HSPLcom/noxvision/app/MainActivity;->**(**)**
+HSPLcom/noxvision/app/CameraSettings;->**(**)**
+HSPLcom/noxvision/app/data/SettingsStore**;->**(**)**
+HSPLcom/noxvision/app/util/SecretCipher;->**(**)**
+HSPLcom/noxvision/app/ui/NoxApp**;->**(**)**
+HSPLcom/noxvision/app/ui/LiveViewModel**;->**(**)**
+HSPLcom/noxvision/app/ui/NightModeSelection**;->**(**)**
+HSPLcom/noxvision/app/ui/theme/**;->**(**)**
+HSPLcom/noxvision/app/ui/components/**;->**(**)**
+HSPLcom/noxvision/app/ui/live/**;->**(**)**
+HSPLcom/noxvision/app/camera/**;->**(**)**
+HSPLcom/noxvision/app/network/**;->**(**)**
+HSPLcom/noxvision/app/hunting/sun/**;->**(**)**
+SPLcom/noxvision/app/CameraApiClient**;->**(**)**
+SPLcom/noxvision/app/ui/hunting/RevierOverview**;->**(**)**
+SPLcom/noxvision/app/hunting/HuntingDay**;->**(**)**
+Lcom/noxvision/app/**;

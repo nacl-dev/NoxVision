@@ -29,12 +29,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions workflow running unit tests, lint and the R8 release build on pushes and pull requests to `main`.
 - Robolectric screenshot tests that render the components in both palettes to `app/build/outputs/screenshots/`.
 
+- "Support NoxVision" page under More: three optional one-time tips via Google Play. No features are locked; after 20 live sessions a single, dismissible hint appears on the connection screen.
+- "What's new" dialog for 2.1.0, localised in all eight languages.
+
+- Latency to the camera in the live status chip ("LIVE · TE211M · 38 ms"), measured every 5 s with a TCP handshake.
+- "Not working? Connection help" link on the connection screen; FAQ section on connection problems.
+- Settings rows show the current value (Wi-Fi and IP, emissivity and distance, red-light mode).
+- Baseline profile and ProfileInstaller: start-up and live-view code is compiled ahead of time on install, including sideloaded APKs.
+
+### Removed
+- Feature bounty system (credits, voting, Play Integrity check). It was hidden and never finished.
+
 ### Planned
 - Improved AI model
 - Temperature measurement display overlay
 - Custom color palette support
 
 ### Changed
+- Recording uses the running live stream (LibVLC record) instead of a second RTSP session, so the camera serves only one client. If that is not possible, the old method is used as a fallback.
+- Map tiles that are not cached load over mobile data while the camera is connected, like the weather.
+- Wind force names (Beaufort scale) in the weather screen are translated into all eight languages.
+- Settings are stored in Jetpack DataStore. Existing settings are migrated automatically; reads stay in memory, writes go to disk in the background, and a damaged file no longer crashes the app.
+- Weather and hourly wind now come from MET Norway (Locationforecast 2.0, CC BY 4.0) instead of Open-Meteo, whose free tier is non-commercial only. No API key; sunrise and sunset are calculated offline.
 - Closer to the design mockups: true black background with graphite surfaces instead of blue-black; brightness and contrast as thin sliders in the image sheet; AI detections with a filled label ("Reh · 87 % · 64 m"); gallery button shows the latest photo; settings and disconnect as icons at the top right of the live view.
 - Version 2.1.0 (`versionCode` 7). README rewritten with current features, screenshots, install channels and build instructions.
 - Preview builds: `./gradlew assembleRelease -PpreviewBuild` produces an installable R8 build (`com.noxvision.app.preview`, "NoxVision Preview", debug-signed) that installs next to the Play version. Pushing a `v*-preview*` tag publishes it as a GitHub pre-release.

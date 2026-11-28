@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -61,7 +62,9 @@ data class StreamState(
     val isRecording: Boolean = false,
     /** [SystemClock.elapsedRealtime] when the current recording started. */
     val recordingStartedAt: Long? = null,
-    val deviceInfo: DeviceInfo? = null
+    val deviceInfo: DeviceInfo? = null,
+    /** Round trip to the camera in milliseconds, measured every few seconds while live. */
+    val latencyMs: Int? = null
 ) {
     /** A stream is open or being opened (the video surface should be shown). */
     val isPlaying: Boolean
@@ -167,13 +170,27 @@ class CameraSession(
     private var recording: Recording? = null
     private var released = false
 
-    private class Recording(val player: MediaPlayer, val file: File)
+    private sealed interface Recording {
+        /** The live player writes the stream it already receives into [directory]. */
+        class Inline(val directory: File) : Recording
+
+        /** Fallback: a second RTSP session writes to [file]. */
+        class Separate(val player: MediaPlayer, val file: File) : Recording
+    }
+
+    /** Completed with the file path once the live player has closed its recording. */
+    private var inlineRecordDone: CompletableDeferred<String?>? = null
+    private var latencyJob: Job? = null
+    private var cameraHost: String = ""
+    private var cameraPort: Int = 80
 
     // ==================== Configuration ====================
 
     private fun createApiClient(): CameraApiClient {
         val ip = CameraSettings.getCameraIp(appContext)
         rtspUrl = CameraSettings.getRtspUrl(ip)
+        cameraHost = ip
+        cameraPort = CameraSettings.getHttpPort(appContext)
         return CameraApiClient(CameraSettings.getBaseUrl(appContext, ip))
     }
 
@@ -291,6 +308,7 @@ class CameraSession(
         if (released) return
 
         stopRecording()
+        stopLatencyProbe()
         player.stop()
         wifi.disconnect()
         _state.update { it.copy(status = StreamStatus.IDLE, bufferPercent = 0f, error = null) }
@@ -303,8 +321,13 @@ class CameraSession(
                 if (it.status == StreamStatus.IDLE) it else it.copy(status = StreamStatus.OPENING)
             }
 
-            MediaPlayer.Event.Playing -> _state.update {
-                it.copy(status = StreamStatus.LIVE, bufferPercent = 0f, error = null)
+            MediaPlayer.Event.Playing -> {
+                _state.update { it.copy(status = StreamStatus.LIVE, bufferPercent = 0f, error = null) }
+                startLatencyProbe()
+            }
+
+            MediaPlayer.Event.RecordChanged -> if (!event.recording) {
+                inlineRecordDone?.complete(event.recordPath)
             }
 
             MediaPlayer.Event.Buffering -> _state.update {
@@ -318,29 +341,81 @@ class CameraSession(
             }
 
             MediaPlayer.Event.EncounteredError -> {
+                stopLatencyProbe()
                 AppLogger.log("Stream error reported by player", AppLogger.LogType.ERROR)
                 _state.update {
                     it.copy(status = StreamStatus.ERROR, error = StreamError.STREAM_FAILED, bufferPercent = 0f)
                 }
             }
 
-            MediaPlayer.Event.Stopped, MediaPlayer.Event.EndReached -> _state.update {
-                if (it.isPlaying) it.copy(status = StreamStatus.IDLE, bufferPercent = 0f) else it
+            MediaPlayer.Event.Stopped, MediaPlayer.Event.EndReached -> {
+                stopLatencyProbe()
+                inlineRecordDone?.complete(null)
+                _state.update {
+                    if (it.isPlaying) it.copy(status = StreamStatus.IDLE, bufferPercent = 0f) else it
+                }
             }
         }
+    }
+
+    // ==================== Latency ====================
+
+    /**
+     * Measures the round trip to the camera every few seconds with a TCP handshake on its
+     * HTTP port (no request is sent, so the camera has nothing to process).
+     */
+    private fun startLatencyProbe() {
+        if (latencyJob?.isActive == true) return
+        val host = cameraHost
+        val port = cameraPort
+        latencyJob = scope.launch {
+            while (true) {
+                val ms = withContext(Dispatchers.IO) { measureRoundTrip(host, port) }
+                _state.update { if (it.status == StreamStatus.LIVE || it.status == StreamStatus.BUFFERING) it.copy(latencyMs = ms) else it }
+                delay(LATENCY_INTERVAL_MS)
+            }
+        }
+    }
+
+    private fun stopLatencyProbe() {
+        latencyJob?.cancel()
+        latencyJob = null
+        _state.update { it.copy(latencyMs = null) }
     }
 
     // ==================== Recording ====================
 
     /**
-     * Record the camera stream to an MP4 file.
+     * Record the camera stream.
      *
-     * Uses a second RTSP session so the live view keeps running unchanged. Whether the
-     * camera accepts two clients should be verified per model; see the Phase 2 notes.
+     * The live player writes the packets it already receives to a file, so the camera keeps
+     * serving a single client. Only if that is not possible does a second RTSP session record.
      */
     override fun startRecording(): Boolean {
         if (released || recording != null || !_state.value.isPlaying) return false
 
+        val directory = File(
+            appContext.getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES) ?: appContext.cacheDir,
+            "rec_${System.currentTimeMillis()}"
+        )
+        val inline = directory.mkdirs() && runCatching { player.record(directory.absolutePath) }.getOrDefault(false)
+        recording = if (inline) {
+            inlineRecordDone = CompletableDeferred()
+            Recording.Inline(directory)
+        } else {
+            directory.delete()
+            startSeparateRecording()
+        }
+
+        _state.update { it.copy(isRecording = true, recordingStartedAt = SystemClock.elapsedRealtime()) }
+        AppLogger.log(
+            if (inline) "Recording started" else "Recording started (second stream)",
+            AppLogger.LogType.INFO
+        )
+        return true
+    }
+
+    private fun startSeparateRecording(): Recording.Separate {
         val file = createVideoFile(appContext)
         val recPlayer = MediaPlayer(libVLC)
         val media = Media(libVLC, Uri.parse(rtspUrl)).apply {
@@ -352,22 +427,50 @@ class CameraSession(
         recPlayer.media = media
         media.release()
         recPlayer.play()
-
-        recording = Recording(recPlayer, file)
-        _state.update { it.copy(isRecording = true, recordingStartedAt = SystemClock.elapsedRealtime()) }
-        AppLogger.log("Recording started", AppLogger.LogType.INFO)
-        return true
+        return Recording.Separate(recPlayer, file)
     }
 
     /**
-     * Stop a running recording, wait until the muxer has finished the file, then copy it to the
-     * gallery. Does nothing if no recording is running.
+     * Stop a running recording, wait until the file is complete, then copy it to the gallery.
+     * Does nothing if no recording is running.
      */
     override suspend fun stopRecording() {
         val current = recording ?: return
         recording = null
         _state.update { it.copy(isRecording = false, recordingStartedAt = null) }
 
+        val file: File? = when (current) {
+            is Recording.Inline -> {
+                val done = inlineRecordDone
+                runCatching { player.record(null) }
+                val path = withTimeoutOrNull(RECORDING_STOP_TIMEOUT_MS) { done?.await() }
+                inlineRecordDone = null
+                path?.let(::File)?.takeIf { it.exists() }
+                    ?: withContext(Dispatchers.IO) {
+                        current.directory.listFiles()?.filter { it.isFile }?.maxByOrNull { it.length() }
+                    }
+            }
+            is Recording.Separate -> {
+                stopSeparateRecording(current)
+                current.file
+            }
+        }
+
+        val sizeBytes = withContext(Dispatchers.IO) { file?.takeIf { it.exists() }?.length() ?: 0L }
+        if (file != null && sizeBytes > MIN_VIDEO_BYTES) {
+            withContext(Dispatchers.IO) { saveVideoToGallery(appContext, file) }
+            _events.tryEmit(SessionEvent.VideoSaved(sizeBytes / 1024))
+            AppLogger.log("Video saved (${sizeBytes / 1024} KB, ${file.extension})", AppLogger.LogType.SUCCESS)
+        } else {
+            _events.tryEmit(SessionEvent.VideoTooSmall)
+        }
+        withContext(Dispatchers.IO) {
+            file?.delete()
+            if (current is Recording.Inline) current.directory.deleteRecursively()
+        }
+    }
+
+    private suspend fun stopSeparateRecording(current: Recording.Separate) {
         val stopped = CompletableDeferred<Unit>()
         current.player.setEventListener { event ->
             when (event.type) {
@@ -385,20 +488,6 @@ class CameraSession(
         // The mp4 muxer writes its index when the stream output closes.
         withTimeoutOrNull(RECORDING_STOP_TIMEOUT_MS) { stopped.await() }
         current.player.release()
-
-        val file = current.file
-        val sizeBytes = withContext(Dispatchers.IO) { if (file.exists()) file.length() else 0L }
-        if (sizeBytes > MIN_VIDEO_BYTES) {
-            withContext(Dispatchers.IO) {
-                saveVideoToGallery(appContext, file)
-                file.delete()
-            }
-            _events.tryEmit(SessionEvent.VideoSaved(sizeBytes / 1024))
-            AppLogger.log("Video saved (${sizeBytes / 1024} KB)", AppLogger.LogType.SUCCESS)
-        } else {
-            withContext(Dispatchers.IO) { if (file.exists()) file.delete() }
-            _events.tryEmit(SessionEvent.VideoTooSmall)
-        }
     }
 
     // ==================== Lifecycle ====================
@@ -411,12 +500,15 @@ class CameraSession(
         if (released) return
         released = true
         connectionJob?.cancel()
-        recording?.let {
-            try {
-                it.player.stop()
-                it.player.release()
+        latencyJob?.cancel()
+        when (val current = recording) {
+            is Recording.Separate -> try {
+                current.player.stop()
+                current.player.release()
             } catch (_: Exception) {
             }
+            is Recording.Inline -> runCatching { player.record(null) }
+            null -> Unit
         }
         recording = null
         player.setEventListener(null)
@@ -428,5 +520,17 @@ class CameraSession(
     private companion object {
         const val RECORDING_STOP_TIMEOUT_MS = 3_000L
         const val MIN_VIDEO_BYTES = 1024L
+        const val LATENCY_INTERVAL_MS = 5_000L
     }
+}
+
+/** Duration of a TCP handshake with [host]:[port] in milliseconds, or null if it failed. */
+internal fun measureRoundTrip(host: String, port: Int, timeoutMs: Int = 1_500): Int? = try {
+    java.net.Socket().use { socket ->
+        val start = System.nanoTime()
+        socket.connect(java.net.InetSocketAddress(host, port), timeoutMs)
+        ((System.nanoTime() - start) / 1_000_000L).toInt()
+    }
+} catch (_: java.io.IOException) {
+    null
 }

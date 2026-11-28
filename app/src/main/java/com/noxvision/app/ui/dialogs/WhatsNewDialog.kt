@@ -80,7 +80,7 @@ fun WhatsNewDialog(onDismiss: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     WhatsNewRepository.features.forEach { feature ->
-                        WhatsNewItem(feature.title, feature.description)
+                        WhatsNewItem(stringResource(feature.title), stringResource(feature.description))
                     }
                 }
 

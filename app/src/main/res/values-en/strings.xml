@@ -387,7 +387,7 @@
     <string name="issue_thunderstorm">Thunderstorm</string>
     <string name="issue_heavy_rain">Heavy rain</string>
     <string name="hunting_conditions_good">Good hunting conditions</string>
-    <string name="weather_attribution">Weather data: Open-Meteo.com (CC BY 4.0)</string>
+    <string name="weather_attribution">Weather data: MET Norway (CC BY 4.0)</string>
     <string name="legal_daytime_title">Legal daytime for big game</string>
     <string name="legal_daytime_hint">Except wild boar. Per § 19 BJagdG (Germany); state law may differ.</string>
     <string name="wind_from">%1$s m/s from %2$s</string>
@@ -437,4 +437,51 @@
     <string name="share_log">Share</string>
     <string name="nuc_unsupported">This camera does not support NUC calibration from the app.</string>
     <string name="weather_no_internet">No internet: while connected to the camera, weather needs mobile data.</string>
+    <string name="tip_thanks">Thank you for your support!</string>
+    <string name="support_title">Support NoxVision</string>
+    <string name="support_text">NoxVision is free and ad-free. A one-time tip helps test more cameras and keep developing the app.</string>
+    <string name="support_supporter_thanks">Thank you for supporting NoxVision.</string>
+    <string name="support_unavailable">Tips are not available in this version. Install NoxVision from Google Play to support it.</string>
+    <string name="support_tip_small">Small thank-you</string>
+    <string name="support_tip_medium">A coffee</string>
+    <string name="support_tip_large">Generous</string>
+    <string name="support_uses_title">What your tip is used for</string>
+    <string name="support_use_cameras">Thermal cameras for compatibility testing</string>
+    <string name="support_use_models">Support for more Guide models</string>
+    <string name="support_use_devices">Android test devices and accessories</string>
+    <string name="support_use_maintenance">Maintenance and new features</string>
+    <string name="support_note_free">Tips unlock nothing. NoxVision stays free and open source.</string>
+    <string name="support_request_camera">Camera missing? Request it on GitHub</string>
+    <string name="support_menu_subtitle">A tip for more test cameras</string>
+    <string name="support_hint_text">Enjoying NoxVision? A small tip helps test more cameras.</string>
+    <string name="support_hint_action">Support</string>
+    <string name="support_hint_dismiss">Don’t show again</string>
+    <string name="whatsnew_design_title">New design</string>
+    <string name="whatsnew_design_text">Black design, full-screen live view and controls that hide by themselves. Switch between Live, Gallery, Hunt and More at the bottom.</string>
+    <string name="whatsnew_redlight_title">Red-light mode</string>
+    <string name="whatsnew_redlight_text">Turns the app red so your eyes stay adapted to the dark – automatically after sunset if you like.</string>
+    <string name="whatsnew_hunt_title">Hunt</string>
+    <string name="whatsnew_hunt_text">Legal daytime for big game, wind and wind forecast, stands that suit the current wind, and your bag for the hunting year.</string>
+    <string name="whatsnew_records_title">Kill records</string>
+    <string name="whatsnew_records_text">Date and time, stand, shot distance, calibre, game tag and Trichinella sample. Bag list per hunting year as CSV or PDF.</string>
+    <string name="whatsnew_connection_title">More reliable connection</string>
+    <string name="whatsnew_connection_text">The stream survives rotation, errors are explained step by step, and weather loads over mobile data while connected to the camera.</string>
+    <string name="whatsnew_setup_title">Setup and log</string>
+    <string name="whatsnew_setup_text">New first-run setup with Wi-Fi, password and IP. The system log can be copied and shared.</string>
+    <string-array name="beaufort_names">
+        <item>Calm</item>
+        <item>Light air</item>
+        <item>Light breeze</item>
+        <item>Gentle breeze</item>
+        <item>Moderate breeze</item>
+        <item>Fresh breeze</item>
+        <item>Strong breeze</item>
+        <item>Near gale</item>
+        <item>Gale</item>
+        <item>Strong gale</item>
+        <item>Storm</item>
+        <item>Violent storm</item>
+        <item>Hurricane force</item>
+    </string-array>
+    <string name="connect_help">Not working? Connection help</string>
 </resources>

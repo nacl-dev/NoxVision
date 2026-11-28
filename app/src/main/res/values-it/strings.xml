@@ -387,7 +387,7 @@
     <string name="issue_thunderstorm">Temporale</string>
     <string name="issue_heavy_rain">Pioggia forte</string>
     <string name="hunting_conditions_good">Buone condizioni di caccia</string>
-    <string name="weather_attribution">Dati meteo: Open-Meteo.com (CC BY 4.0)</string>
+    <string name="weather_attribution">Dati meteo: MET Norway (CC BY 4.0)</string>
     <string name="legal_daytime_title">Orario legale per gli ungulati</string>
     <string name="legal_daytime_hint">Escluso il cinghiale. Secondo il § 19 BJagdG (Germania); le leggi regionali possono variare.</string>
     <string name="wind_from">%1$s m/s da %2$s</string>
@@ -437,4 +437,51 @@
     <string name="share_log">Condividi</string>
     <string name="nuc_unsupported">Questa camera non supporta la calibrazione NUC dall’app.</string>
     <string name="weather_no_internet">Nessuna connessione: collegati alla camera, il meteo richiede i dati mobili.</string>
+    <string name="tip_thanks">Grazie per il tuo supporto!</string>
+    <string name="support_title">Sostieni NoxVision</string>
+    <string name="support_text">NoxVision è gratuita e senza pubblicità. Una mancia una tantum aiuta a testare altre camere e a sviluppare l’app.</string>
+    <string name="support_supporter_thanks">Grazie per sostenere NoxVision.</string>
+    <string name="support_unavailable">Le mance non sono disponibili in questa versione. Installa NoxVision da Google Play per sostenerla.</string>
+    <string name="support_tip_small">Piccolo grazie</string>
+    <string name="support_tip_medium">Un caffè</string>
+    <string name="support_tip_large">Generoso</string>
+    <string name="support_uses_title">A cosa serve la tua mancia</string>
+    <string name="support_use_cameras">Camere termiche per i test di compatibilità</string>
+    <string name="support_use_models">Supporto di altri modelli Guide</string>
+    <string name="support_use_devices">Dispositivi Android di test e accessori</string>
+    <string name="support_use_maintenance">Manutenzione e nuove funzioni</string>
+    <string name="support_note_free">La mancia non sblocca nulla. NoxVision resta gratuita e open source.</string>
+    <string name="support_request_camera">Manca la tua camera? Richiedila su GitHub</string>
+    <string name="support_menu_subtitle">Una mancia per altre camere di test</string>
+    <string name="support_hint_text">Ti piace NoxVision? Una piccola mancia aiuta a testare altre camere.</string>
+    <string name="support_hint_action">Sostieni</string>
+    <string name="support_hint_dismiss">Non mostrare più</string>
+    <string name="whatsnew_design_title">Nuovo design</string>
+    <string name="whatsnew_design_text">Design nero, immagine a schermo intero e comandi che si nascondono da soli. In basso: Live, Galleria, Caccia e Altro.</string>
+    <string name="whatsnew_redlight_title">Modalità luce rossa</string>
+    <string name="whatsnew_redlight_text">Colora l’app di rosso per mantenere gli occhi adattati al buio, se vuoi automaticamente dopo il tramonto.</string>
+    <string name="whatsnew_hunt_title">Caccia</string>
+    <string name="whatsnew_hunt_text">Orario legale per gli ungulati, vento e andamento, postazioni adatte al vento attuale e il carniere della stagione.</string>
+    <string name="whatsnew_records_title">Registro abbattimenti</string>
+    <string name="whatsnew_records_text">Data e ora, postazione, distanza di tiro, calibro, fascetta e campione trichina. Registro per stagione in CSV o PDF.</string>
+    <string name="whatsnew_connection_title">Connessione più stabile</string>
+    <string name="whatsnew_connection_text">Il flusso resta attivo ruotando lo schermo, gli errori sono spiegati passo per passo e il meteo usa i dati mobili con la camera collegata.</string>
+    <string name="whatsnew_setup_title">Configurazione e log</string>
+    <string name="whatsnew_setup_text">Nuova configurazione iniziale con Wi-Fi, password e IP. Il log di sistema si può copiare e condividere.</string>
+    <string-array name="beaufort_names">
+        <item>Calma</item>
+        <item>Bava di vento</item>
+        <item>Brezza leggera</item>
+        <item>Brezza tesa</item>
+        <item>Vento moderato</item>
+        <item>Vento teso</item>
+        <item>Vento fresco</item>
+        <item>Vento forte</item>
+        <item>Burrasca</item>
+        <item>Burrasca forte</item>
+        <item>Tempesta</item>
+        <item>Fortunale</item>
+        <item>Uragano</item>
+    </string-array>
+    <string name="connect_help">Non funziona? Aiuto per la connessione</string>
 </resources>

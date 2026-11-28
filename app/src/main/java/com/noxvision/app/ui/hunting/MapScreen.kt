@@ -179,8 +179,7 @@ fun MapScreen(
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
-                    MapView(ctx).apply {
-                        setTileSource(mapManager.getTileSource())
+                    mapManager.createMapView(ctx).apply {
                         setMultiTouchControls(true)
                         controller.setZoom(OfflineMapManager.DEFAULT_ZOOM)
                         controller.setCenter(OfflineMapManager.DEFAULT_CENTER)

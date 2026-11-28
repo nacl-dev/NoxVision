@@ -56,6 +56,7 @@ import com.noxvision.app.isKnownReticleUnsupported
 import com.noxvision.app.getCapabilities
 import com.noxvision.app.ui.dialogs.GalleryScreen
 import com.noxvision.app.ui.onboarding.OnboardingScreen
+import com.noxvision.app.ui.support.SupportScreen
 import com.noxvision.app.ui.dialogs.WhatsNewDialog
 import com.noxvision.app.ui.hunting.HuntingHubScreen
 import com.noxvision.app.ui.live.LiveScreen
@@ -81,6 +82,9 @@ data object MoreRoute
 
 @Serializable
 data object ThermalRoute
+
+@Serializable
+data object SupportRoute
 
 private data class TopLevelTab(
     val route: Any,
@@ -128,7 +132,8 @@ fun NoxApp(viewModel: LiveViewModel) {
     val destination = backStackEntry?.destination
     val onLive = destination?.hasRoute(LiveRoute::class) == true
     val onThermal = destination?.hasRoute(ThermalRoute::class) == true
-    val showNavigationBar = !onThermal && !(onLive && isLandscape)
+    val onSupport = destination?.hasRoute(SupportRoute::class) == true
+    val showNavigationBar = !onThermal && !onSupport && !(onLive && isLandscape)
 
     // First start: full-screen setup (camera Wi-Fi, IP, features) instead of the old dialog.
     var showOnboarding by rememberSaveable { mutableStateOf(CameraSettings.isFirstRun(context)) }
@@ -177,7 +182,8 @@ fun NoxApp(viewModel: LiveViewModel) {
                     onOpenGallery = { navController.navigateToTab(GalleryRoute) },
                     onOpenSettings = { navController.navigateToTab(MoreRoute) },
                     onMediaSaved = { galleryRefreshKey++ },
-                    mediaRefreshKey = galleryRefreshKey
+                    mediaRefreshKey = galleryRefreshKey,
+                    onOpenSupport = { navController.navigate(SupportRoute) }
                 )
             }
             composable<GalleryRoute> {
@@ -238,8 +244,12 @@ fun NoxApp(viewModel: LiveViewModel) {
                     nightMode = nightMode,
                     nightModeAutoLocationKnown = autoNightLocationKnown,
                     onNightModeChange = selectNightMode,
-                    showBackOnMain = false
+                    showBackOnMain = false,
+                    onShowSupport = { navController.navigate(SupportRoute) }
                 )
+            }
+            composable<SupportRoute> {
+                SupportScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
             }
             composable<ThermalRoute> {
                 val deviceInfo = stream.deviceInfo
@@ -302,6 +312,8 @@ private fun AppSideEffects(viewModel: LiveViewModel, onMediaSaved: () -> Unit, f
 
     LaunchedEffect(Unit) {
         AppLogger.log("App gestartet", AppLogger.LogType.INFO)
+        // Finish tips that were paid while the app was closed, so Play does not refund them.
+        viewModel.startTipJar()
         if (!firstRun) {
             val lastVersion = CameraSettings.getLastVersionCode(context)
             if (lastVersion != -1 && lastVersion < currentVersionCode) {

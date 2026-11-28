@@ -73,9 +73,18 @@ Any Guide camera that exposes RTSP at **`192.168.42.1:8554`** (default) will typ
 ## How do I connect NoxVision to my camera?
 
 1. Power on the camera and enable its WiFi hotspot.
-2. In NoxVision, open **Settings → Connection** and enter the camera SSID and password (from the sticker on the device).
-3. Enable **Auto connect** if you want the app to join the hotspot when starting a stream.
-4. Tap play on the live stream screen — the app connects to `192.168.42.1` by default (IP configurable in Settings → Connection).
+2. On first launch, the setup asks for the camera WiFi name (SSID), its password (from the sticker on the device) and the camera IP (`192.168.42.1` by default). You can change them later under **More → Connection**.
+3. Open the **Live** tab and tap **Connect**. On Android 10+ the app joins the hotspot itself; on older versions, join it in the system WiFi settings first.
+
+The connection screen shows each step (WiFi, video stream) and what failed.
+
+### Connection does not work
+
+- **WiFi step fails:** check SSID and password under **More → Connection**. Android shows a system dialog the first time; it must be confirmed. Move closer to the camera and make sure its hotspot is on.
+- **Video stream fails:** check the camera IP. Only one app should use the camera at a time, so close the official Guide app.
+- **Stream stops when you turn the phone or switch apps:** it resumes when you return. If not, tap **Retry**.
+- **Weather or maps while connected:** the camera hotspot has no internet. NoxVision loads weather and map tiles over mobile data, so mobile data must be on.
+- Still stuck? Open **More → System Log**, copy or share the log and attach it to a [GitHub issue](https://github.com/nacl-dev/NoxVision/issues).
 
 ### Why is connection a focus in NoxVision?
 
@@ -96,23 +105,11 @@ USB on most Guide monoculars (including TE211M) is primarily for **charging**. L
 
 The **Hunting & Field Assistant** (hunt log, weather, maps, waypoints, and more) is an **optional feature** and is **disabled by default**.
 
-There is **no Hunting Assistant button on the home screen** anymore. To use it:
+To use it:
 
-1. Open **Settings** (gear icon on the live stream screen)
-2. Go to **App Features**
-3. Turn on **Enable Hunting Assistant**
-4. Tap the **Hunting Assistant** card to open the hub
-5. Optionally set your **country profile** for hunting season data
-
-### The app says hunting features are available, but I can't find them / a button is grayed out
-
-If the [Play Store listing](https://play.google.com/store/apps/details?id=com.noxvision.app) or in-app text mentions hunting tools but you don't see a button on the main screen, that's expected: the feature must be **enabled first** under **Settings → App Features**.
-
-After you turn on **Enable Hunting Assistant**, the hub card and country profile appear in that same section. Until then, hunting features are simply not available — not because your camera is unsupported.
-
-**New installation:** Hunting Assistant is off by default. You can also opt in during the first-launch welcome dialog.
-
-**Existing users** who had the feature enabled before this change keep it active, but open it only through **Settings → App Features** (no longer from the home screen).
+1. Turn it on in the first-launch setup, or later under **More → App features → Enable Hunting Assistant**
+2. A **Hunt** tab appears in the bottom navigation: legal daytime, wind, stands for the current wind and your bag for the hunting year
+3. Optionally set your **country profile** for hunting season data
 
 ## Where can I download NoxVision?
 

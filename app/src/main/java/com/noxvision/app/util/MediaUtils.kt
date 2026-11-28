@@ -152,9 +152,18 @@ fun createVideoFile(context: Context): File {
 suspend fun saveVideoToGallery(context: Context, file: File) {
     withContext(Dispatchers.IO) {
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-        val filename = "VID_$timestamp.mp4"
+        // LibVLC picks the container when recording the live stream (usually MPEG-TS or MP4).
+        val extension = file.extension.lowercase(Locale.US).ifEmpty { "mp4" }
+        val mime = when (extension) {
+            "ts" -> "video/mp2t"
+            "mkv" -> "video/x-matroska"
+            "mov" -> "video/quicktime"
+            "mpg", "ps" -> "video/mpeg"
+            else -> "video/mp4"
+        }
+        val filename = "VID_$timestamp.$extension"
 
-        val contentValues = createMediaContentValues(filename, "video/mp4")
+        val contentValues = createMediaContentValues(filename, mime)
 
         val uri =
             context.contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, contentValues)

@@ -388,7 +388,7 @@
     <string name="issue_thunderstorm">Tormenta</string>
     <string name="issue_heavy_rain">Lluvia intensa</string>
     <string name="hunting_conditions_good">Buenas condiciones de caza</string>
-    <string name="weather_attribution">Datos meteorológicos: Open-Meteo.com (CC BY 4.0)</string>
+    <string name="weather_attribution">Datos meteorológicos: MET Norway (CC BY 4.0)</string>
     <string name="legal_daytime_title">Horario legal para caza mayor</string>
     <string name="legal_daytime_hint">Excepto jabalí. Según el § 19 BJagdG (Alemania); la ley regional puede variar.</string>
     <string name="wind_from">%1$s m/s del %2$s</string>
@@ -438,4 +438,51 @@
     <string name="share_log">Compartir</string>
     <string name="nuc_unsupported">Esta cámara no admite la calibración NUC desde la app.</string>
     <string name="weather_no_internet">Sin internet: conectado a la cámara, el tiempo necesita datos móviles.</string>
+    <string name="tip_thanks">¡Gracias por tu apoyo!</string>
+    <string name="support_title">Apoyar NoxVision</string>
+    <string name="support_text">NoxVision es gratis y sin anuncios. Una propina única ayuda a probar más cámaras y a seguir desarrollando la app.</string>
+    <string name="support_supporter_thanks">Gracias por apoyar NoxVision.</string>
+    <string name="support_unavailable">Las propinas no están disponibles en esta versión. Instala NoxVision desde Google Play para apoyarlo.</string>
+    <string name="support_tip_small">Pequeño agradecimiento</string>
+    <string name="support_tip_medium">Un café</string>
+    <string name="support_tip_large">Generoso</string>
+    <string name="support_uses_title">Para qué se usa tu propina</string>
+    <string name="support_use_cameras">Cámaras térmicas para pruebas de compatibilidad</string>
+    <string name="support_use_models">Compatibilidad con más modelos Guide</string>
+    <string name="support_use_devices">Dispositivos Android de prueba y accesorios</string>
+    <string name="support_use_maintenance">Mantenimiento y nuevas funciones</string>
+    <string name="support_note_free">La propina no desbloquea nada. NoxVision sigue siendo gratis y de código abierto.</string>
+    <string name="support_request_camera">¿Falta tu cámara? Pídela en GitHub</string>
+    <string name="support_menu_subtitle">Una propina para más cámaras de prueba</string>
+    <string name="support_hint_text">¿Te gusta NoxVision? Una pequeña propina ayuda a probar más cámaras.</string>
+    <string name="support_hint_action">Apoyar</string>
+    <string name="support_hint_dismiss">No volver a mostrar</string>
+    <string name="whatsnew_design_title">Nuevo diseño</string>
+    <string name="whatsnew_design_text">Diseño negro, imagen a pantalla completa y controles que se ocultan solos. Abajo cambias entre En vivo, Galería, Caza y Más.</string>
+    <string name="whatsnew_redlight_title">Modo luz roja</string>
+    <string name="whatsnew_redlight_text">Pone la app en rojo para que tus ojos sigan adaptados a la oscuridad, automáticamente tras la puesta de sol si quieres.</string>
+    <string name="whatsnew_hunt_title">Caza</string>
+    <string name="whatsnew_hunt_text">Horario legal para caza mayor, viento y su evolución, puestos adecuados al viento actual y tus capturas de la temporada.</string>
+    <string name="whatsnew_records_title">Registro de capturas</string>
+    <string name="whatsnew_records_text">Fecha y hora, puesto, distancia de tiro, calibre, precinto y muestra de triquina. Lista por temporada en CSV o PDF.</string>
+    <string name="whatsnew_connection_title">Conexión más estable</string>
+    <string name="whatsnew_connection_text">El vídeo sigue al girar el móvil, los errores se explican paso a paso y el tiempo carga por datos móviles con la cámara conectada.</string>
+    <string name="whatsnew_setup_title">Configuración y registro</string>
+    <string name="whatsnew_setup_text">Nueva configuración inicial con Wi-Fi, contraseña e IP. El registro del sistema se puede copiar y compartir.</string>
+    <string-array name="beaufort_names">
+        <item>Calma</item>
+        <item>Ventolina</item>
+        <item>Flojito</item>
+        <item>Flojo</item>
+        <item>Bonancible</item>
+        <item>Fresquito</item>
+        <item>Fresco</item>
+        <item>Frescachón</item>
+        <item>Temporal</item>
+        <item>Temporal fuerte</item>
+        <item>Temporal duro</item>
+        <item>Temporal muy duro</item>
+        <item>Huracán</item>
+    </string-array>
+    <string name="connect_help">¿No funciona? Ayuda con la conexión</string>
 </resources>

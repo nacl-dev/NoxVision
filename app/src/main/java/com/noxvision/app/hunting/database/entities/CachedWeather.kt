@@ -23,7 +23,7 @@ data class CachedWeather(
     val icon: String,
     val sunrise: Long,
     val sunset: Long,
-    /** Hourly wind/temperature forecast as JSON (schema v2, Open-Meteo). Empty if unknown. */
+    /** Hourly wind/temperature forecast as JSON (schema v2). Empty if unknown. */
     @ColumnInfo(defaultValue = "") val hourlyJson: String = ""
 ) {
     fun isExpired(maxAgeMinutes: Int = 30): Boolean {

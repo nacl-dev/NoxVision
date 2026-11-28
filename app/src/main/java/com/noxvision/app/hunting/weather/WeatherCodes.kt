@@ -5,13 +5,42 @@ import com.noxvision.app.R
 import com.noxvision.app.hunting.database.entities.CachedWeather
 
 /**
- * WMO weather interpretation codes as delivered by Open-Meteo. The cached [CachedWeather.icon]
+ * WMO weather interpretation codes (MET Norway symbols are mapped onto them). The cached [CachedWeather.icon]
  * holds a key "wmo:<code>:<d|n>"; texts are resolved at display time in the app language.
  */
 object WeatherCodes {
     private const val PREFIX = "wmo:"
 
     fun iconKey(code: Int, isDay: Boolean): String = "$PREFIX$code:${if (isDay) "d" else "n"}"
+
+    /**
+     * Maps a MET Norway symbol code ("lightrainshowers_night", "heavysnow", …) to the WMO code
+     * used for icons, texts and hunting hints. Unknown or missing symbols count as overcast.
+     */
+    fun fromMetSymbol(symbol: String?): Int {
+        val base = symbol?.substringBefore('_') ?: return 3
+        return when {
+            "thunder" in base -> 95
+            base == "clearsky" -> 0
+            base == "fair" -> 1
+            base == "partlycloudy" -> 2
+            base == "cloudy" -> 3
+            base == "fog" -> 45
+            "sleet" in base -> if (base.startsWith("heavy")) 67 else 66
+            base == "heavysnowshowers" -> 86
+            "snowshowers" in base -> 85
+            base == "heavysnow" -> 75
+            base == "lightsnow" -> 71
+            base == "snow" -> 73
+            base == "heavyrainshowers" -> 82
+            base == "rainshowers" -> 81
+            base == "lightrainshowers" -> 80
+            base == "heavyrain" -> 65
+            base == "rain" -> 63
+            base == "lightrain" -> 61
+            else -> 3
+        }
+    }
 
     /** WMO code from a stored icon key, or null for legacy (OpenWeather) keys. */
     fun codeOf(iconKey: String): Int? =

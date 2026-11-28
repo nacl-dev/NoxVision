@@ -4,88 +4,115 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.TimeZone
 
 class WeatherApiClientTest {
 
     private val client = WeatherApiClient()
+    private val berlin = TimeZone.getTimeZone("Europe/Berlin")
 
-    // Shape of an Open-Meteo /v1/forecast response with timeformat=unixtime (trimmed).
+    // Shape of a MET Norway Locationforecast 2.0 "complete" response (trimmed).
     private val sample = """
         {
-          "latitude": 52.52, "longitude": 13.42, "utc_offset_seconds": 3600, "timezone": "Europe/Berlin",
-          "current": {
-            "time": 1764342000, "interval": 900,
-            "temperature_2m": 3.4, "apparent_temperature": 0.2, "relative_humidity_2m": 88,
-            "pressure_msl": 1016.4, "wind_speed_10m": 3.2, "wind_direction_10m": 231,
-            "wind_gusts_10m": 7.9, "cloud_cover": 100, "visibility": 18240.0,
-            "weather_code": 61, "is_day": 0
-          },
-          "hourly": {
-            "time": [1764338400, 1764342000, 1764345600, 1764349200],
-            "temperature_2m": [3.6, 3.4, 3.1, null],
-            "wind_speed_10m": [3.0, 3.2, 3.5, 3.9],
-            "wind_direction_10m": [228, 231, 240, 250],
-            "precipitation_probability": [40, 55, 60, 35]
-          },
-          "daily": {
-            "time": [1764284400, 1764370800],
-            "sunrise": [1764311580, 1764398040],
-            "sunset": [1764341220, 1764427560]
+          "type": "Feature",
+          "geometry": { "type": "Point", "coordinates": [13.4, 52.52, 40] },
+          "properties": {
+            "meta": { "updated_at": "2026-11-28T14:31:10Z", "units": {} },
+            "timeseries": [
+              { "time": "2026-11-28T14:00:00Z", "data": {
+                  "instant": { "details": { "air_temperature": 3.6, "wind_speed": 3.0, "wind_from_direction": 228.0 } },
+                  "next_1_hours": { "summary": { "symbol_code": "cloudy" }, "details": { "probability_of_precipitation": 40.0 } } } },
+              { "time": "2026-11-28T15:00:00Z", "data": {
+                  "instant": { "details": {
+                    "air_pressure_at_sea_level": 1016.4, "air_temperature": 3.4, "cloud_area_fraction": 100.0,
+                    "fog_area_fraction": 0.0, "relative_humidity": 88.1, "wind_from_direction": 231.2,
+                    "wind_speed": 3.2, "wind_speed_of_gust": 7.9 } },
+                  "next_1_hours": { "summary": { "symbol_code": "lightrain_night" }, "details": { "probability_of_precipitation": 55.0 } } } },
+              { "time": "2026-11-28T16:00:00Z", "data": {
+                  "instant": { "details": { "air_temperature": 3.1, "wind_speed": 3.5, "wind_from_direction": 240.0 } },
+                  "next_1_hours": { "summary": { "symbol_code": "rain" }, "details": { "probability_of_precipitation": 60.0 } } } },
+              { "time": "2026-11-28T17:00:00Z", "data": {
+                  "instant": { "details": { "wind_speed": 3.9, "wind_from_direction": 250.0 } } } }
+            ]
           }
         }
     """.trimIndent()
 
-    // 2025-11-28 15:00 UTC, between the first and second hourly entries' validity
-    private val now = 1764342000_000L
+    // 2026-11-28 15:20 UTC
+    private val now = 1795879200_000L
 
     @Test
-    fun parsesCurrentConditions() {
-        val w = client.parse(sample, 52.52, 13.42, now)
+    fun parsesCurrentConditionsFromTheRunningHour() {
+        val w = client.parse(sample, 52.52, 13.40, now, berlin)
         assertEquals(3.4, w.temperature, 0.001)
-        assertEquals(0.2, w.feelsLike, 0.001)
         assertEquals(88, w.humidity)
         assertEquals(1016, w.pressure)
         assertEquals(3.2, w.windSpeed, 0.001)
         assertEquals(231, w.windDirection)
         assertEquals(7.9, w.windGust!!, 0.001)
-        assertEquals(18240, w.visibility)
+        assertEquals(100, w.cloudiness)
+        assertEquals(10_000, w.visibility)
         assertEquals("wmo:61:n", w.icon)
-        assertEquals(61, WeatherCodes.codeOf(w.icon))
     }
 
     @Test
-    fun takesTodaysSunTimesInMillis() {
-        val w = client.parse(sample, 52.52, 13.42, now)
-        assertEquals(1764311580_000L, w.sunrise)
-        assertEquals(1764341220_000L, w.sunset)
+    fun feelsLikeUsesWindChillBelowTenDegrees() {
+        val w = client.parse(sample, 52.52, 13.40, now, berlin)
+        assertTrue("feels colder than air", w.feelsLike < w.temperature)
+        assertEquals(20.0, client.windChill(20.0, 5.0), 0.0)
+        assertEquals(5.0, client.windChill(5.0, 0.5), 0.0)
+    }
+
+    @Test
+    fun sunTimesAreComputedForToday() {
+        val w = client.parse(sample, 52.52, 13.40, now, berlin)
+        assertTrue(w.sunrise in (now - 12 * 3_600_000L)..now)
+        assertTrue(w.sunset in w.sunrise..(w.sunrise + 12 * 3_600_000L))
     }
 
     @Test
     fun keepsHourlyForecastFromTheCurrentHourAndSkipsGaps() {
-        val w = client.parse(sample, 52.52, 13.42, now)
+        val w = client.parse(sample, 52.52, 13.40, now, berlin)
         val hourly = client.decodeHourly(w)
-        // 14:00 is within the last hour (kept), the entry with null temperature is skipped.
-        assertEquals(listOf(1764338400_000L, 1764342000_000L, 1764345600_000L), hourly.map { it.time })
+        // 14:00 is the hour before (kept), the 17:00 entry has no temperature and is skipped.
+        assertEquals(listOf(1795874400_000L, 1795878000_000L, 1795881600_000L), hourly.map { it.time })
         assertEquals(240, hourly.last().windDirection)
         assertEquals(60, hourly.last().precipitationProbability)
     }
 
     @Test
+    fun fogMeansPoorVisibility() {
+        val foggy = sample.replace("\"fog_area_fraction\": 0.0", "\"fog_area_fraction\": 80.0")
+        assertEquals(800, client.parse(foggy, 52.52, 13.40, now, berlin).visibility)
+    }
+
+    @Test
     fun missingOptionalFieldsUseDefaults() {
-        val minimal = """{"current":{"time":1,"temperature_2m":10.0,"wind_speed_10m":0.0}}"""
-        val w = client.parse(minimal, 1.0, 2.0, 1000L)
-        assertEquals(10_000, w.visibility)
+        val minimal = """{"properties":{"timeseries":[{"time":"2026-11-28T15:00:00Z","data":{"instant":{"details":{"air_temperature":10.0}}}}]}}"""
+        val w = client.parse(minimal, 1.0, 2.0, now, berlin)
         assertEquals(0, w.windDirection)
         assertNull(w.windGust)
+        assertEquals("wmo:3:d", w.icon)
         assertEquals("", w.hourlyJson)
-        assertTrue(client.decodeHourly(w).isEmpty())
     }
 
     @Test
     fun urlRoundsCoordinatesAndNeedsNoKey() {
         val url = client.buildUrl(52.520008, 13.404954)
-        assertTrue(url, url.contains("latitude=52.52&longitude=13.40"))
-        assertTrue(url.contains("wind_speed_unit=ms"))
-        assertTrue(!url.contains("appid") && !url.contains("key="))
+        assertTrue(url, url.endsWith("?lat=52.52&lon=13.40"))
+        assertTrue(url.startsWith("https://api.met.no/"))
+    }
+
+    @Test
+    fun metSymbolsMapToWeatherCodes() {
+        assertEquals(0, WeatherCodes.fromMetSymbol("clearsky_day"))
+        assertEquals(2, WeatherCodes.fromMetSymbol("partlycloudy_night"))
+        assertEquals(45, WeatherCodes.fromMetSymbol("fog"))
+        assertEquals(61, WeatherCodes.fromMetSymbol("lightrain"))
+        assertEquals(82, WeatherCodes.fromMetSymbol("heavyrainshowers_day"))
+        assertEquals(86, WeatherCodes.fromMetSymbol("heavysnowshowers_polartwilight"))
+        assertEquals(66, WeatherCodes.fromMetSymbol("lightsleet"))
+        assertEquals(95, WeatherCodes.fromMetSymbol("rainshowersandthunder_day"))
+        assertEquals(3, WeatherCodes.fromMetSymbol(null))
     }
 }

@@ -8,7 +8,8 @@
     <cloud-backup>
         <!-- Exclude sensitive shared preferences -->
         <exclude domain="sharedpref" path="noxvision_settings.xml"/>
-        <exclude domain="sharedpref" path="feature_bounties_prefs.xml"/>
+        <!-- Settings since 2.1.0 (DataStore); the Wi-Fi password key lives in the Keystore. -->
+        <exclude domain="file" path="datastore/noxvision_settings.preferences_pb"/>
     </cloud-backup>
     <!--
     <device-transfer>

@@ -387,7 +387,7 @@
     <string name="issue_thunderstorm">Onweer</string>
     <string name="issue_heavy_rain">Zware regen</string>
     <string name="hunting_conditions_good">Goede jachtomstandigheden</string>
-    <string name="weather_attribution">Weerdata: Open-Meteo.com (CC BY 4.0)</string>
+    <string name="weather_attribution">Weerdata: MET Norway (CC BY 4.0)</string>
     <string name="legal_daytime_title">Wettelijke dagtijd voor grofwild</string>
     <string name="legal_daytime_hint">Behalve wild zwijn. Volgens § 19 BJagdG (Duitsland); deelstaatrecht kan afwijken.</string>
     <string name="wind_from">%1$s m/s uit %2$s</string>
@@ -437,4 +437,51 @@
     <string name="share_log">Delen</string>
     <string name="nuc_unsupported">Deze camera ondersteunt NUC-kalibratie via de app niet.</string>
     <string name="weather_no_internet">Geen internet: verbonden met de camera heeft het weer mobiele data nodig.</string>
+    <string name="tip_thanks">Bedankt voor je steun!</string>
+    <string name="support_title">NoxVision steunen</string>
+    <string name="support_text">NoxVision is gratis en zonder advertenties. Een eenmalige fooi helpt om meer camera’s te testen en de app verder te ontwikkelen.</string>
+    <string name="support_supporter_thanks">Bedankt dat je NoxVision steunt.</string>
+    <string name="support_unavailable">Fooien zijn in deze versie niet beschikbaar. Installeer NoxVision via Google Play om te steunen.</string>
+    <string name="support_tip_small">Klein bedankje</string>
+    <string name="support_tip_medium">Een koffie</string>
+    <string name="support_tip_large">Royaal</string>
+    <string name="support_uses_title">Waarvoor je fooi wordt gebruikt</string>
+    <string name="support_use_cameras">Warmtebeeldcamera’s voor compatibiliteitstests</string>
+    <string name="support_use_models">Ondersteuning van meer Guide-modellen</string>
+    <string name="support_use_devices">Android-testapparaten en accessoires</string>
+    <string name="support_use_maintenance">Onderhoud en nieuwe functies</string>
+    <string name="support_note_free">Een fooi ontgrendelt niets. NoxVision blijft gratis en open source.</string>
+    <string name="support_request_camera">Camera ontbreekt? Vraag hem aan op GitHub</string>
+    <string name="support_menu_subtitle">Een fooi voor meer testcamera’s</string>
+    <string name="support_hint_text">Bevalt NoxVision? Een kleine fooi helpt om meer camera’s te testen.</string>
+    <string name="support_hint_action">Steunen</string>
+    <string name="support_hint_dismiss">Niet meer tonen</string>
+    <string name="whatsnew_design_title">Nieuw ontwerp</string>
+    <string name="whatsnew_design_text">Zwart ontwerp, beeld over het hele scherm en bediening die vanzelf verdwijnt. Onderaan wissel je tussen Live, Galerij, Jacht en Meer.</string>
+    <string name="whatsnew_redlight_title">Roodlichtmodus</string>
+    <string name="whatsnew_redlight_text">Kleurt de app rood zodat je ogen aan het donker gewend blijven – desgewenst automatisch na zonsondergang.</string>
+    <string name="whatsnew_hunt_title">Jacht</string>
+    <string name="whatsnew_hunt_text">Wettelijke dagtijd voor grofwild, wind en windverloop, hoogzitten die passen bij de huidige wind en je tableau van het jachtjaar.</string>
+    <string name="whatsnew_records_title">Afschotregistratie</string>
+    <string name="whatsnew_records_text">Datum en tijd, hoogzit, schotafstand, kaliber, merk en trichinemonster. Afschotlijst per jachtjaar als CSV of PDF.</string>
+    <string name="whatsnew_connection_title">Stabielere verbinding</string>
+    <string name="whatsnew_connection_text">De stream blijft bij draaien behouden, fouten worden stap voor stap uitgelegd en het weer laadt via mobiele data als de camera verbonden is.</string>
+    <string name="whatsnew_setup_title">Instellen en log</string>
+    <string name="whatsnew_setup_text">Nieuwe eerste installatie met wifi, wachtwoord en IP. Het systeemlog kan worden gekopieerd en gedeeld.</string>
+    <string-array name="beaufort_names">
+        <item>Windstil</item>
+        <item>Zwak</item>
+        <item>Zwak</item>
+        <item>Matig</item>
+        <item>Matig</item>
+        <item>Vrij krachtig</item>
+        <item>Krachtig</item>
+        <item>Hard</item>
+        <item>Stormachtig</item>
+        <item>Storm</item>
+        <item>Zware storm</item>
+        <item>Zeer zware storm</item>
+        <item>Orkaan</item>
+    </string-array>
+    <string name="connect_help">Lukt het niet? Hulp bij verbinden</string>
 </resources>

@@ -387,7 +387,7 @@
     <string name="issue_thunderstorm">Gewitter</string>
     <string name="issue_heavy_rain">Starker Regen</string>
     <string name="hunting_conditions_good">Gute Jagdbedingungen</string>
-    <string name="weather_attribution">Wetterdaten: Open-Meteo.com (CC BY 4.0)</string>
+    <string name="weather_attribution">Wetterdaten: MET Norway (CC BY 4.0)</string>
     <string name="legal_daytime_title">Tagzeit für Schalenwild</string>
     <string name="legal_daytime_hint">Außer Schwarzwild. Nach § 19 BJagdG; Landesrecht kann abweichen.</string>
     <string name="wind_from">%1$s m/s aus %2$s</string>
@@ -437,4 +437,52 @@
     <string name="share_log">Teilen</string>
     <string name="nuc_unsupported">Diese Kamera unterstützt die NUC-Kalibrierung über die App nicht.</string>
     <string name="weather_no_internet">Kein Internet: Bei Verbindung mit der Kamera wird mobiles Internet für das Wetter benötigt.</string>
+    <string name="tip_thanks">Danke für deine Unterstützung!</string>
+    <string name="support_title">NoxVision unterstützen</string>
+    <string name="support_text">NoxVision ist kostenlos und ohne Werbung. Mit einem einmaligen Trinkgeld hilfst du, weitere Kameras zu testen und die App weiterzuentwickeln.</string>
+    <string name="support_supporter_thanks">Danke, dass du NoxVision unterstützt.</string>
+    <string name="support_unavailable">Trinkgeld ist in dieser Version nicht verfügbar. Installiere NoxVision aus Google Play, um zu unterstützen.</string>
+    <string name="support_tip_small">Kleines Dankeschön</string>
+    <string name="support_tip_medium">Ein Kaffee</string>
+    <string name="support_tip_large">Großzügig</string>
+    <string name="support_uses_title">Wofür dein Trinkgeld verwendet wird</string>
+    <string name="support_use_cameras">Wärmebildkameras zum Testen der Kompatibilität</string>
+    <string name="support_use_models">Unterstützung weiterer Guide-Modelle</string>
+    <string name="support_use_devices">Android-Testgeräte und Zubehör</string>
+    <string name="support_use_maintenance">Pflege und neue Funktionen</string>
+    <string name="support_note_free">Trinkgeld schaltet nichts frei. NoxVision bleibt kostenlos und Open Source.</string>
+    <string name="support_request_camera">Kamera fehlt? Auf GitHub wünschen</string>
+    <string name="support_menu_subtitle">Trinkgeld für weitere Testkameras</string>
+    <string name="support_hint_text">Gefällt dir NoxVision? Mit einem kleinen Trinkgeld hilfst du, weitere Kameras zu testen.</string>
+    <string name="support_hint_action">Unterstützen</string>
+    <string name="support_hint_dismiss">Nicht mehr anzeigen</string>
+    <string name="whatsnew_design_title">Neues Design</string>
+    <string name="whatsnew_design_text">Schwarzes Design, Live-Bild über den ganzen Bildschirm und Bedienelemente, die sich von selbst ausblenden. Unten wechselst du zwischen Live, Galerie, Revier und Mehr.</string>
+    <string name="whatsnew_redlight_title">Rotlicht-Modus</string>
+    <string name="whatsnew_redlight_text">Färbt die App rot, damit deine Augen an die Dunkelheit gewöhnt bleiben – auf Wunsch automatisch ab Sonnenuntergang.</string>
+    <string name="whatsnew_hunt_title">Revier</string>
+    <string name="whatsnew_hunt_text">Tagzeit für Schalenwild, Wind und Windverlauf, passende Hochsitze für den aktuellen Wind und deine Strecke im Jagdjahr.</string>
+    <string name="whatsnew_records_title">Abschuss-Erfassung</string>
+    <string name="whatsnew_records_text">Datum und Uhrzeit, Stand, Schussentfernung, Kaliber, Wildmarke und Trichinenprobe. Streckenliste pro Jagdjahr als CSV oder PDF.</string>
+    <string name="whatsnew_connection_title">Stabilere Verbindung</string>
+    <string name="whatsnew_connection_text">Der Stream bleibt beim Drehen erhalten, Fehler werden Schritt für Schritt erklärt und das Wetter lädt auch bei Kameraverbindung über mobile Daten.</string>
+    <string name="whatsnew_setup_title">Einrichtung und Log</string>
+    <string name="whatsnew_setup_text">Neue Ersteinrichtung mit WLAN, Passwort und IP. Das System-Log lässt sich kopieren und teilen.</string>
+    <string-array name="beaufort_names">
+        <item>Windstille</item>
+        <item>Leiser Zug</item>
+        <item>Leichte Brise</item>
+        <item>Schwache Brise</item>
+        <item>Mäßige Brise</item>
+        <item>Frische Brise</item>
+        <item>Starker Wind</item>
+        <item>Steifer Wind</item>
+        <item>Stürmischer Wind</item>
+        <item>Sturm</item>
+        <item>Schwerer Sturm</item>
+        <item>Orkanartiger Sturm</item>
+        <item>Orkan</item>
+    </string-array>
+    <string name="latency_ms" translatable="false">%1$d ms</string>
+    <string name="connect_help">Klappt es nicht? Hilfe zur Verbindung</string>
 </resources>

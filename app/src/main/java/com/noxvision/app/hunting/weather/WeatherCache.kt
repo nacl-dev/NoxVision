@@ -10,7 +10,10 @@ import java.util.Locale
 class WeatherCache(context: Context) {
     private val appContext = context.applicationContext
     private val weatherDao = HuntingDatabase.getDatabase(context).weatherDao()
-    private val apiClient = WeatherApiClient(openConnection = { InternetAccess.openConnection(appContext, it) })
+    private val apiClient = WeatherApiClient(
+        userAgent = "NoxVision/${appVersion(appContext)} github.com/nacl-dev/NoxVision",
+        openConnection = { InternetAccess.openConnection(appContext, it) }
+    )
 
     companion object {
         /** After a failed request, wait this long before trying again (several screens ask). */
@@ -79,23 +82,11 @@ object WeatherIconHelper {
         }
     }
 
-    fun getWindDescription(speedMs: Double): String {
-        return when {
-            speedMs < 0.5 -> "Windstille"
-            speedMs < 1.6 -> "Leiser Zug"
-            speedMs < 3.4 -> "Leichte Brise"
-            speedMs < 5.5 -> "Schwache Brise"
-            speedMs < 8.0 -> "Maessige Brise"
-            speedMs < 10.8 -> "Frische Brise"
-            speedMs < 13.9 -> "Starker Wind"
-            speedMs < 17.2 -> "Steifer Wind"
-            speedMs < 20.8 -> "Stuermischer Wind"
-            speedMs < 24.5 -> "Sturm"
-            speedMs < 28.5 -> "Schwerer Sturm"
-            speedMs < 32.7 -> "Orkanartiger Sturm"
-            else -> "Orkan"
-        }
-    }
+    private val beaufortLimits = doubleArrayOf(0.5, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7)
+
+    /** Beaufort force 0–12; the localised name is `R.array.beaufort_names[force]`. */
+    fun beaufort(speedMs: Double): Int =
+        beaufortLimits.indexOfFirst { speedMs < it }.let { if (it < 0) 12 else it }
 
     fun formatTemperature(celsius: Double): String {
         return String.format(Locale.GERMANY, "%.1f\u00B0C", celsius)
@@ -105,4 +96,10 @@ object WeatherIconHelper {
         val kmh = speedMs * 3.6
         return String.format(Locale.GERMANY, "%.1f km/h", kmh)
     }
+}
+
+private fun appVersion(context: Context): String = try {
+    context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "dev"
+} catch (_: Exception) {
+    "dev"
 }

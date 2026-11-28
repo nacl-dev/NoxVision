@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -259,7 +260,7 @@ fun WeatherScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            // Open-Meteo: localised from the WMO code; old OpenWeather cache: stored text.
+                            // Localised from the stored weather code; very old caches (OpenWeather) keep their text.
                             text = WeatherCodes.codeOf(w.icon)?.let { stringResource(WeatherCodes.descriptionRes(it)) }
                                 ?: w.description.replaceFirstChar { it.uppercase() },
                             color = NightColors.onSurface,
@@ -330,7 +331,7 @@ fun WeatherScreen(
                                 fontSize = 14.sp
                             )
                             Text(
-                                text = WeatherIconHelper.getWindDescription(w.windSpeed),
+                                text = stringArrayResource(R.array.beaufort_names)[WeatherIconHelper.beaufort(w.windSpeed)],
                                 color = NightColors.primary,
                                 fontSize = 12.sp
                             )
@@ -457,7 +458,7 @@ fun WeatherScreen(
                 }
             }
 
-            // Required by the Open-Meteo licence (CC BY 4.0).
+            // Required by the MET Norway licence (CC BY 4.0).
             Text(
                 text = stringResource(R.string.weather_attribution),
                 color = NightColors.onBackground.copy(alpha = 0.6f),

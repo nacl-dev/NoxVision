@@ -39,13 +39,13 @@ class WeatherIconHelperTest {
 
     @Test
     fun getWindDescription_Boundaries() {
-        assertEquals("Windstille", WeatherIconHelper.getWindDescription(0.0))
-        assertEquals("Windstille", WeatherIconHelper.getWindDescription(0.49))
-        assertEquals("Leiser Zug", WeatherIconHelper.getWindDescription(0.5))
-        assertEquals("Leiser Zug", WeatherIconHelper.getWindDescription(1.5))
-        assertEquals("Leichte Brise", WeatherIconHelper.getWindDescription(1.6))
-        assertEquals("Sturm", WeatherIconHelper.getWindDescription(24.0))
-        assertEquals("Orkan", WeatherIconHelper.getWindDescription(33.0))
+        assertEquals(0, WeatherIconHelper.beaufort(0.0))
+        assertEquals(0, WeatherIconHelper.beaufort(0.49))
+        assertEquals(1, WeatherIconHelper.beaufort(0.5))
+        assertEquals(1, WeatherIconHelper.beaufort(1.5))
+        assertEquals(2, WeatherIconHelper.beaufort(1.6))
+        assertEquals(9, WeatherIconHelper.beaufort(24.0))
+        assertEquals(12, WeatherIconHelper.beaufort(33.0))
     }
 
     @Test

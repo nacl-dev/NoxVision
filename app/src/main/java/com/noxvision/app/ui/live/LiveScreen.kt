@@ -120,7 +120,8 @@ fun LiveScreen(
     onOpenSettings: () -> Unit,
     onMediaSaved: () -> Unit,
     /** Changes whenever a photo or video was saved; refreshes the gallery thumbnail. */
-    mediaRefreshKey: Int = 0
+    mediaRefreshKey: Int = 0,
+    onOpenSupport: () -> Unit = {}
 ) {
     val context = LocalContext.current
     // Configuration-aware resources (language changes recompose).
@@ -128,6 +129,7 @@ fun LiveScreen(
     val scope = rememberCoroutineScope()
     val stream by viewModel.stream.collectAsState()
     val controls by viewModel.controls.collectAsState()
+    val showSupportHint by viewModel.showSupportHint.collectAsState()
 
     var surfaceView by remember { mutableStateOf<SurfaceView?>(null) }
     var detectedObjects by remember { mutableStateOf<List<DetectedObject>>(emptyList()) }
@@ -189,6 +191,9 @@ fun LiveScreen(
             stream = stream,
             ssid = remember { viewModel.wifiSsid() },
             cameraIp = controls.cameraIp,
+            supportHint = showSupportHint,
+            onOpenSupport = onOpenSupport,
+            onDismissSupportHint = viewModel::dismissSupportHint,
             onConnect = viewModel::connect,
             onCancel = viewModel::disconnect
         )
@@ -314,7 +319,8 @@ internal class HudActions(
 private fun statusChipText(stream: StreamState): String = when (stream.status) {
     StreamStatus.LIVE -> listOfNotNull(
         stringResource(R.string.live),
-        stream.deviceInfo?.deviceName?.takeIf { it.isNotBlank() }
+        stream.deviceInfo?.deviceName?.takeIf { it.isNotBlank() },
+        stream.latencyMs?.let { stringResource(R.string.latency_ms, it) }
     ).joinToString(" · ")
     StreamStatus.BUFFERING -> stringResource(R.string.buffering, stream.bufferPercent.toInt())
     else -> stringResource(R.string.connecting)
@@ -635,13 +641,18 @@ private fun DetectionLoop(
 
 // ==================== Connection panel ====================
 
+private const val CONNECTION_HELP_URL = "https://github.com/nacl-dev/NoxVision/blob/main/docs/FAQ.md#how-do-i-connect-noxvision-to-my-camera"
+
 @Composable
 internal fun ConnectPanel(
     stream: StreamState,
     ssid: String,
     cameraIp: String,
     onConnect: () -> Unit,
-    onCancel: () -> Unit
+    onCancel: () -> Unit,
+    supportHint: Boolean = false,
+    onOpenSupport: () -> Unit = {},
+    onDismissSupportHint: () -> Unit = {}
 ) {
     val colors = NoxTheme.colors
     val wifiStep = when (stream.status) {
@@ -705,7 +716,32 @@ internal fun ConnectPanel(
             )
         }
 
+        val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+        androidx.compose.material3.TextButton(
+            onClick = { uriHandler.openUri(CONNECTION_HELP_URL) },
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+        ) {
+            Text(stringResource(R.string.connect_help), style = NoxTheme.type.bodySmall, color = colors.primary)
+        }
+
         Spacer(Modifier.weight(1f))
+
+        // Shown once after real use; dismissible for good.
+        if (supportHint && !stream.isConnecting) {
+            NoxCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(NoxSpacing.l), verticalArrangement = Arrangement.spacedBy(NoxSpacing.s)) {
+                    Text(stringResource(R.string.support_hint_text), style = NoxTheme.type.bodySmall, color = colors.onSurface)
+                    Row(horizontalArrangement = Arrangement.spacedBy(NoxSpacing.s)) {
+                        androidx.compose.material3.TextButton(onClick = onOpenSupport) {
+                            Text(stringResource(R.string.support_hint_action), color = colors.primary)
+                        }
+                        androidx.compose.material3.TextButton(onClick = onDismissSupportHint) {
+                            Text(stringResource(R.string.support_hint_dismiss), color = colors.onSurfaceMuted)
+                        }
+                    }
+                }
+            }
+        }
 
         Button(
             onClick = if (stream.isConnecting) onCancel else onConnect,
