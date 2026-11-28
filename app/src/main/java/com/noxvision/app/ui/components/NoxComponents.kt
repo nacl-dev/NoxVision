@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.noxvision.app.ui.theme.NoxShapes
 import kotlin.math.roundToInt
 import com.noxvision.app.ui.theme.NoxSpacing
@@ -237,15 +238,18 @@ fun ZoomRail(
     val colors = NoxTheme.colors
     Column(
         modifier = modifier.selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(NoxSpacing.s)
+        // The 48 dp touch area already leaves 8 dp between the 40 dp circles.
+        verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
         levels.sortedDescending().forEach { level ->
             val isSelected = level == selected
             val label = if (level % 1f == 0f) "${level.toInt()}×" else "$level×"
-            // Same round style as HudIconButton; the active step is filled with the accent.
+            // Same round style as HudIconButton, a bit smaller (40 dp visible, 48 dp touch area);
+            // the active step is filled with the accent.
             Box(
                 modifier = Modifier
-                    .size(NoxSpacing.touchTarget)
+                    .minimumInteractiveComponentSize()
+                    .size(40.dp)
                     .clip(CircleShape)
                     .background(if (isSelected) colors.primary else colors.hudScrim)
                     .border(
@@ -258,7 +262,7 @@ fun ZoomRail(
             ) {
                 Text(
                     text = label,
-                    style = NoxTheme.type.data,
+                    style = NoxTheme.type.data.copy(fontSize = 12.sp),
                     color = if (isSelected) colors.onPrimary else colors.onBackground
                 )
             }
