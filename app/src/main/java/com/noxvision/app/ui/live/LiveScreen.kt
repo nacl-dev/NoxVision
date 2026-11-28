@@ -120,7 +120,8 @@ fun LiveScreen(
     onOpenSettings: () -> Unit,
     onMediaSaved: () -> Unit,
     /** Changes whenever a photo or video was saved; refreshes the gallery thumbnail. */
-    mediaRefreshKey: Int = 0
+    mediaRefreshKey: Int = 0,
+    onOpenSupport: () -> Unit = {}
 ) {
     val context = LocalContext.current
     // Configuration-aware resources (language changes recompose).
@@ -128,6 +129,7 @@ fun LiveScreen(
     val scope = rememberCoroutineScope()
     val stream by viewModel.stream.collectAsState()
     val controls by viewModel.controls.collectAsState()
+    val showSupportHint by viewModel.showSupportHint.collectAsState()
 
     var surfaceView by remember { mutableStateOf<SurfaceView?>(null) }
     var detectedObjects by remember { mutableStateOf<List<DetectedObject>>(emptyList()) }
@@ -189,6 +191,9 @@ fun LiveScreen(
             stream = stream,
             ssid = remember { viewModel.wifiSsid() },
             cameraIp = controls.cameraIp,
+            supportHint = showSupportHint,
+            onOpenSupport = onOpenSupport,
+            onDismissSupportHint = viewModel::dismissSupportHint,
             onConnect = viewModel::connect,
             onCancel = viewModel::disconnect
         )
@@ -641,7 +646,10 @@ internal fun ConnectPanel(
     ssid: String,
     cameraIp: String,
     onConnect: () -> Unit,
-    onCancel: () -> Unit
+    onCancel: () -> Unit,
+    supportHint: Boolean = false,
+    onOpenSupport: () -> Unit = {},
+    onDismissSupportHint: () -> Unit = {}
 ) {
     val colors = NoxTheme.colors
     val wifiStep = when (stream.status) {
@@ -706,6 +714,23 @@ internal fun ConnectPanel(
         }
 
         Spacer(Modifier.weight(1f))
+
+        // Shown once after real use; dismissible for good.
+        if (supportHint && !stream.isConnecting) {
+            NoxCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(NoxSpacing.l), verticalArrangement = Arrangement.spacedBy(NoxSpacing.s)) {
+                    Text(stringResource(R.string.support_hint_text), style = NoxTheme.type.bodySmall, color = colors.onSurface)
+                    Row(horizontalArrangement = Arrangement.spacedBy(NoxSpacing.s)) {
+                        androidx.compose.material3.TextButton(onClick = onOpenSupport) {
+                            Text(stringResource(R.string.support_hint_action), color = colors.primary)
+                        }
+                        androidx.compose.material3.TextButton(onClick = onDismissSupportHint) {
+                            Text(stringResource(R.string.support_hint_dismiss), color = colors.onSurfaceMuted)
+                        }
+                    }
+                }
+            }
+        }
 
         Button(
             onClick = if (stream.isConnecting) onCancel else onConnect,

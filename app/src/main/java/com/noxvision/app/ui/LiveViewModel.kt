@@ -14,7 +14,11 @@ import com.noxvision.app.DeviceInfo
 import com.noxvision.app.DeviceReticleColor
 import com.noxvision.app.HuntingAssistantCountry
 import com.noxvision.app.NightMode
+import com.noxvision.app.billing.TipJar
+import com.noxvision.app.billing.TipJarState
+import com.noxvision.app.billing.TipOffer
 import com.noxvision.app.camera.CameraSession
+import com.noxvision.app.camera.StreamStatus
 import com.noxvision.app.camera.CameraSessionController
 import com.noxvision.app.camera.CameraSessionFactory
 import com.noxvision.app.camera.SessionEvent
@@ -37,6 +41,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -57,6 +62,7 @@ import kotlin.time.Duration.Companion.minutes
 
 private const val DEVICE_RETICLE_TAG = "DeviceReticle"
 private val AUTO_NIGHT_CHECK_INTERVAL = 1.minutes
+private const val SUPPORT_HINT_AFTER_SESSIONS = 20
 
 /** Camera and app settings shown and changed on the live screen and its settings dialogs. */
 data class CameraControls(
@@ -247,7 +253,56 @@ class LiveViewModel @JvmOverloads constructor(
 
     private var lastIdentifiedDevice: String? = null
 
+    // ==================== Support (tips) ====================
+
+    private var tipJar: TipJar? = null
+
+    private fun tipJar(): TipJar = tipJar ?: TipJar(app) { onTipReceived() }.also { tipJar = it }
+
+    /** Offers and availability of the tip jar; starts billing on first access. */
+    val tipJarState: StateFlow<TipJarState> get() = tipJar().state
+
+    private val _isSupporter = MutableStateFlow(CameraSettings.isSupporter(application))
+    val isSupporter: StateFlow<Boolean> = _isSupporter.asStateFlow()
+
+    private val _showSupportHint = MutableStateFlow(false)
+
+    /** Shown once on the connection screen after real use (20 live streams), never again once dismissed. */
+    val showSupportHint: StateFlow<Boolean> = _showSupportHint.asStateFlow()
+
+    /** Connect billing: loads offers and finishes tips paid while the app was closed. */
+    fun startTipJar() = tipJar().start()
+
+    fun buyTip(activity: android.app.Activity, offer: TipOffer) = tipJar().launch(activity, offer)
+
+    fun dismissSupportHint() {
+        CameraSettings.setSupportHintDismissed(app)
+        _showSupportHint.value = false
+    }
+
+    private fun onTipReceived() {
+        CameraSettings.setSupporter(app)
+        _isSupporter.value = true
+        _showSupportHint.value = false
+        _messages.tryEmit(R.string.tip_thanks)
+    }
+
+    private fun onLiveSessionStarted() {
+        val count = CameraSettings.incrementLiveSessions(app)
+        _showSupportHint.value = count >= SUPPORT_HINT_AFTER_SESSIONS &&
+            !CameraSettings.isSupportHintDismissed(app) &&
+            !_isSupporter.value
+    }
+
     private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 4)
+
+    init {
+        viewModelScope.launch {
+            stream.map { it.status == StreamStatus.LIVE }.distinctUntilChanged().collect { live ->
+                if (live) onLiveSessionStarted()
+            }
+        }
+    }
 
     /** One-shot messages (string resources) for the UI. */
     val messages: SharedFlow<Int> = _messages.asSharedFlow()
@@ -573,6 +628,7 @@ class LiveViewModel @JvmOverloads constructor(
 
     override fun onCleared() {
         session.release()
+        tipJar?.close()
         // Close the model after any running inference has finished.
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             withContext(NonCancellable) {

@@ -77,7 +77,7 @@
 - **Bag list** per hunting year (1 April – 31 March) with CSV and PDF export
 - **Tracking (Nachsuche):** waypoints for the shot site, blood trail, last seen and recovery, with compass
 - **Hunting seasons** for the German federal states, **offline maps** with stands and waypoints
-- Weather from [Open-Meteo](https://open-meteo.com) — no API key; data licensed CC BY 4.0
+- Weather and hourly wind from [MET Norway](https://api.met.no) — no API key; data licensed CC BY 4.0
 
 <p align="center">
   <img src="docs/screenshots/connect.png" width="230" alt="Connection screen with step status and error message">
@@ -170,7 +170,7 @@ Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Bundled fonts (Barlow Condensed, IBM Plex Mono) are licensed under the SIL Open Font License; weather data from Open-Meteo is licensed under CC BY 4.0.
+MIT — see [LICENSE](LICENSE). Bundled fonts (Barlow Condensed, IBM Plex Mono) are licensed under the SIL Open Font License; weather data from MET Norway is licensed under CC BY 4.0.
 
 ## Disclaimer
 

@@ -10,7 +10,10 @@ import java.util.Locale
 class WeatherCache(context: Context) {
     private val appContext = context.applicationContext
     private val weatherDao = HuntingDatabase.getDatabase(context).weatherDao()
-    private val apiClient = WeatherApiClient(openConnection = { InternetAccess.openConnection(appContext, it) })
+    private val apiClient = WeatherApiClient(
+        userAgent = "NoxVision/${appVersion(appContext)} github.com/nacl-dev/NoxVision",
+        openConnection = { InternetAccess.openConnection(appContext, it) }
+    )
 
     companion object {
         /** After a failed request, wait this long before trying again (several screens ask). */
@@ -105,4 +108,10 @@ object WeatherIconHelper {
         val kmh = speedMs * 3.6
         return String.format(Locale.GERMANY, "%.1f km/h", kmh)
     }
+}
+
+private fun appVersion(context: Context): String = try {
+    context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "dev"
+} catch (_: Exception) {
+    "dev"
 }

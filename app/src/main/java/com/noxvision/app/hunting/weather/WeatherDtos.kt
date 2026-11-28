@@ -3,48 +3,55 @@ package com.noxvision.app.hunting.weather
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Open-Meteo `/v1/forecast` response (only the fields the app requests). */
+/** MET Norway Locationforecast 2.0 `complete` response (only the fields the app uses). */
 @Serializable
-data class OpenMeteoResponse(
-    val current: OpenMeteoCurrent,
-    val hourly: OpenMeteoHourly? = null,
-    val daily: OpenMeteoDaily? = null
+data class MetForecast(val properties: MetProperties)
+
+@Serializable
+data class MetProperties(val timeseries: List<MetTimeStep> = emptyList())
+
+@Serializable
+data class MetTimeStep(
+    /** ISO 8601 UTC, e.g. "2026-11-28T15:00:00Z". */
+    val time: String,
+    val data: MetData
 )
 
 @Serializable
-data class OpenMeteoCurrent(
-    val time: Long,
-    @SerialName("temperature_2m") val temperature: Double,
-    @SerialName("apparent_temperature") val apparentTemperature: Double? = null,
-    @SerialName("relative_humidity_2m") val humidity: Int? = null,
-    @SerialName("pressure_msl") val pressure: Double? = null,
-    @SerialName("wind_speed_10m") val windSpeed: Double,
-    @SerialName("wind_direction_10m") val windDirection: Int? = null,
-    @SerialName("wind_gusts_10m") val windGusts: Double? = null,
-    @SerialName("cloud_cover") val cloudCover: Int? = null,
-    val visibility: Double? = null,
-    @SerialName("weather_code") val weatherCode: Int? = null,
-    @SerialName("is_day") val isDay: Int? = null
+data class MetData(
+    val instant: MetInstant,
+    @SerialName("next_1_hours") val next1Hours: MetPeriod? = null,
+    @SerialName("next_6_hours") val next6Hours: MetPeriod? = null
 )
 
 @Serializable
-data class OpenMeteoHourly(
-    val time: List<Long>,
-    @SerialName("temperature_2m") val temperature: List<Double?> = emptyList(),
-    @SerialName("wind_speed_10m") val windSpeed: List<Double?> = emptyList(),
-    @SerialName("wind_direction_10m") val windDirection: List<Int?> = emptyList(),
-    @SerialName("precipitation_probability") val precipitationProbability: List<Int?> = emptyList()
+data class MetInstant(val details: MetInstantDetails)
+
+@Serializable
+data class MetInstantDetails(
+    @SerialName("air_temperature") val airTemperature: Double? = null,
+    @SerialName("relative_humidity") val relativeHumidity: Double? = null,
+    @SerialName("air_pressure_at_sea_level") val pressure: Double? = null,
+    @SerialName("wind_speed") val windSpeed: Double? = null,
+    @SerialName("wind_from_direction") val windFromDirection: Double? = null,
+    @SerialName("wind_speed_of_gust") val windGust: Double? = null,
+    @SerialName("cloud_area_fraction") val cloudFraction: Double? = null,
+    @SerialName("fog_area_fraction") val fogFraction: Double? = null
 )
 
 @Serializable
-data class OpenMeteoDaily(
-    val time: List<Long>,
-    val sunrise: List<Long> = emptyList(),
-    val sunset: List<Long> = emptyList()
+data class MetPeriod(
+    val summary: MetSummary? = null,
+    val details: MetPeriodDetails? = null
 )
 
 @Serializable
-data class OpenMeteoError(val error: Boolean = false, val reason: String? = null)
+data class MetSummary(@SerialName("symbol_code") val symbolCode: String)
+
+@Serializable
+data class MetPeriodDetails(
+    @SerialName("probability_of_precipitation") val precipitationProbability: Double? = null
+)
 
 /** One forecast hour, stored as JSON in [com.noxvision.app.hunting.database.entities.CachedWeather.hourlyJson]. */
 @Serializable

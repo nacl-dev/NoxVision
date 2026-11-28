@@ -29,12 +29,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions workflow running unit tests, lint and the R8 release build on pushes and pull requests to `main`.
 - Robolectric screenshot tests that render the components in both palettes to `app/build/outputs/screenshots/`.
 
+- "Support NoxVision" page under More: three optional one-time tips via Google Play. No features are locked; after 20 live sessions a single, dismissible hint appears on the connection screen.
+- "What's new" dialog for 2.1.0, localised in all eight languages.
+
+### Removed
+- Feature bounty system (credits, voting, Play Integrity check). It was hidden and never finished.
+
 ### Planned
 - Improved AI model
 - Temperature measurement display overlay
 - Custom color palette support
 
 ### Changed
+- Weather and hourly wind now come from MET Norway (Locationforecast 2.0, CC BY 4.0) instead of Open-Meteo, whose free tier is non-commercial only. No API key; sunrise and sunset are calculated offline.
 - Closer to the design mockups: true black background with graphite surfaces instead of blue-black; brightness and contrast as thin sliders in the image sheet; AI detections with a filled label ("Reh · 87 % · 64 m"); gallery button shows the latest photo; settings and disconnect as icons at the top right of the live view.
 - Version 2.1.0 (`versionCode` 7). README rewritten with current features, screenshots, install channels and build instructions.
 - Preview builds: `./gradlew assembleRelease -PpreviewBuild` produces an installable R8 build (`com.noxvision.app.preview`, "NoxVision Preview", debug-signed) that installs next to the Play version. Pushing a `v*-preview*` tag publishes it as a GitHub pre-release.

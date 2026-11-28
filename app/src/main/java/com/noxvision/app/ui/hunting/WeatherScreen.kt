@@ -259,7 +259,7 @@ fun WeatherScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            // Open-Meteo: localised from the WMO code; old OpenWeather cache: stored text.
+                            // Localised from the stored weather code; very old caches (OpenWeather) keep their text.
                             text = WeatherCodes.codeOf(w.icon)?.let { stringResource(WeatherCodes.descriptionRes(it)) }
                                 ?: w.description.replaceFirstChar { it.uppercase() },
                             color = NightColors.onSurface,
@@ -457,7 +457,7 @@ fun WeatherScreen(
                 }
             }
 
-            // Required by the Open-Meteo licence (CC BY 4.0).
+            // Required by the MET Norway licence (CC BY 4.0).
             Text(
                 text = stringResource(R.string.weather_attribution),
                 color = NightColors.onBackground.copy(alpha = 0.6f),

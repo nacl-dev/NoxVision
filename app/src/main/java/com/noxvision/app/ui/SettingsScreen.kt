@@ -98,7 +98,9 @@ fun SettingsScreen(
     nightModeAutoLocationKnown: Boolean = true,
     onNightModeChange: (NightMode) -> Unit = {},
     /** False when shown as a navigation tab: the main page then has no back arrow. */
-    showBackOnMain: Boolean = true
+    showBackOnMain: Boolean = true,
+    /** Opens the tip page; the entry is hidden when null. */
+    onShowSupport: (() -> Unit)? = null
 ) {
     var currentPage by rememberSaveable { mutableStateOf(SettingsPage.MAIN) }
 
@@ -161,7 +163,8 @@ fun SettingsScreen(
                 onShowLog = { showLogDialog = true },
                 onShowAbout = { showAboutDialog = true },
                 onShowWhatsNew = { showWhatsNewDialog = true },
-                onShowLanguage = { showLanguageDialog = true }
+                onShowLanguage = { showLanguageDialog = true },
+                onShowSupport = onShowSupport
             )
             SettingsPage.CONNECTION -> ConnectionSettingsPage(
                 paddingValues = paddingValues,
@@ -257,7 +260,8 @@ private fun MainSettingsPage(
     onShowLog: () -> Unit,
     onShowAbout: () -> Unit,
     onShowWhatsNew: () -> Unit,
-    onShowLanguage: () -> Unit
+    onShowLanguage: () -> Unit,
+    onShowSupport: (() -> Unit)?
 ) {
     Column(
         modifier = Modifier
@@ -307,6 +311,15 @@ private fun MainSettingsPage(
             subtitle = LocaleHelper.getSelectedLanguageDisplayName(),
             onClick = onShowLanguage
         )
+
+        if (onShowSupport != null) {
+            SettingsCategoryCard(
+                icon = Icons.Filled.Favorite,
+                title = stringResource(R.string.support_title),
+                subtitle = stringResource(R.string.support_menu_subtitle),
+                onClick = onShowSupport
+            )
+        }
 
         HorizontalDivider(
             color = NightColors.surface,

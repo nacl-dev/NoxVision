@@ -59,6 +59,9 @@ object CameraSettings {
     private const val KEY_NIGHT_MODE = "night_mode"
     private const val KEY_AMBIENT_BACKDROP = "ambient_backdrop"
     private const val KEY_SUN_LAT = "sun_location_lat"
+    private const val KEY_SUPPORTER = "supporter"
+    private const val KEY_LIVE_SESSIONS = "live_sessions"
+    private const val KEY_SUPPORT_HINT_DISMISSED = "support_hint_dismissed"
     private const val KEY_SUN_LON = "sun_location_lon"
 
     // Crosshair settings
@@ -550,5 +553,30 @@ object CameraSettings {
             putFloat(KEY_SUN_LAT, (Math.round(latitude * 100) / 100.0).toFloat())
             putFloat(KEY_SUN_LON, (Math.round(longitude * 100) / 100.0).toFloat())
         }
+    }
+
+    // ==================== Support ====================
+
+    /** True after at least one tip. Unlocks nothing; only changes the thank-you text. */
+    fun isSupporter(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SUPPORTER, false)
+
+    fun setSupporter(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit { putBoolean(KEY_SUPPORTER, true) }
+    }
+
+    /** Counts streams that reached LIVE; used to show the support hint once after real use. */
+    fun incrementLiveSessions(context: Context): Int {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val count = prefs.getInt(KEY_LIVE_SESSIONS, 0) + 1
+        prefs.edit { putInt(KEY_LIVE_SESSIONS, count) }
+        return count
+    }
+
+    fun isSupportHintDismissed(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SUPPORT_HINT_DISMISSED, false)
+
+    fun setSupportHintDismissed(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit { putBoolean(KEY_SUPPORT_HINT_DISMISSED, true) }
     }
 }

@@ -27,8 +27,8 @@ The app does not sell personal data.
 
 Depending on the feature you use, data may be sent to:
 
-- Open-Meteo (weather requests; coordinates rounded to about 1 km and request metadata such as your IP address). See https://open-meteo.com/en/terms
-- Google Play Billing (purchase handling and purchase status)
+- MET Norway / Norwegian Meteorological Institute (weather requests; coordinates rounded to about 1 km and request metadata such as your IP address and the app version). See https://api.met.no/doc/TermsOfService
+- Google Play Billing (optional tips; purchase handling and status)
 - Guide camera devices on your local network (RTSP/HTTP control)
 
 ### 5) Storage and retention

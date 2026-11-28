@@ -8,7 +8,6 @@
     <cloud-backup>
         <!-- Exclude sensitive shared preferences -->
         <exclude domain="sharedpref" path="noxvision_settings.xml"/>
-        <exclude domain="sharedpref" path="feature_bounties_prefs.xml"/>
     </cloud-backup>
     <!--
     <device-transfer>
