@@ -468,4 +468,20 @@
     <string name="whatsnew_connection_text">Потік не переривається під час повороту, помилки пояснюються крок за кроком, а погода завантажується через мобільні дані при підключеній камері.</string>
     <string name="whatsnew_setup_title">Налаштування та журнал</string>
     <string name="whatsnew_setup_text">Нове початкове налаштування з Wi-Fi, паролем та IP. Системний журнал можна копіювати й поширювати.</string>
+    <string-array name="beaufort_names">
+        <item>Штиль</item>
+        <item>Тихий вітер</item>
+        <item>Легкий вітер</item>
+        <item>Слабкий вітер</item>
+        <item>Помірний вітер</item>
+        <item>Свіжий вітер</item>
+        <item>Сильний вітер</item>
+        <item>Міцний вітер</item>
+        <item>Дуже міцний вітер</item>
+        <item>Шторм</item>
+        <item>Сильний шторм</item>
+        <item>Жорстокий шторм</item>
+        <item>Ураган</item>
+    </string-array>
+    <string name="connect_help">Не працює? Допомога з підключенням</string>
 </resources>

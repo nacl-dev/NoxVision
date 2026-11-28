@@ -468,4 +468,20 @@
     <string name="whatsnew_connection_text">De stream blijft bij draaien behouden, fouten worden stap voor stap uitgelegd en het weer laadt via mobiele data als de camera verbonden is.</string>
     <string name="whatsnew_setup_title">Instellen en log</string>
     <string name="whatsnew_setup_text">Nieuwe eerste installatie met wifi, wachtwoord en IP. Het systeemlog kan worden gekopieerd en gedeeld.</string>
+    <string-array name="beaufort_names">
+        <item>Windstil</item>
+        <item>Zwak</item>
+        <item>Zwak</item>
+        <item>Matig</item>
+        <item>Matig</item>
+        <item>Vrij krachtig</item>
+        <item>Krachtig</item>
+        <item>Hard</item>
+        <item>Stormachtig</item>
+        <item>Storm</item>
+        <item>Zware storm</item>
+        <item>Zeer zware storm</item>
+        <item>Orkaan</item>
+    </string-array>
+    <string name="connect_help">Lukt het niet? Hulp bij verbinden</string>
 </resources>

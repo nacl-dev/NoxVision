@@ -469,4 +469,20 @@
     <string name="whatsnew_connection_text">Le flux reste actif en tournant l’écran, les erreurs sont expliquées étape par étape et la météo passe par les données mobiles lorsque la caméra est connectée.</string>
     <string name="whatsnew_setup_title">Configuration et journal</string>
     <string name="whatsnew_setup_text">Nouvelle configuration initiale avec Wi-Fi, mot de passe et IP. Le journal système peut être copié et partagé.</string>
+    <string-array name="beaufort_names">
+        <item>Calme</item>
+        <item>Très légère brise</item>
+        <item>Légère brise</item>
+        <item>Petite brise</item>
+        <item>Jolie brise</item>
+        <item>Bonne brise</item>
+        <item>Vent frais</item>
+        <item>Grand frais</item>
+        <item>Coup de vent</item>
+        <item>Fort coup de vent</item>
+        <item>Tempête</item>
+        <item>Violente tempête</item>
+        <item>Ouragan</item>
+    </string-array>
+    <string name="connect_help">Ça ne marche pas ? Aide à la connexion</string>
 </resources>

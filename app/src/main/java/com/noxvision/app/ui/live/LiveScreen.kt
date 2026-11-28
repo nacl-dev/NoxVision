@@ -319,7 +319,8 @@ internal class HudActions(
 private fun statusChipText(stream: StreamState): String = when (stream.status) {
     StreamStatus.LIVE -> listOfNotNull(
         stringResource(R.string.live),
-        stream.deviceInfo?.deviceName?.takeIf { it.isNotBlank() }
+        stream.deviceInfo?.deviceName?.takeIf { it.isNotBlank() },
+        stream.latencyMs?.let { stringResource(R.string.latency_ms, it) }
     ).joinToString(" · ")
     StreamStatus.BUFFERING -> stringResource(R.string.buffering, stream.bufferPercent.toInt())
     else -> stringResource(R.string.connecting)
@@ -640,6 +641,8 @@ private fun DetectionLoop(
 
 // ==================== Connection panel ====================
 
+private const val CONNECTION_HELP_URL = "https://github.com/nacl-dev/NoxVision/blob/main/docs/FAQ.md#how-do-i-connect-noxvision-to-my-camera"
+
 @Composable
 internal fun ConnectPanel(
     stream: StreamState,
@@ -711,6 +714,14 @@ internal fun ConnectPanel(
                 style = NoxTheme.type.bodySmall,
                 color = colors.onSurfaceMuted
             )
+        }
+
+        val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+        androidx.compose.material3.TextButton(
+            onClick = { uriHandler.openUri(CONNECTION_HELP_URL) },
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+        ) {
+            Text(stringResource(R.string.connect_help), style = NoxTheme.type.bodySmall, color = colors.primary)
         }
 
         Spacer(Modifier.weight(1f))

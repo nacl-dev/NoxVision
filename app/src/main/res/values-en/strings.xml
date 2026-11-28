@@ -468,4 +468,20 @@
     <string name="whatsnew_connection_text">The stream survives rotation, errors are explained step by step, and weather loads over mobile data while connected to the camera.</string>
     <string name="whatsnew_setup_title">Setup and log</string>
     <string name="whatsnew_setup_text">New first-run setup with Wi-Fi, password and IP. The system log can be copied and shared.</string>
+    <string-array name="beaufort_names">
+        <item>Calm</item>
+        <item>Light air</item>
+        <item>Light breeze</item>
+        <item>Gentle breeze</item>
+        <item>Moderate breeze</item>
+        <item>Fresh breeze</item>
+        <item>Strong breeze</item>
+        <item>Near gale</item>
+        <item>Gale</item>
+        <item>Strong gale</item>
+        <item>Storm</item>
+        <item>Violent storm</item>
+        <item>Hurricane force</item>
+    </string-array>
+    <string name="connect_help">Not working? Connection help</string>
 </resources>

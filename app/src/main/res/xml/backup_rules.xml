@@ -6,8 +6,7 @@
    See https://developer.android.com/about/versions/12/backup-restore
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <!-- Settings include the encrypted Wi-Fi password, whose key cannot be restored. -->
+    <exclude domain="sharedpref" path="noxvision_settings.xml"/>
+    <exclude domain="file" path="datastore/noxvision_settings.preferences_pb"/>
 </full-backup-content>

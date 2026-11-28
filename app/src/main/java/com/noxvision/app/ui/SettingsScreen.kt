@@ -273,6 +273,23 @@ private fun MainSettingsPage(
     ) {
         Spacer(modifier = Modifier.height(8.dp))
 
+        // Each row shows the current value, as in the design mockup.
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val connectionValue = "${CameraSettings.getWifiSsid(context)} · ${CameraSettings.getCameraIp(context)}"
+        val thermalValue = String.format(
+            androidx.compose.ui.platform.LocalConfiguration.current.locales[0],
+            "ε %.2f · %d m",
+            CameraSettings.getEmissivity(context),
+            CameraSettings.getDistance(context).toInt()
+        )
+        val nightModeValue = stringResource(R.string.night_mode_title) + " · " + stringResource(
+            when (CameraSettings.getNightMode(context)) {
+                NightMode.OFF -> R.string.night_mode_off
+                NightMode.ON -> R.string.night_mode_on
+                NightMode.AUTO -> R.string.night_mode_auto
+            }
+        )
+
         // ═══════════════════════════════════════════════════════════
         // HAUPTKATEGORIEN
         // ═══════════════════════════════════════════════════════════
@@ -280,7 +297,7 @@ private fun MainSettingsPage(
         SettingsCategoryCard(
             icon = Icons.Filled.Wifi,
             title = stringResource(R.string.connection),
-            subtitle = stringResource(R.string.connection_subtitle),
+            subtitle = connectionValue,
             onClick = onNavigateToConnection
         )
 
@@ -294,14 +311,14 @@ private fun MainSettingsPage(
         SettingsCategoryCard(
             icon = Icons.Filled.Thermostat,
             title = stringResource(R.string.thermal_settings),
-            subtitle = stringResource(R.string.thermal_settings_subtitle),
+            subtitle = thermalValue,
             onClick = onShowThermalSettings
         )
 
         SettingsCategoryCard(
             icon = Icons.Filled.AutoAwesome,
             title = stringResource(R.string.app_features),
-            subtitle = stringResource(R.string.app_features_subtitle),
+            subtitle = nightModeValue,
             onClick = onNavigateToAppFeatures
         )
 

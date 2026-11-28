@@ -522,8 +522,7 @@ private fun LocationSection(
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
-                    MapView(ctx).apply {
-                        setTileSource(mapManager.getTileSource())
+                    mapManager.createMapView(ctx).apply {
                         setMultiTouchControls(true)
                         controller.setZoom(16.0)
                         minZoomLevel = OfflineMapManager.MIN_ZOOM

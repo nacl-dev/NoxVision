@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -330,7 +331,7 @@ fun WeatherScreen(
                                 fontSize = 14.sp
                             )
                             Text(
-                                text = WeatherIconHelper.getWindDescription(w.windSpeed),
+                                text = stringArrayResource(R.array.beaufort_names)[WeatherIconHelper.beaufort(w.windSpeed)],
                                 color = NightColors.primary,
                                 fontSize = 12.sp
                             )

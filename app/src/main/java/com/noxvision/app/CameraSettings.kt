@@ -1,7 +1,7 @@
 package com.noxvision.app
 
 import android.content.Context
-import androidx.core.content.edit
+import com.noxvision.app.data.SettingsStore
 import com.noxvision.app.util.SecretCipher
 
 enum class CrosshairStyle(val displayNameRes: Int, val id: Int) {
@@ -128,7 +128,7 @@ object CameraSettings {
      * Get the saved camera IP address or return the default.
      */
     fun getCameraIp(context: Context): String {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getString(KEY_CAMERA_IP, DEFAULT_IP) ?: DEFAULT_IP
     }
     
@@ -140,7 +140,7 @@ object CameraSettings {
         if (!isValidIp(ip)) {
             return false
         }
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putString(KEY_CAMERA_IP, ip) }
         return true
     }
@@ -164,7 +164,7 @@ object CameraSettings {
      * Get the saved Wi-Fi SSID.
      */
     fun getWifiSsid(context: Context): String {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getString(KEY_WIFI_SSID, DEFAULT_WIFI_SSID) ?: DEFAULT_WIFI_SSID
     }
     
@@ -172,7 +172,7 @@ object CameraSettings {
      * Set the Wi-Fi SSID.
      */
     fun setWifiSsid(context: Context, ssid: String) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putString(KEY_WIFI_SSID, ssid) }
     }
     
@@ -180,7 +180,7 @@ object CameraSettings {
      * Get the saved Wi-Fi Password.
      */
     fun getWifiPassword(context: Context): String {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         val stored = prefs.getString(KEY_WIFI_PASSWORD, null) ?: return DEFAULT_WIFI_PASSWORD
 
         if (SecretCipher.isEncrypted(stored)) {
@@ -200,7 +200,7 @@ object CameraSettings {
      * unavailable the value is kept in plain text (private app storage, excluded from backup).
      */
     fun setWifiPassword(context: Context, password: String) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         val value = SecretCipher.encrypt(password) ?: password
         prefs.edit { putString(KEY_WIFI_PASSWORD, value) }
     }
@@ -209,7 +209,7 @@ object CameraSettings {
      * Get the saved HTTP Port.
      */
     fun getHttpPort(context: Context): Int {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getInt(KEY_HTTP_PORT, DEFAULT_HTTP_PORT)
     }
     
@@ -217,7 +217,7 @@ object CameraSettings {
      * Set the HTTP Port.
      */
     fun setHttpPort(context: Context, port: Int) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putInt(KEY_HTTP_PORT, port) }
     }
     
@@ -225,7 +225,7 @@ object CameraSettings {
      * Check if Wi-Fi Auto-Connect is enabled.
      */
     fun isAutoConnectEnabled(context: Context): Boolean {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getBoolean(KEY_AUTOCONNECT_ENABLED, DEFAULT_AUTOCONNECT_ENABLED)
     }
     
@@ -233,7 +233,7 @@ object CameraSettings {
      * Set Wi-Fi Auto-Connect enabled state.
      */
     fun setAutoConnectEnabled(context: Context, enabled: Boolean) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putBoolean(KEY_AUTOCONNECT_ENABLED, enabled) }
     }
 
@@ -270,54 +270,54 @@ object CameraSettings {
     // ==================== Stream image controls ====================
 
     fun getPalette(context: Context): String {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         val saved = prefs.getString(KEY_PALETTE, DEFAULT_PALETTE) ?: DEFAULT_PALETTE
         return if (GuideControlFrames.paletteId(saved) != null) saved else DEFAULT_PALETTE
     }
 
     fun setPalette(context: Context, paletteName: String) {
         if (GuideControlFrames.paletteId(paletteName) == null) return
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putString(KEY_PALETTE, paletteName) }
     }
 
     fun isHotspotEnabled(context: Context): Boolean {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getBoolean(KEY_HOTSPOT_ENABLED, false)
     }
 
     fun setHotspotEnabled(context: Context, enabled: Boolean) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putBoolean(KEY_HOTSPOT_ENABLED, enabled) }
     }
 
     fun getBrightness(context: Context): Int {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getInt(KEY_BRIGHTNESS, DEFAULT_BRIGHTNESS).coerceIn(1, 5)
     }
 
     fun setBrightness(context: Context, level: Int) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putInt(KEY_BRIGHTNESS, level.coerceIn(1, 5)) }
     }
 
     fun getContrast(context: Context): Int {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getInt(KEY_CONTRAST, DEFAULT_CONTRAST).coerceIn(1, 5)
     }
 
     fun setContrast(context: Context, level: Int) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putInt(KEY_CONTRAST, level.coerceIn(1, 5)) }
     }
 
     fun isImageEnhancementEnabled(context: Context): Boolean {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getBoolean(KEY_IMAGE_ENHANCEMENT, false)
     }
 
     fun setImageEnhancementEnabled(context: Context, enabled: Boolean) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putBoolean(KEY_IMAGE_ENHANCEMENT, enabled) }
     }
 
@@ -327,7 +327,7 @@ object CameraSettings {
      * Get saved emissivity value (0.01 - 1.0).
      */
     fun getEmissivity(context: Context): Float {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getFloat(KEY_EMISSIVITY, DEFAULT_EMISSIVITY)
     }
     
@@ -335,7 +335,7 @@ object CameraSettings {
      * Save emissivity value.
      */
     fun setEmissivity(context: Context, value: Float) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putFloat(KEY_EMISSIVITY, value.coerceIn(0.01f, 1.0f)) }
     }
     
@@ -343,7 +343,7 @@ object CameraSettings {
      * Get saved measurement distance in meters.
      */
     fun getDistance(context: Context): Float {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getFloat(KEY_DISTANCE, DEFAULT_DISTANCE)
     }
     
@@ -351,7 +351,7 @@ object CameraSettings {
      * Save measurement distance.
      */
     fun setDistance(context: Context, meters: Float) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putFloat(KEY_DISTANCE, meters.coerceAtLeast(0f)) }
     }
     
@@ -359,7 +359,7 @@ object CameraSettings {
      * Get saved humidity percentage (0-100).
      */
     fun getHumidity(context: Context): Float {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getFloat(KEY_HUMIDITY, DEFAULT_HUMIDITY)
     }
     
@@ -367,7 +367,7 @@ object CameraSettings {
      * Save humidity percentage.
      */
     fun setHumidity(context: Context, percent: Float) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putFloat(KEY_HUMIDITY, percent.coerceIn(0f, 100f)) }
     }
     
@@ -375,7 +375,7 @@ object CameraSettings {
      * Get saved reflected temperature in Celsius.
      */
     fun getReflectTemperature(context: Context): Float {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getFloat(KEY_REFLECT_TEMP, DEFAULT_REFLECT_TEMP)
     }
     
@@ -383,7 +383,7 @@ object CameraSettings {
      * Save reflected temperature.
      */
     fun setReflectTemperature(context: Context, celsius: Float) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putFloat(KEY_REFLECT_TEMP, celsius) }
     }
 
@@ -393,7 +393,7 @@ object CameraSettings {
      * Save device info for offline access.
      */
     fun saveDeviceInfo(context: Context, deviceInfo: DeviceInfo) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit {
             putString(KEY_DEVICE_NAME, deviceInfo.deviceName)
             putString(KEY_CAMERA_NAME, deviceInfo.cameraName)
@@ -408,7 +408,7 @@ object CameraSettings {
      * Get cached device info (maybe null if never connected).
      */
     fun getCachedDeviceInfo(context: Context): DeviceInfo? {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         val deviceName = prefs.getString(KEY_DEVICE_NAME, null) ?: return null
         
         return DeviceInfo(
@@ -429,7 +429,7 @@ object CameraSettings {
      * Check if this is the first run of the app.
      */
     fun isFirstRun(context: Context): Boolean {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getBoolean(KEY_FIRST_RUN, true)
     }
 
@@ -437,7 +437,7 @@ object CameraSettings {
      * Mark the first run guide as completed.
      */
     fun setFirstRunCompleted(context: Context) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putBoolean(KEY_FIRST_RUN, false) }
     }
 
@@ -445,7 +445,7 @@ object CameraSettings {
      * Get the last version code that was run.
      */
     fun getLastVersionCode(context: Context): Int {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getInt(KEY_LAST_VERSION_CODE, -1)
     }
 
@@ -453,86 +453,86 @@ object CameraSettings {
      * Save the current version code.
      */
     fun setLastVersionCode(context: Context, versionCode: Int) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putInt(KEY_LAST_VERSION_CODE, versionCode) }
     }
 
     // ==================== Crosshair Settings ====================
 
     fun isCrosshairEnabled(context: Context): Boolean {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getBoolean(KEY_CROSSHAIR_ENABLED, false)
     }
 
     fun setCrosshairEnabled(context: Context, enabled: Boolean) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putBoolean(KEY_CROSSHAIR_ENABLED, enabled) }
     }
 
     fun getCrosshairStyle(context: Context): CrosshairStyle {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         val id = prefs.getInt(KEY_CROSSHAIR_STYLE, CrosshairStyle.SIMPLE.id)
         return CrosshairStyle.fromId(id)
     }
 
     fun setCrosshairStyle(context: Context, style: CrosshairStyle) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putInt(KEY_CROSSHAIR_STYLE, style.id) }
     }
 
     fun isDeviceReticleEnabled(context: Context): Boolean {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getBoolean(KEY_DEVICE_RETICLE_ENABLED, false)
     }
 
     fun setDeviceReticleEnabled(context: Context, enabled: Boolean) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putBoolean(KEY_DEVICE_RETICLE_ENABLED, enabled) }
     }
 
     // ==================== Hunting Assistant Settings ====================
 
     fun isHuntingAssistantEnabled(context: Context): Boolean {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getBoolean(KEY_HUNTING_ASSISTANT_HOME_ENABLED, DEFAULT_HUNTING_ASSISTANT_ENABLED)
     }
 
     fun setHuntingAssistantEnabled(context: Context, enabled: Boolean) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putBoolean(KEY_HUNTING_ASSISTANT_HOME_ENABLED, enabled) }
     }
 
     fun getHuntingAssistantCountry(context: Context): HuntingAssistantCountry {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         val code = prefs.getString(KEY_HUNTING_COUNTRY, HuntingAssistantCountry.GERMANY.code)
         return HuntingAssistantCountry.fromCode(code)
     }
 
     fun setHuntingAssistantCountry(context: Context, country: HuntingAssistantCountry) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putString(KEY_HUNTING_COUNTRY, country.code) }
     }
 
     // ==================== Appearance ====================
 
     fun getNightMode(context: Context): NightMode {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return NightMode.fromKey(prefs.getString(KEY_NIGHT_MODE, null))
     }
 
     fun setNightMode(context: Context, mode: NightMode) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putString(KEY_NIGHT_MODE, mode.key) }
     }
 
     /** Blurred copy of the stream behind the letterboxed video. On by default. */
     fun isAmbientBackdropEnabled(context: Context): Boolean {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         return prefs.getBoolean(KEY_AMBIENT_BACKDROP, true)
     }
 
     fun setAmbientBackdropEnabled(context: Context, enabled: Boolean) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putBoolean(KEY_AMBIENT_BACKDROP, enabled) }
     }
 
@@ -541,14 +541,14 @@ object CameraSettings {
      * mode. Stored rounded to two decimals (~1 km).
      */
     fun getSunLocation(context: Context): Pair<Double, Double>? {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         if (!prefs.contains(KEY_SUN_LAT) || !prefs.contains(KEY_SUN_LON)) return null
         fun twoDecimals(value: Float) = Math.round(value.toDouble() * 100) / 100.0
         return twoDecimals(prefs.getFloat(KEY_SUN_LAT, 0f)) to twoDecimals(prefs.getFloat(KEY_SUN_LON, 0f))
     }
 
     fun setSunLocation(context: Context, latitude: Double, longitude: Double) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit {
             putFloat(KEY_SUN_LAT, (Math.round(latitude * 100) / 100.0).toFloat())
             putFloat(KEY_SUN_LON, (Math.round(longitude * 100) / 100.0).toFloat())
@@ -559,24 +559,24 @@ object CameraSettings {
 
     /** True after at least one tip. Unlocks nothing; only changes the thank-you text. */
     fun isSupporter(context: Context): Boolean =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SUPPORTER, false)
+        SettingsStore.get(context, PREFS_NAME).getBoolean(KEY_SUPPORTER, false)
 
     fun setSupporter(context: Context) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit { putBoolean(KEY_SUPPORTER, true) }
+        SettingsStore.get(context, PREFS_NAME).edit { putBoolean(KEY_SUPPORTER, true) }
     }
 
     /** Counts streams that reached LIVE; used to show the support hint once after real use. */
     fun incrementLiveSessions(context: Context): Int {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = SettingsStore.get(context, PREFS_NAME)
         val count = prefs.getInt(KEY_LIVE_SESSIONS, 0) + 1
         prefs.edit { putInt(KEY_LIVE_SESSIONS, count) }
         return count
     }
 
     fun isSupportHintDismissed(context: Context): Boolean =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SUPPORT_HINT_DISMISSED, false)
+        SettingsStore.get(context, PREFS_NAME).getBoolean(KEY_SUPPORT_HINT_DISMISSED, false)
 
     fun setSupportHintDismissed(context: Context) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit { putBoolean(KEY_SUPPORT_HINT_DISMISSED, true) }
+        SettingsStore.get(context, PREFS_NAME).edit { putBoolean(KEY_SUPPORT_HINT_DISMISSED, true) }
     }
 }

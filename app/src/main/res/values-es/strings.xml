@@ -469,4 +469,20 @@
     <string name="whatsnew_connection_text">El vídeo sigue al girar el móvil, los errores se explican paso a paso y el tiempo carga por datos móviles con la cámara conectada.</string>
     <string name="whatsnew_setup_title">Configuración y registro</string>
     <string name="whatsnew_setup_text">Nueva configuración inicial con Wi-Fi, contraseña e IP. El registro del sistema se puede copiar y compartir.</string>
+    <string-array name="beaufort_names">
+        <item>Calma</item>
+        <item>Ventolina</item>
+        <item>Flojito</item>
+        <item>Flojo</item>
+        <item>Bonancible</item>
+        <item>Fresquito</item>
+        <item>Fresco</item>
+        <item>Frescachón</item>
+        <item>Temporal</item>
+        <item>Temporal fuerte</item>
+        <item>Temporal duro</item>
+        <item>Temporal muy duro</item>
+        <item>Huracán</item>
+    </string-array>
+    <string name="connect_help">¿No funciona? Ayuda con la conexión</string>
 </resources>

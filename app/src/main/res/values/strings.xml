@@ -468,4 +468,21 @@
     <string name="whatsnew_connection_text">Der Stream bleibt beim Drehen erhalten, Fehler werden Schritt für Schritt erklärt und das Wetter lädt auch bei Kameraverbindung über mobile Daten.</string>
     <string name="whatsnew_setup_title">Einrichtung und Log</string>
     <string name="whatsnew_setup_text">Neue Ersteinrichtung mit WLAN, Passwort und IP. Das System-Log lässt sich kopieren und teilen.</string>
+    <string-array name="beaufort_names">
+        <item>Windstille</item>
+        <item>Leiser Zug</item>
+        <item>Leichte Brise</item>
+        <item>Schwache Brise</item>
+        <item>Mäßige Brise</item>
+        <item>Frische Brise</item>
+        <item>Starker Wind</item>
+        <item>Steifer Wind</item>
+        <item>Stürmischer Wind</item>
+        <item>Sturm</item>
+        <item>Schwerer Sturm</item>
+        <item>Orkanartiger Sturm</item>
+        <item>Orkan</item>
+    </string-array>
+    <string name="latency_ms" translatable="false">%1$d ms</string>
+    <string name="connect_help">Klappt es nicht? Hilfe zur Verbindung</string>
 </resources>

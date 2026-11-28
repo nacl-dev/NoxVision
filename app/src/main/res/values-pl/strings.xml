@@ -468,4 +468,20 @@
     <string name="whatsnew_connection_text">Strumień nie przerywa się przy obrocie, błędy są wyjaśniane krok po kroku, a pogoda ładuje się przez dane komórkowe przy połączonej kamerze.</string>
     <string name="whatsnew_setup_title">Konfiguracja i log</string>
     <string name="whatsnew_setup_text">Nowa konfiguracja początkowa z Wi-Fi, hasłem i IP. Log systemowy można skopiować i udostępnić.</string>
+    <string-array name="beaufort_names">
+        <item>Cisza</item>
+        <item>Powiew</item>
+        <item>Słaby wiatr</item>
+        <item>Łagodny wiatr</item>
+        <item>Umiarkowany wiatr</item>
+        <item>Dość silny wiatr</item>
+        <item>Silny wiatr</item>
+        <item>Bardzo silny wiatr</item>
+        <item>Wicher</item>
+        <item>Silny wicher</item>
+        <item>Sztorm</item>
+        <item>Gwałtowny sztorm</item>
+        <item>Huragan</item>
+    </string-array>
+    <string name="connect_help">Nie działa? Pomoc w połączeniu</string>
 </resources>

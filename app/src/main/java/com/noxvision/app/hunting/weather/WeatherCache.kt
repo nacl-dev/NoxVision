@@ -82,23 +82,11 @@ object WeatherIconHelper {
         }
     }
 
-    fun getWindDescription(speedMs: Double): String {
-        return when {
-            speedMs < 0.5 -> "Windstille"
-            speedMs < 1.6 -> "Leiser Zug"
-            speedMs < 3.4 -> "Leichte Brise"
-            speedMs < 5.5 -> "Schwache Brise"
-            speedMs < 8.0 -> "Maessige Brise"
-            speedMs < 10.8 -> "Frische Brise"
-            speedMs < 13.9 -> "Starker Wind"
-            speedMs < 17.2 -> "Steifer Wind"
-            speedMs < 20.8 -> "Stuermischer Wind"
-            speedMs < 24.5 -> "Sturm"
-            speedMs < 28.5 -> "Schwerer Sturm"
-            speedMs < 32.7 -> "Orkanartiger Sturm"
-            else -> "Orkan"
-        }
-    }
+    private val beaufortLimits = doubleArrayOf(0.5, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7)
+
+    /** Beaufort force 0–12; the localised name is `R.array.beaufort_names[force]`. */
+    fun beaufort(speedMs: Double): Int =
+        beaufortLimits.indexOfFirst { speedMs < it }.let { if (it < 0) 12 else it }
 
     fun formatTemperature(celsius: Double): String {
         return String.format(Locale.GERMANY, "%.1f\u00B0C", celsius)
