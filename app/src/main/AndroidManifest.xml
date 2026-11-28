@@ -10,19 +10,16 @@
     <!-- Wi-Fi Permissions -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+
+    <!-- Location: hunting assistant only (weather, map, shot log); requested when those screens open -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-
-    <!-- Audio & Recording -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- Storage Permissions (< Android 10) -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
-
-    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
 
     <!--
       Disable backup to prevent leakage of sensitive data (Wi-Fi passwords, credits)

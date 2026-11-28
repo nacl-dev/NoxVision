@@ -15,6 +15,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
@@ -27,6 +29,8 @@ import com.noxvision.app.util.AppLogger
 fun LogDialogContent(
     onDismiss: () -> Unit
 ) {
+    val logs by AppLogger.logs.collectAsState()
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -48,7 +52,7 @@ fun LogDialogContent(
         },
         text = {
             val listState = rememberLazyListState()
-            if (AppLogger.logsList.isEmpty()) {
+            if (logs.isEmpty()) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -68,7 +72,7 @@ fun LogDialogContent(
                         .fillMaxWidth()
                         .height(400.dp)
                 ) {
-                    items(AppLogger.logsList) { log ->
+                    items(logs) { log ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()

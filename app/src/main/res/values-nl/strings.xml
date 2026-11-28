@@ -37,7 +37,7 @@
     <!-- Connection Settings -->
     <string name="camera_address">CAMERA-ADRES</string>
     <string name="ip_address">IP-adres</string>
-    <string name="invalid_ip">Ongeldig IP-adres</string>
+    <string name="invalid_ip">Ongeldig IP-adres (alleen lokale adressen, bijv. 192.168.42.1)</string>
     <string name="reset_to_default">Terugzetten naar standaard (%1$s)</string>
     <string name="http_api_port">HTTP API-poort</string>
     <string name="default_port">Standaard: 80</string>
@@ -121,6 +121,7 @@
     <string name="photo">Foto</string>
     <string name="permissions_required">Machtigingen vereist</string>
     <string name="wifi_connection_failed">WiFi-verbinding mislukt</string>
+    <string name="wifi_connect_manually">Maak handmatig verbinding met %1$s</string>
     <string name="photo_saved">Foto opgeslagen</string>
     <string name="video_saved">Video opgeslagen (%1$d KB)</string>
     <string name="video_too_small">Video te klein/leeg</string>

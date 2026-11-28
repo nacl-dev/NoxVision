@@ -19,7 +19,9 @@ class MainActivity : AppCompatActivity() {
     internal fun updateWifiAutoConnect() {
         val ssid = CameraSettings.getWifiSsid(this)
         val password = CameraSettings.getWifiPassword(this)
-        wifiAutoConnect = WiFiAutoConnect(this, ssid, password)
+        // Reuse the existing instance: replacing it would orphan its registered network callback.
+        wifiAutoConnect?.updateCredentials(ssid, password)
+            ?: run { wifiAutoConnect = WiFiAutoConnect(this, ssid, password) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,5 +47,13 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        // The stream is torn down with the composition; release the camera network request too,
+        // otherwise its callback (and this Activity) stays registered with ConnectivityManager.
+        wifiAutoConnect?.disconnect()
+        wifiAutoConnect = null
+        super.onDestroy()
     }
 }

@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  The camera REST API (http://<camera-ip>) has no TLS. The camera address is user-configurable,
+  and network security config cannot express IP ranges, so cleartext is permitted app-wide.
+  Guard rails:
+  - CameraSettings.isValidIp() only accepts private IPv4 addresses (RFC 1918), so cleartext
+    traffic to the camera never leaves the local network.
+  - All internet endpoints (weather, map tiles, billing) use hard-coded https URLs.
+  - User-added CAs are not trusted (system trust anchors only).
+-->
 <network-security-config>
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">192.168.42.1</domain>
-    </domain-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
 </network-security-config>

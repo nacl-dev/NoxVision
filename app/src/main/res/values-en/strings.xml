@@ -37,7 +37,7 @@
     <!-- Connection Settings -->
     <string name="camera_address">CAMERA ADDRESS</string>
     <string name="ip_address">IP Address</string>
-    <string name="invalid_ip">Invalid IP address</string>
+    <string name="invalid_ip">Invalid IP address (local addresses only, e.g. 192.168.42.1)</string>
     <string name="reset_to_default">Reset to default (%1$s)</string>
     <string name="http_api_port">HTTP API Port</string>
     <string name="default_port">Default: 80</string>
@@ -137,6 +137,7 @@
     <string name="photo">Photo</string>
     <string name="permissions_required">Permissions required</string>
     <string name="wifi_connection_failed">WiFi connection failed</string>
+    <string name="wifi_connect_manually">Please connect manually to %1$s</string>
     <string name="photo_saved">Photo saved</string>
     <string name="video_saved">Video saved (%1$d KB)</string>
     <string name="video_too_small">Video too small/empty</string>

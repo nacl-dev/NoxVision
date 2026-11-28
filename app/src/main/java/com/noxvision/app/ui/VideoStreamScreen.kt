@@ -343,15 +343,14 @@ fun VideoStreamScreen() {
     LaunchedEffect(Unit) {
         AppLogger.log("App gestartet", AppLogger.LogType.INFO)
 
+        // Only runtime ("dangerous") permissions need a request. Network/Wi-Fi permissions are
+        // granted at install time, Wi-Fi pairing via WifiNetworkSpecifier needs no location, and
+        // the hunting screens request location themselves when the user opens them.
+        // Below Android 10, saving photos/videos to the gallery needs storage access.
         val permissions = buildList {
-            add(Manifest.permission.RECORD_AUDIO)
-            add(Manifest.permission.INTERNET)
-            add(Manifest.permission.ACCESS_WIFI_STATE)
-            add(Manifest.permission.CHANGE_WIFI_STATE)
-            add(Manifest.permission.ACCESS_NETWORK_STATE)
-            add(Manifest.permission.CHANGE_NETWORK_STATE)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                add(Manifest.permission.ACCESS_FINE_LOCATION)
+            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
+                add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                add(Manifest.permission.READ_EXTERNAL_STORAGE)
             }
         }
 

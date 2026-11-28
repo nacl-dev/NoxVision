@@ -211,7 +211,21 @@ object CameraSettings {
         val ipPattern = Regex(
             "^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
         )
-        return ipPattern.matches(ip)
+        return ipPattern.matches(ip) && isPrivateIpv4(ip)
+    }
+
+    /**
+     * Cameras are only reachable on a local network. The camera REST API runs over plain HTTP,
+     * which the network security config permits; restricting the address to private IPv4 ranges
+     * (RFC 1918) keeps that cleartext traffic off the public internet.
+     */
+    internal fun isPrivateIpv4(ip: String): Boolean {
+        val octets = ip.split('.').mapNotNull { it.toIntOrNull() }
+        if (octets.size != 4 || octets.any { it !in 0..255 }) return false
+        val (a, b) = octets
+        return a == 10 ||
+            (a == 172 && b in 16..31) ||
+            (a == 192 && b == 168)
     }
     
     /**

@@ -20,6 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Object detection treats `person` and `Person` as the same class, so distance estimation works with the lowercase label map.
 - Detection results are logged only when the set of detected classes changes.
+- Wi-Fi auto-connect releases the previous network request before a new attempt, stops waiting as soon as Android reports the network unavailable, handles a lost connection, and accepts open hotspots without a password.
+- The in-app log is thread-safe; entries written from background threads can no longer crash the log dialog.
+- A custom camera IP now works for camera controls: cleartext HTTP is allowed for the camera, and the IP field only accepts private (local) addresses.
+- Billing reconciles open purchases on every connection, so purchases finished outside the app or paid later are consumed and credited instead of being refunded by Play.
+
+### Removed
+- Microphone permission (it was requested but never used) and the location request at app start. Location is requested only when a hunting screen needs it. Android 9 and older now get the storage permission needed to save photos and videos.
 
 ## [1.3.0] - 2026-02-20
 
