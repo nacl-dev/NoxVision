@@ -23,6 +23,7 @@ import com.noxvision.app.detection.DetectedObject
 import com.noxvision.app.detection.ThermalObjectDetector
 import com.noxvision.app.getCapabilities
 import com.noxvision.app.hunting.database.HuntingDatabase
+import com.noxvision.app.hunting.location.HuntingLocationManager
 import com.noxvision.app.hunting.sun.SunCalculator
 import com.noxvision.app.isKnownReticleUnsupported
 import com.noxvision.app.util.AppLogger
@@ -31,6 +32,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -117,12 +119,15 @@ class LiveViewModel @JvmOverloads constructor(
 
     private val _autoNightLocationKnown = MutableStateFlow(true)
 
-    /** False when AUTO is selected but no location is cached yet (open the weather view once). */
+    /** False when AUTO is selected but no location is known yet. */
     val autoNightLocationKnown: StateFlow<Boolean> = _autoNightLocationKnown.asStateFlow()
+
+    /** Bumped when a new location is stored, so AUTO re-evaluates at once. */
+    private val _sunLocationVersion = MutableStateFlow(0)
 
     /** Whether the red-light palette is active right now. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val redLightActive: StateFlow<Boolean> = _nightMode
+    val redLightActive: StateFlow<Boolean> = combine(_nightMode, _sunLocationVersion) { mode, _ -> mode }
         .flatMapLatest { mode ->
             when (mode) {
                 NightMode.OFF -> flowOf(false)
@@ -143,22 +148,42 @@ class LiveViewModel @JvmOverloads constructor(
         CameraSettings.setNightMode(app, mode)
     }
 
-    /** Uses the location of the last weather lookup; no extra location permission needed. */
+    /**
+     * Fetches an approximate position once and stores it for the sun calculation.
+     * Call after the location permission was granted (setup or settings).
+     */
+    fun updateSunLocation() {
+        viewModelScope.launch {
+            val location = HuntingLocationManager(app).getApproximateLocation()
+            if (location != null) {
+                CameraSettings.setSunLocation(app, location.latitude, location.longitude)
+                _sunLocationVersion.update { it + 1 }
+            } else {
+                AppLogger.log("Red-light auto: location not available", AppLogger.LogType.INFO)
+                _autoNightLocationKnown.value = CameraSettings.getSunLocation(app) != null
+            }
+        }
+    }
+
+    /**
+     * Location for the sun calculation: the stored approximate position, else the location of
+     * the last weather lookup.
+     */
     private suspend fun isNightAtLastLocation(): Boolean {
-        val weather = withContext(Dispatchers.IO) {
+        val location = CameraSettings.getSunLocation(app) ?: withContext(Dispatchers.IO) {
             try {
-                HuntingDatabase.getDatabase(app).weatherDao().getCachedWeather()
+                HuntingDatabase.getDatabase(app).weatherDao().getCachedWeather()?.let { it.latitude to it.longitude }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 null
             }
         }
-        _autoNightLocationKnown.value = weather != null
-        weather ?: return false
+        _autoNightLocationKnown.value = location != null
+        location ?: return false
         return SunCalculator.isNight(
             System.currentTimeMillis(),
-            weather.latitude,
-            weather.longitude,
+            location.first,
+            location.second,
             TimeZone.getDefault()
         )
     }

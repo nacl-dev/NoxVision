@@ -58,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Weather while connected to the camera: requests now go through mobile data instead of the camera Wi-Fi (which has no internet), with a clear message when no other network is available. Failed requests are no longer retried several times per second.
 - NUC on cameras without the shutter endpoint (HTTP 501): the app says the camera does not support it and hides the NUC control; "not supported" answers are logged as info instead of errors.
+- Automatic red-light mode works from the first start: choosing "Automatic" (in the setup or in settings) asks once for approximate location and stores a rounded position (~1 km) for the sunset calculation, instead of depending on an earlier weather lookup.
 - First-run setup replaced: a full-screen, four-step setup (welcome, camera Wi-Fi name, password and IP, features, done) instead of a stretched dialog; it can connect right away.
 - The system log can be copied and shared (with app version, device and Android version) and its text selected; it now keeps 500 entries.
 - Editing a kill record no longer resets its date to the time of editing or recomputes the moon phase for today.

@@ -110,6 +110,7 @@ fun NoxApp(viewModel: LiveViewModel) {
     val stream by viewModel.stream.collectAsState()
     val nightMode by viewModel.nightMode.collectAsState()
     val autoNightLocationKnown by viewModel.autoNightLocationKnown.collectAsState()
+    val selectNightMode = rememberNightModeSelector(viewModel)
 
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     var galleryRefreshKey by rememberSaveable { mutableIntStateOf(0) }
@@ -235,7 +236,7 @@ fun NoxApp(viewModel: LiveViewModel) {
                     onAutoConnectChange = viewModel::setAutoConnect,
                     nightMode = nightMode,
                     nightModeAutoLocationKnown = autoNightLocationKnown,
-                    onNightModeChange = viewModel::setNightMode,
+                    onNightModeChange = selectNightMode,
                     showBackOnMain = false
                 )
             }

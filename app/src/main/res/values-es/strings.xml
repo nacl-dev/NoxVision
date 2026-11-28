@@ -317,8 +317,8 @@
     <string name="night_mode_off">Apagado</string>
     <string name="night_mode_on">Encendido</string>
     <string name="night_mode_auto">Automático</string>
-    <string name="night_mode_auto_hint">Rojo entre la puesta y la salida del sol en el lugar de la última consulta del tiempo.</string>
-    <string name="night_mode_auto_no_location">Aún no hay ubicación. Abre una vez el tiempo en el asistente de caza.</string>
+    <string name="night_mode_auto_hint">Rojo entre la puesta y la salida del sol en tu ubicación aproximada.</string>
+    <string name="night_mode_auto_no_location">Falta la ubicación. Permite la ubicación aproximada para calcular la salida y la puesta del sol.</string>
     <string name="nav_live">En vivo</string>
     <string name="nav_revier">Caza</string>
     <string name="nav_more">Más</string>

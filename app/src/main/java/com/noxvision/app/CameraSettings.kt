@@ -58,6 +58,8 @@ object CameraSettings {
     private const val PREFS_NAME = "noxvision_settings"
     private const val KEY_NIGHT_MODE = "night_mode"
     private const val KEY_AMBIENT_BACKDROP = "ambient_backdrop"
+    private const val KEY_SUN_LAT = "sun_location_lat"
+    private const val KEY_SUN_LON = "sun_location_lon"
 
     // Crosshair settings
     private const val KEY_CROSSHAIR_ENABLED = "crosshair_enabled"
@@ -529,5 +531,24 @@ object CameraSettings {
     fun setAmbientBackdropEnabled(context: Context, enabled: Boolean) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit { putBoolean(KEY_AMBIENT_BACKDROP, enabled) }
+    }
+
+    /**
+     * Approximate position used only to compute sunrise/sunset for the automatic red-light
+     * mode. Stored rounded to two decimals (~1 km).
+     */
+    fun getSunLocation(context: Context): Pair<Double, Double>? {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (!prefs.contains(KEY_SUN_LAT) || !prefs.contains(KEY_SUN_LON)) return null
+        fun twoDecimals(value: Float) = Math.round(value.toDouble() * 100) / 100.0
+        return twoDecimals(prefs.getFloat(KEY_SUN_LAT, 0f)) to twoDecimals(prefs.getFloat(KEY_SUN_LON, 0f))
+    }
+
+    fun setSunLocation(context: Context, latitude: Double, longitude: Double) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit {
+            putFloat(KEY_SUN_LAT, (Math.round(latitude * 100) / 100.0).toFloat())
+            putFloat(KEY_SUN_LON, (Math.round(longitude * 100) / 100.0).toFloat())
+        }
     }
 }

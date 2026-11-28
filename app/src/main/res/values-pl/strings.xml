@@ -316,8 +316,8 @@
     <string name="night_mode_off">Wyłączony</string>
     <string name="night_mode_on">Włączony</string>
     <string name="night_mode_auto">Automatyczny</string>
-    <string name="night_mode_auto_hint">Czerwony od zachodu do wschodu słońca w miejscu ostatniego sprawdzenia pogody.</string>
-    <string name="night_mode_auto_no_location">Brak znanej lokalizacji. Otwórz raz pogodę w asystencie łowieckim.</string>
+    <string name="night_mode_auto_hint">Czerwony od zachodu do wschodu słońca w Twojej przybliżonej lokalizacji.</string>
+    <string name="night_mode_auto_no_location">Brak lokalizacji. Zezwól na przybliżoną lokalizację, aby obliczyć wschód i zachód słońca.</string>
     <string name="nav_live">Na żywo</string>
     <string name="nav_revier">Łowisko</string>
     <string name="nav_more">Więcej</string>

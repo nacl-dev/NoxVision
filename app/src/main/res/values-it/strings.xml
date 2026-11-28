@@ -316,8 +316,8 @@
     <string name="night_mode_off">Spenta</string>
     <string name="night_mode_on">Accesa</string>
     <string name="night_mode_auto">Automatica</string>
-    <string name="night_mode_auto_hint">Rosso tra il tramonto e l\'alba nel luogo dell\'ultima consultazione meteo.</string>
-    <string name="night_mode_auto_no_location">Nessuna posizione nota. Apri una volta il meteo nell\'assistente di caccia.</string>
+    <string name="night_mode_auto_hint">Rosso tra il tramonto e l’alba nella tua posizione approssimativa.</string>
+    <string name="night_mode_auto_no_location">Posizione mancante. Consenti la posizione approssimativa per calcolare alba e tramonto.</string>
     <string name="nav_live">Live</string>
     <string name="nav_revier">Caccia</string>
     <string name="nav_more">Altro</string>

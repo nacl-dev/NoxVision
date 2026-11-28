@@ -317,8 +317,8 @@
     <string name="night_mode_off">Désactivé</string>
     <string name="night_mode_on">Activé</string>
     <string name="night_mode_auto">Automatique</string>
-    <string name="night_mode_auto_hint">Rouge entre le coucher et le lever du soleil, au lieu de la dernière consultation météo.</string>
-    <string name="night_mode_auto_no_location">Aucune position connue. Ouvrez une fois la météo dans l\'assistant de chasse.</string>
+    <string name="night_mode_auto_hint">Rouge entre le coucher et le lever du soleil à votre position approximative.</string>
+    <string name="night_mode_auto_no_location">Position manquante. Autorisez la position approximative pour calculer le lever et le coucher du soleil.</string>
     <string name="nav_live">Direct</string>
     <string name="nav_revier">Chasse</string>
     <string name="nav_more">Plus</string>

@@ -316,8 +316,8 @@
     <string name="night_mode_off">Uit</string>
     <string name="night_mode_on">Aan</string>
     <string name="night_mode_auto">Automatisch</string>
-    <string name="night_mode_auto_hint">Rood tussen zonsondergang en zonsopkomst op de plek van de laatste weeropvraag.</string>
-    <string name="night_mode_auto_no_location">Nog geen locatie bekend. Open één keer het weer in de jachtassistent.</string>
+    <string name="night_mode_auto_hint">Rood tussen zonsondergang en zonsopkomst op je geschatte locatie.</string>
+    <string name="night_mode_auto_no_location">Locatie ontbreekt. Sta de geschatte locatie toe zodat zonsopkomst en zonsondergang berekend kunnen worden.</string>
     <string name="nav_live">Live</string>
     <string name="nav_revier">Jacht</string>
     <string name="nav_more">Meer</string>

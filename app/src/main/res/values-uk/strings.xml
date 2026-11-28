@@ -316,8 +316,8 @@
     <string name="night_mode_off">Вимк.</string>
     <string name="night_mode_on">Увімк.</string>
     <string name="night_mode_auto">Автоматично</string>
-    <string name="night_mode_auto_hint">Червоний від заходу до сходу сонця в місці останнього запиту погоди.</string>
-    <string name="night_mode_auto_no_location">Місцезнаходження ще невідоме. Відкрийте один раз погоду в мисливському помічнику.</string>
+    <string name="night_mode_auto_hint">Червоний від заходу до сходу сонця у вашому приблизному місці.</string>
+    <string name="night_mode_auto_no_location">Немає місцезнаходження. Дозвольте приблизне місцезнаходження, щоб обчислити схід і захід сонця.</string>
     <string name="nav_live">Наживо</string>
     <string name="nav_revier">Угіддя</string>
     <string name="nav_more">Більше</string>

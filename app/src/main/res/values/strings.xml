@@ -332,8 +332,8 @@
     <string name="night_mode_off">Aus</string>
     <string name="night_mode_on">An</string>
     <string name="night_mode_auto">Automatisch</string>
-    <string name="night_mode_auto_hint">Rot zwischen Sonnenuntergang und Sonnenaufgang am Ort der letzten Wetterabfrage.</string>
-    <string name="night_mode_auto_no_location">Noch kein Standort bekannt. Öffne einmal das Wetter im Jagdassistenten.</string>
+    <string name="night_mode_auto_hint">Rot zwischen Sonnenuntergang und Sonnenaufgang an deinem ungefähren Standort.</string>
+    <string name="night_mode_auto_no_location">Standort fehlt. Erlaube den ungefähren Standort, damit Sonnenauf- und -untergang berechnet werden können.</string>
     <string name="nav_live">Live</string>
     <string name="nav_revier">Revier</string>
     <string name="nav_more">Mehr</string>

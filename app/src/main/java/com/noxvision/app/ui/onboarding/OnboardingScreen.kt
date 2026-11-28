@@ -79,6 +79,8 @@ fun OnboardingScreen(viewModel: LiveViewModel, onFinish: (connectNow: Boolean) -
     val context = LocalContext.current
     val controls by viewModel.controls.collectAsState()
     val nightMode by viewModel.nightMode.collectAsState()
+    val autoNightLocationKnown by viewModel.autoNightLocationKnown.collectAsState()
+    val selectNightMode = com.noxvision.app.ui.rememberNightModeSelector(viewModel)
 
     var step by rememberSaveable { mutableIntStateOf(0) }
     var ssid by rememberSaveable { mutableStateOf(viewModel.wifiSsid()) }
@@ -143,7 +145,8 @@ fun OnboardingScreen(viewModel: LiveViewModel, onFinish: (connectNow: Boolean) -
                             huntingEnabled = controls.huntingAssistantEnabled,
                             onHuntingChange = viewModel::setHuntingAssistantEnabled,
                             nightMode = nightMode,
-                            onNightModeChange = viewModel::setNightMode
+                            autoLocationKnown = autoNightLocationKnown,
+                            onNightModeChange = selectNightMode
                         )
                         else -> DoneStep()
                     }
@@ -308,6 +311,7 @@ private fun FeaturesStep(
     huntingEnabled: Boolean,
     onHuntingChange: (Boolean) -> Unit,
     nightMode: NightMode,
+    autoLocationKnown: Boolean,
     onNightModeChange: (NightMode) -> Unit
 ) {
     val colors = NoxTheme.colors
@@ -350,6 +354,13 @@ private fun FeaturesStep(
                 onSelect = { onNightModeChange(modes[it]) },
                 modifier = Modifier.fillMaxWidth()
             )
+            if (nightMode == NightMode.AUTO) {
+                Text(
+                    stringResource(if (autoLocationKnown) R.string.night_mode_auto_hint else R.string.night_mode_auto_no_location),
+                    style = NoxTheme.type.bodySmall,
+                    color = if (autoLocationKnown) colors.onSurfaceMuted else colors.warning
+                )
+            }
         }
     }
 }
