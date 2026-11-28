@@ -86,6 +86,10 @@ import com.noxvision.app.ui.theme.NoxTheme
 import com.noxvision.app.util.AppLogger
 import com.noxvision.app.util.captureScreenshot
 import com.noxvision.app.util.formatDuration
+import com.noxvision.app.util.fetchPhoneMedia
+import com.noxvision.app.data.PhoneFolder
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -114,7 +118,9 @@ fun LiveScreen(
     isLandscape: Boolean,
     onOpenGallery: () -> Unit,
     onOpenSettings: () -> Unit,
-    onMediaSaved: () -> Unit
+    onMediaSaved: () -> Unit,
+    /** Changes whenever a photo or video was saved; refreshes the gallery thumbnail. */
+    mediaRefreshKey: Int = 0
 ) {
     val context = LocalContext.current
     // Configuration-aware resources (language changes recompose).
@@ -126,6 +132,14 @@ fun LiveScreen(
     var surfaceView by remember { mutableStateOf<SurfaceView?>(null) }
     var detectedObjects by remember { mutableStateOf<List<DetectedObject>>(emptyList()) }
     var showImageSheet by rememberSaveable { mutableStateOf(false) }
+
+    // Latest photo for the gallery button, as in the mockup.
+    var lastPhoto by remember { mutableStateOf<android.net.Uri?>(null) }
+    LaunchedEffect(mediaRefreshKey) {
+        lastPhoto = runCatching {
+            fetchPhoneMedia(context, PhoneFolder.NOXVISION).firstOrNull { !it.isVideo }?.uri
+        }.getOrNull()
+    }
 
     // HUD visibility: tap the video to toggle; hides itself after a few seconds while live.
     var hudVisible by rememberSaveable { mutableStateOf(true) }
@@ -261,9 +275,9 @@ fun LiveScreen(
                     onZoom = { factor -> touch { viewModel.setZoom(factor * 10f) } }
                 )
                 if (isLandscape) {
-                    LandscapeHud(stream, controls, hud)
+                    LandscapeHud(stream, controls, hud, lastPhoto)
                 } else {
-                    PortraitHud(stream, controls, hud)
+                    PortraitHud(stream, controls, hud, lastPhoto)
                 }
             }
         }
@@ -307,7 +321,12 @@ private fun statusChipText(stream: StreamState): String = when (stream.status) {
 }
 
 @Composable
-internal fun BoxScope.PortraitHud(stream: StreamState, controls: CameraControls, hud: HudActions) {
+internal fun BoxScope.PortraitHud(
+    stream: StreamState,
+    controls: CameraControls,
+    hud: HudActions,
+    lastPhoto: android.net.Uri? = null
+) {
     val colors = NoxTheme.colors
 
     HudChip(
@@ -317,6 +336,16 @@ internal fun BoxScope.PortraitHud(stream: StreamState, controls: CameraControls,
             .align(Alignment.TopStart)
             .padding(NoxSpacing.m)
     )
+
+    Row(
+        Modifier
+            .align(Alignment.TopEnd)
+            .padding(NoxSpacing.s),
+        horizontalArrangement = Arrangement.spacedBy(NoxSpacing.xs)
+    ) {
+        HudIconButton(Icons.Filled.PowerSettingsNew, stringResource(R.string.disconnect), hud.onDisconnect)
+        HudIconButton(Icons.Filled.Settings, stringResource(R.string.settings), hud.onSettings)
+    }
 
     ZoomRail(
         levels = ZOOM_STEPS,
@@ -355,7 +384,7 @@ internal fun BoxScope.PortraitHud(stream: StreamState, controls: CameraControls,
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            HudIconButton(Icons.Filled.PhotoLibrary, stringResource(R.string.gallery), hud.onGallery)
+            GalleryThumb(lastPhoto, hud.onGallery)
             ShutterButton(
                 onClick = hud.onPhoto,
                 contentDescription = stringResource(R.string.photo),
@@ -397,15 +426,15 @@ private fun ToolChips(controls: CameraControls, hud: HudActions) {
             onClick = hud.onNuc
         )
     }
-    HudChip(
-        text = stringResource(R.string.disconnect),
-        icon = Icons.Filled.PowerSettingsNew,
-        onClick = hud.onDisconnect
-    )
 }
 
 @Composable
-internal fun BoxScope.LandscapeHud(stream: StreamState, controls: CameraControls, hud: HudActions) {
+internal fun BoxScope.LandscapeHud(
+    stream: StreamState,
+    controls: CameraControls,
+    hud: HudActions,
+    lastPhoto: android.net.Uri? = null
+) {
     val colors = NoxTheme.colors
 
     Column(
@@ -474,7 +503,7 @@ internal fun BoxScope.LandscapeHud(stream: StreamState, controls: CameraControls
             contentDescription = stringResource(R.string.photo),
             enabled = stream.status == StreamStatus.LIVE && !stream.isRecording
         )
-        HudIconButton(Icons.Filled.PhotoLibrary, stringResource(R.string.gallery), hud.onGallery)
+        GalleryThumb(lastPhoto, hud.onGallery)
     }
 }
 
@@ -702,4 +731,24 @@ internal fun ConnectPanel(
             )
         }
     }
+}
+
+/** Gallery button: thumbnail of the latest photo, or the gallery icon if there is none. */
+@Composable
+private fun GalleryThumb(photo: android.net.Uri?, onClick: () -> Unit) {
+    if (photo == null) {
+        HudIconButton(Icons.Filled.PhotoLibrary, stringResource(R.string.gallery), onClick)
+        return
+    }
+    val colors = NoxTheme.colors
+    coil.compose.AsyncImage(
+        model = photo,
+        contentDescription = stringResource(R.string.gallery),
+        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+        modifier = Modifier
+            .size(NoxSpacing.touchTarget)
+            .clip(NoxShapes.small)
+            .border(1.5.dp, colors.onBackground.copy(alpha = 0.6f), NoxShapes.small)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+    )
 }

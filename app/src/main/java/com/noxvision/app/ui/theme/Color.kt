@@ -41,23 +41,23 @@ data class NoxColors(
     val isRedLight: Boolean
 )
 
-/** Default palette: blue-black neutrals with an amber accent (thermal "heat"). */
+/** Default palette: true black with neutral graphite surfaces and an amber accent (thermal "heat"). */
 val NoxDarkColors = NoxColors(
-    background = Color(0xFF07090C),
-    surface = Color(0xFF12161C),
-    surfaceRaised = Color(0xFF1B2129),
-    outline = Color(0xFF2A313B),
+    background = Color(0xFF000000),
+    surface = Color(0xFF111111),
+    surfaceRaised = Color(0xFF1C1C1C),
+    outline = Color(0xFF2B2B2B),
     primary = Color(0xFFF0A43A),
-    primaryDim = Color(0xFF3D2C12),
+    primaryDim = Color(0xFF3A2A10),
     onPrimary = Color(0xFF1A1205),
-    onBackground = Color(0xFFEEF1F5),
-    onSurface = Color(0xFFD5DAE1),
-    onSurfaceMuted = Color(0xFF8B95A3),
+    onBackground = Color(0xFFF2F2F2),
+    onSurface = Color(0xFFD9D9D9),
+    onSurfaceMuted = Color(0xFF8E8E8E),
     recording = Color(0xFFFF3B3B),
     success = Color(0xFF4CC38A),
     warning = Color(0xFFF0A43A),
     error = Color(0xFFFF6B6B),
-    hudScrim = Color(0xB30A0C10),
+    hudScrim = Color(0xB3000000),
     isRedLight = false
 )
 

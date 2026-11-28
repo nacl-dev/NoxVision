@@ -176,7 +176,8 @@ fun NoxApp(viewModel: LiveViewModel) {
                     isLandscape = isLandscape,
                     onOpenGallery = { navController.navigateToTab(GalleryRoute) },
                     onOpenSettings = { navController.navigateToTab(MoreRoute) },
-                    onMediaSaved = { galleryRefreshKey++ }
+                    onMediaSaved = { galleryRefreshKey++ },
+                    mediaRefreshKey = galleryRefreshKey
                 )
             }
             composable<GalleryRoute> {

@@ -44,6 +44,7 @@ import com.noxvision.app.ui.live.AmbientBackdropImage
 import com.noxvision.app.ui.live.VideoEdgeFeather
 import com.noxvision.app.ui.live.ConnectPanel
 import com.noxvision.app.ui.live.CrosshairOverlay
+import com.noxvision.app.ui.live.DetectionOverlay
 import com.noxvision.app.ui.live.HudActions
 import com.noxvision.app.ui.live.LandscapeHud
 import com.noxvision.app.ui.live.PortraitHud
@@ -196,6 +197,13 @@ class LiveScreenshotTest {
                         Image(frame.asImageBitmap(), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
                         VideoEdgeFeather(isLandscape = false)
                         CrosshairOverlay(CrosshairStyle.GAP)
+                        DetectionOverlay(
+                            listOf(
+                                com.noxvision.app.detection.DetectedObject(
+                                    "Reh", 0.87f, android.graphics.RectF(260f, 330f, 520f, 520f), 64f
+                                )
+                            )
+                        )
                     }
                     PortraitHud(StreamState(status = StreamStatus.LIVE, deviceInfo = device), controls, noop)
                 }

@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Custom color palette support
 
 ### Changed
+- Closer to the design mockups: true black background with graphite surfaces instead of blue-black; brightness and contrast as thin sliders in the image sheet; AI detections with a filled label ("Reh · 87 % · 64 m"); gallery button shows the latest photo; settings and disconnect as icons at the top right of the live view.
 - Version 2.1.0 (`versionCode` 7). README rewritten with current features, screenshots, install channels and build instructions.
 - Preview builds: `./gradlew assembleRelease -PpreviewBuild` produces an installable R8 build (`com.noxvision.app.preview`, "NoxVision Preview", debug-signed) that installs next to the Play version. Pushing a `v*-preview*` tag publishes it as a GitHub pre-release.
 - Weather now comes from Open-Meteo (public API, no key; data CC BY 4.0, attributed in the app). The OpenWeather API key and its build setting were removed. Coordinates are rounded to about 1 km before the request. Weather descriptions are shown in the app language.

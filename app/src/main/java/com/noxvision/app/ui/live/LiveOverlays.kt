@@ -44,7 +44,7 @@ import com.noxvision.app.detection.DetectedObject
 import com.noxvision.app.detection.KNOWN_OBJECTS
 import com.noxvision.app.ui.CameraControls
 import com.noxvision.app.ui.components.NoxBottomSheet
-import com.noxvision.app.ui.components.NoxSegmentedControl
+import com.noxvision.app.ui.components.NoxSlider
 import com.noxvision.app.ui.components.SectionLabel
 import com.noxvision.app.ui.theme.NoxShapes
 import com.noxvision.app.ui.theme.NoxSpacing
@@ -118,45 +118,56 @@ internal fun CrosshairOverlay(style: CrosshairStyle) {
 
 @Composable
 internal fun DetectionOverlay(objects: List<DetectedObject>) {
+    // Mockup style: thin accent frame, filled accent label with dark text above it.
     val boxColor = NoxTheme.colors.primary
-    val labelBackground = NoxTheme.colors.background.copy(alpha = 0.75f)
+    val labelTextColor = NoxTheme.colors.onPrimary
     val density = LocalDensity.current
-    val textPaint = remember(boxColor, density) {
+    val textPaint = remember(labelTextColor, density) {
         android.graphics.Paint().apply {
-            color = boxColor.toArgb()
-            textSize = with(density) { 13.dp.toPx() }
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            color = labelTextColor.toArgb()
+            textSize = with(density) { 11.dp.toPx() }
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
             isAntiAlias = true
         }
     }
     val textBounds = remember { android.graphics.Rect() }
-    val boxStroke = remember(density) { Stroke(width = with(density) { 2.dp.toPx() }) }
+    val boxStroke = remember(density) { Stroke(width = with(density) { 1.5.dp.toPx() }) }
 
     Canvas(modifier = Modifier.fillMaxSize()) {
+        val corner = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx())
         objects.forEach { obj ->
-            drawRect(
+            val box = obj.boundingBox
+            drawRoundRect(
                 color = boxColor,
-                topLeft = Offset(obj.boundingBox.left, obj.boundingBox.top),
-                size = Size(obj.boundingBox.width(), obj.boundingBox.height()),
+                topLeft = Offset(box.left, box.top),
+                size = Size(box.width(), box.height()),
+                cornerRadius = corner,
                 style = boxStroke
             )
 
             val label = KNOWN_OBJECTS[obj.label]?.label ?: obj.label
-            val distance = obj.estimatedDistance?.let { " · %.1f m".format(it) } ?: ""
-            val confidence = " %.0f %%".format(obj.confidence * 100)
-            val text = "$label$distance$confidence"
+            val text = buildString {
+                append(label)
+                append(" · ")
+                append("%.0f %%".format(obj.confidence * 100))
+                obj.estimatedDistance?.let { append(" · %.0f m".format(it)) }
+            }
             textPaint.getTextBounds(text, 0, text.length, textBounds)
 
-            val pad = 4.dp.toPx()
-            val textX = obj.boundingBox.left.coerceAtLeast(0f)
-            val textY = (obj.boundingBox.top - pad * 2).coerceAtLeast(textBounds.height() + pad)
-            drawRect(
-                color = labelBackground,
-                topLeft = Offset(textX, textY - textBounds.height() - pad),
-                size = Size(textBounds.width() + pad * 2, textBounds.height() + pad * 2)
+            val padH = 4.dp.toPx()
+            val padV = 2.dp.toPx()
+            val labelHeight = textBounds.height() + padV * 2
+            val labelLeft = box.left.coerceAtLeast(0f)
+            // Above the frame; inside it when there is no room at the top.
+            val labelTop = (box.top - labelHeight - 2.dp.toPx()).takeIf { it >= 0f } ?: box.top
+            drawRoundRect(
+                color = boxColor,
+                topLeft = Offset(labelLeft, labelTop),
+                size = Size(textBounds.width() + padH * 2, labelHeight),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx())
             )
             drawIntoCanvas { canvas ->
-                canvas.nativeCanvas.drawText(text, textX + pad, textY, textPaint)
+                canvas.nativeCanvas.drawText(text, labelLeft + padH, labelTop + padV - textBounds.top, textPaint)
             }
         }
     }
@@ -227,19 +238,18 @@ internal fun ImageSheet(
             }
         }
 
-        SectionLabel(stringResource(R.string.brightness))
-        NoxSegmentedControl(
-            options = (1..5).map { it.toString() },
-            selectedIndex = (controls.brightness - 1).coerceIn(0, 4),
-            onSelect = { onBrightness(it + 1) },
+        NoxSlider(
+            label = stringResource(R.string.brightness),
+            value = controls.brightness.coerceIn(1, 5),
+            range = 1..5,
+            onValueChange = onBrightness,
             modifier = Modifier.fillMaxWidth()
         )
-
-        SectionLabel(stringResource(R.string.contrast))
-        NoxSegmentedControl(
-            options = (1..5).map { it.toString() },
-            selectedIndex = (controls.contrast - 1).coerceIn(0, 4),
-            onSelect = { onContrast(it + 1) },
+        NoxSlider(
+            label = stringResource(R.string.contrast),
+            value = controls.contrast.coerceIn(1, 5),
+            range = 1..5,
+            onValueChange = onContrast,
             modifier = Modifier.fillMaxWidth()
         )
 

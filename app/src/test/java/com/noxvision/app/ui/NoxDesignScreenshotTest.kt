@@ -124,6 +124,9 @@ private fun ComponentGallery(redLight: Boolean) {
 
             NoxSegmentedControl(listOf("Aus", "An", "Automatisch"), selectedIndex = if (redLight) 1 else 2, onSelect = {}, modifier = Modifier.fillMaxWidth())
 
+            com.noxvision.app.ui.components.NoxSlider("Helligkeit", 4, 1..5, {}, Modifier.fillMaxWidth())
+            com.noxvision.app.ui.components.NoxSlider("Kontrast", 2, 1..5, {}, Modifier.fillMaxWidth())
+
             NoxCard(Modifier.fillMaxWidth()) {
                 SectionLabel("Kamera", Modifier.padding(start = 16.dp, top = 12.dp))
                 SettingsValueRow("Verbindung & WLAN", onClick = {}, value = "NoxCam_TE211M")
