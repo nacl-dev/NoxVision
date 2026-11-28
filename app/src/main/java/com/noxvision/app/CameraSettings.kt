@@ -41,8 +41,22 @@ enum class HuntingAssistantCountry(
 /**
  * Manages camera connection and thermal measurement settings with SharedPreferences persistence.
  */
+/** Red-light (night-vision) palette for the whole UI. */
+enum class NightMode(val key: String) {
+    OFF("off"),
+    ON("on"),
+
+    /** Red light between sunset and sunrise at the last known location. */
+    AUTO("auto");
+
+    companion object {
+        fun fromKey(key: String?): NightMode = entries.firstOrNull { it.key == key } ?: OFF
+    }
+}
+
 object CameraSettings {
     private const val PREFS_NAME = "noxvision_settings"
+    private const val KEY_NIGHT_MODE = "night_mode"
 
     // Crosshair settings
     private const val KEY_CROSSHAIR_ENABLED = "crosshair_enabled"
@@ -491,5 +505,17 @@ object CameraSettings {
     fun setHuntingAssistantCountry(context: Context, country: HuntingAssistantCountry) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit { putString(KEY_HUNTING_COUNTRY, country.code) }
+    }
+
+    // ==================== Appearance ====================
+
+    fun getNightMode(context: Context): NightMode {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return NightMode.fromKey(prefs.getString(KEY_NIGHT_MODE, null))
+    }
+
+    fun setNightMode(context: Context, mode: NightMode) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit { putString(KEY_NIGHT_MODE, mode.key) }
     }
 }

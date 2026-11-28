@@ -7,12 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Red-light mode (Settings → App features → Appearance): Off, On, or Automatic between sunset and sunrise at the location of the last weather lookup. Turns the whole UI deep red to protect night vision.
+- Design system in `ui/theme` (color tokens for dark and red-light, type scale with Barlow Condensed and IBM Plex Mono, spacing, shapes) and reusable components in `ui/components/NoxComponents.kt` (HUD chip, shutter and record buttons, zoom rail, segmented control, settings row, status stepper, bottom sheet).
+- Offline sunrise/sunset calculation (`SunCalculator`) with unit tests.
+- Robolectric screenshot tests that render the components in both palettes to `app/build/outputs/screenshots/`.
+
 ### Planned
 - Improved AI model
 - Temperature measurement display overlay
 - Custom color palette support
 
 ### Changed
+- New accent color: amber replaces green. All screens take their colors from the theme tokens.
+- Edge-to-edge layout: content stays clear of the status bar, navigation bar and display cutouts via window insets instead of a fixed top padding.
 - Camera connection, stream, recording and camera controls moved out of the stream screen into `CameraSession` and `LiveViewModel`. Rotating the device, switching dark mode or changing the window size no longer stops the stream or a running recording.
 - The camera REST client uses one shared OkHttp client (connection reuse, transparent gzip) instead of `HttpURLConnection`.
 - The object-detection model is loaded on first use in the background instead of at app start; inference uses up to four threads depending on the CPU.

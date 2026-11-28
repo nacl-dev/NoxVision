@@ -326,4 +326,12 @@
     <string name="month_october">Oktober</string>
     <string name="month_november">November</string>
     <string name="month_december">Dezember</string>
+    <string name="appearance">Darstellung</string>
+    <string name="night_mode_title">Rotlicht-Modus</string>
+    <string name="night_mode_description">Färbt die ganze App rot, damit deine Augen an die Dunkelheit gewöhnt bleiben.</string>
+    <string name="night_mode_off">Aus</string>
+    <string name="night_mode_on">An</string>
+    <string name="night_mode_auto">Automatisch</string>
+    <string name="night_mode_auto_hint">Rot zwischen Sonnenuntergang und Sonnenaufgang am Ort der letzten Wetterabfrage.</string>
+    <string name="night_mode_auto_no_location">Noch kein Standort bekannt. Öffne einmal das Wetter im Jagdassistenten.</string>
 </resources>

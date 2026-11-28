@@ -310,4 +310,12 @@
     <string name="month_october">Ottobre</string>
     <string name="month_november">Novembre</string>
     <string name="month_december">Dicembre</string>
+    <string name="appearance">Aspetto</string>
+    <string name="night_mode_title">Modalità luce rossa</string>
+    <string name="night_mode_description">Colora di rosso tutta l\'app per mantenere gli occhi adattati al buio.</string>
+    <string name="night_mode_off">Spenta</string>
+    <string name="night_mode_on">Accesa</string>
+    <string name="night_mode_auto">Automatica</string>
+    <string name="night_mode_auto_hint">Rosso tra il tramonto e l\'alba nel luogo dell\'ultima consultazione meteo.</string>
+    <string name="night_mode_auto_no_location">Nessuna posizione nota. Apri una volta il meteo nell\'assistente di caccia.</string>
 </resources>

@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -12,17 +13,31 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.noxvision.app.ui.theme.LocalNoxColors
 
+/**
+ * Legacy color accessors, kept so existing screens follow the active [NoxTheme] palette
+ * (dark or red-light) without changes. New code should use `NoxTheme.colors` directly.
+ */
 object NightColors {
-    val background = Color(0xFF000000)
-    val surface = Color(0xFF0F0F0F)
-    val primary = Color(0xFF43A047) // Subtle Hunting Green (Green 600)
-    val primaryDim = Color(0xFF1B5E20) // Dark Forest Green (Green 900)
-    val onBackground = Color(0xFFFFFFFF)
-    val onSurface = Color(0xFFE0E0E0)
-    val recording = Color(0xFFFF1744)
-    val success = Color(0xFF43A047) // Match primary for success
-    val error = Color(0xFFFF5252)
+    val background: Color
+        @Composable @ReadOnlyComposable get() = LocalNoxColors.current.background
+    val surface: Color
+        @Composable @ReadOnlyComposable get() = LocalNoxColors.current.surface
+    val primary: Color
+        @Composable @ReadOnlyComposable get() = LocalNoxColors.current.primary
+    val primaryDim: Color
+        @Composable @ReadOnlyComposable get() = LocalNoxColors.current.primaryDim
+    val onBackground: Color
+        @Composable @ReadOnlyComposable get() = LocalNoxColors.current.onBackground
+    val onSurface: Color
+        @Composable @ReadOnlyComposable get() = LocalNoxColors.current.onSurface
+    val recording: Color
+        @Composable @ReadOnlyComposable get() = LocalNoxColors.current.recording
+    val success: Color
+        @Composable @ReadOnlyComposable get() = LocalNoxColors.current.success
+    val error: Color
+        @Composable @ReadOnlyComposable get() = LocalNoxColors.current.error
 }
 
 /**

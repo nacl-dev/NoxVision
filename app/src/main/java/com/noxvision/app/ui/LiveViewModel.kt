@@ -11,15 +11,27 @@ import com.noxvision.app.CrosshairStyle
 import com.noxvision.app.DeviceInfo
 import com.noxvision.app.DeviceReticleColor
 import com.noxvision.app.HuntingAssistantCountry
+import com.noxvision.app.NightMode
 import com.noxvision.app.camera.CameraSession
 import com.noxvision.app.camera.SessionEvent
 import com.noxvision.app.camera.StreamState
 import com.noxvision.app.detection.DetectedObject
 import com.noxvision.app.detection.ThermalObjectDetector
 import com.noxvision.app.getCapabilities
+import com.noxvision.app.hunting.database.HuntingDatabase
+import com.noxvision.app.hunting.sun.SunCalculator
 import com.noxvision.app.isKnownReticleUnsupported
 import com.noxvision.app.util.AppLogger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
@@ -32,8 +44,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.util.TimeZone
+import kotlin.time.Duration.Companion.minutes
 
 private const val DEVICE_RETICLE_TAG = "DeviceReticle"
+private val AUTO_NIGHT_CHECK_INTERVAL = 1.minutes
 
 /** Camera and app settings shown and changed on the live screen and its settings dialogs. */
 data class CameraControls(
@@ -80,6 +95,59 @@ class LiveViewModel(application: Application) : AndroidViewModel(application) {
     val controls: StateFlow<CameraControls> = _controls.asStateFlow()
 
     private var wasPlayingBeforeStop = false
+
+    // ==================== Red-light mode ====================
+
+    private val _nightMode = MutableStateFlow(CameraSettings.getNightMode(application))
+    val nightMode: StateFlow<NightMode> = _nightMode.asStateFlow()
+
+    private val _autoNightLocationKnown = MutableStateFlow(true)
+
+    /** False when AUTO is selected but no location is cached yet (open the weather view once). */
+    val autoNightLocationKnown: StateFlow<Boolean> = _autoNightLocationKnown.asStateFlow()
+
+    /** Whether the red-light palette is active right now. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val redLightActive: StateFlow<Boolean> = _nightMode
+        .flatMapLatest { mode ->
+            when (mode) {
+                NightMode.OFF -> flowOf(false)
+                NightMode.ON -> flowOf(true)
+                NightMode.AUTO -> flow {
+                    while (true) {
+                        emit(isNightAtLastLocation())
+                        delay(AUTO_NIGHT_CHECK_INTERVAL)
+                    }
+                }
+            }
+        }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, _nightMode.value == NightMode.ON)
+
+    fun setNightMode(mode: NightMode) {
+        _nightMode.value = mode
+        CameraSettings.setNightMode(app, mode)
+    }
+
+    /** Uses the location of the last weather lookup; no extra location permission needed. */
+    private suspend fun isNightAtLastLocation(): Boolean {
+        val weather = withContext(Dispatchers.IO) {
+            try {
+                HuntingDatabase.getDatabase(app).weatherDao().getCachedWeather()
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                null
+            }
+        }
+        _autoNightLocationKnown.value = weather != null
+        weather ?: return false
+        return SunCalculator.isNight(
+            System.currentTimeMillis(),
+            weather.latitude,
+            weather.longitude,
+            TimeZone.getDefault()
+        )
+    }
 
     private val detectorMutex = Mutex()
     private var detector: ThermalObjectDetector? = null

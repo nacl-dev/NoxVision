@@ -310,4 +310,12 @@
     <string name="month_october">Październik</string>
     <string name="month_november">Listopad</string>
     <string name="month_december">Grudzień</string>
+    <string name="appearance">Wygląd</string>
+    <string name="night_mode_title">Tryb czerwonego światła</string>
+    <string name="night_mode_description">Barwi całą aplikację na czerwono, aby oczy pozostały przyzwyczajone do ciemności.</string>
+    <string name="night_mode_off">Wyłączony</string>
+    <string name="night_mode_on">Włączony</string>
+    <string name="night_mode_auto">Automatyczny</string>
+    <string name="night_mode_auto_hint">Czerwony od zachodu do wschodu słońca w miejscu ostatniego sprawdzenia pogody.</string>
+    <string name="night_mode_auto_no_location">Brak znanej lokalizacji. Otwórz raz pogodę w asystencie łowieckim.</string>
 </resources>

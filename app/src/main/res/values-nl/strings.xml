@@ -310,4 +310,12 @@
     <string name="month_october">Oktober</string>
     <string name="month_november">November</string>
     <string name="month_december">December</string>
+    <string name="appearance">Weergave</string>
+    <string name="night_mode_title">Roodlichtmodus</string>
+    <string name="night_mode_description">Kleurt de hele app rood zodat je ogen aan het donker gewend blijven.</string>
+    <string name="night_mode_off">Uit</string>
+    <string name="night_mode_on">Aan</string>
+    <string name="night_mode_auto">Automatisch</string>
+    <string name="night_mode_auto_hint">Rood tussen zonsondergang en zonsopkomst op de plek van de laatste weeropvraag.</string>
+    <string name="night_mode_auto_no_location">Nog geen locatie bekend. Open één keer het weer in de jachtassistent.</string>
 </resources>

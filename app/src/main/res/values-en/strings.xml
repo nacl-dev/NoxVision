@@ -326,4 +326,12 @@
     <string name="month_october">October</string>
     <string name="month_november">November</string>
     <string name="month_december">December</string>
+    <string name="appearance">Appearance</string>
+    <string name="night_mode_title">Red-light mode</string>
+    <string name="night_mode_description">Turns the whole app red so your eyes stay adapted to the dark.</string>
+    <string name="night_mode_off">Off</string>
+    <string name="night_mode_on">On</string>
+    <string name="night_mode_auto">Automatic</string>
+    <string name="night_mode_auto_hint">Red between sunset and sunrise at the location of the last weather lookup.</string>
+    <string name="night_mode_auto_no_location">No location known yet. Open the weather view in the hunting assistant once.</string>
 </resources>

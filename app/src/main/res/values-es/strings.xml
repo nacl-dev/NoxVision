@@ -311,4 +311,12 @@
     <string name="month_october">Octubre</string>
     <string name="month_november">Noviembre</string>
     <string name="month_december">Diciembre</string>
+    <string name="appearance">Apariencia</string>
+    <string name="night_mode_title">Modo luz roja</string>
+    <string name="night_mode_description">Muestra toda la app en rojo para que tus ojos sigan adaptados a la oscuridad.</string>
+    <string name="night_mode_off">Apagado</string>
+    <string name="night_mode_on">Encendido</string>
+    <string name="night_mode_auto">Automático</string>
+    <string name="night_mode_auto_hint">Rojo entre la puesta y la salida del sol en el lugar de la última consulta del tiempo.</string>
+    <string name="night_mode_auto_no_location">Aún no hay ubicación. Abre una vez el tiempo en el asistente de caza.</string>
 </resources>

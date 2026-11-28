@@ -22,6 +22,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,6 +74,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -134,6 +138,8 @@ fun VideoStreamScreen(viewModel: LiveViewModel = viewModel()) {
 
     val stream by viewModel.stream.collectAsState()
     val controls by viewModel.controls.collectAsState()
+    val nightMode by viewModel.nightMode.collectAsState()
+    val autoNightLocationKnown by viewModel.autoNightLocationKnown.collectAsState()
 
     // Read-only views on ViewModel state, named like the former local variables.
     val isPlaying = stream.isPlaying
@@ -345,12 +351,14 @@ fun VideoStreamScreen(viewModel: LiveViewModel = viewModel()) {
         modifier = Modifier
             .fillMaxSize()
             .background(NightColors.background)
+            // Edge-to-edge: keep content clear of status bar, navigation bar and cutouts.
+            .windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
         IconButton(
             onClick = { showSettingsDialog = true },
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = 32.dp, end = 16.dp)
+                .padding(top = 8.dp, end = 8.dp)
         ) {
             Icon(
                 imageVector = Icons.Filled.Settings,
@@ -459,9 +467,10 @@ fun VideoStreamScreen(viewModel: LiveViewModel = viewModel()) {
                         if (objectDetectionEnabled && detectedObjects.isNotEmpty()) {
                             // Pre-allocate Paint and Rect outside the Canvas scope to prevent
                             // memory allocation and GC churn on every frame
-                            val textPaint = remember {
+                            val boxColor = NightColors.primary
+                            val textPaint = remember(boxColor) {
                                 android.graphics.Paint().apply {
-                                    color = android.graphics.Color.GREEN
+                                    color = boxColor.toArgb()
                                     textSize = 40f
                                     typeface = android.graphics.Typeface.DEFAULT_BOLD
                                 }
@@ -472,7 +481,7 @@ fun VideoStreamScreen(viewModel: LiveViewModel = viewModel()) {
                             Canvas(modifier = Modifier.fillMaxSize()) {
                                 detectedObjects.forEach { obj ->
                                     drawRect(
-                                        color = NightColors.primary,
+                                        color = boxColor,
                                         topLeft = Offset(obj.boundingBox.left, obj.boundingBox.top),
                                         size = Size(obj.boundingBox.width(), obj.boundingBox.height()),
                                         style = boxStroke
@@ -785,7 +794,10 @@ fun VideoStreamScreen(viewModel: LiveViewModel = viewModel()) {
                     onWifiSsidChange = viewModel::setWifiSsid,
                     onWifiPasswordChange = viewModel::setWifiPassword,
                     onHttpPortChange = viewModel::setHttpPort,
-                    onAutoConnectChange = viewModel::setAutoConnect
+                    onAutoConnectChange = viewModel::setAutoConnect,
+                    nightMode = nightMode,
+                    nightModeAutoLocationKnown = autoNightLocationKnown,
+                    onNightModeChange = viewModel::setNightMode
                 )
             }
         }

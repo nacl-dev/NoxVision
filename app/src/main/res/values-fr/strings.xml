@@ -311,4 +311,12 @@
     <string name="month_october">Octobre</string>
     <string name="month_november">Novembre</string>
     <string name="month_december">Décembre</string>
+    <string name="appearance">Apparence</string>
+    <string name="night_mode_title">Mode lumière rouge</string>
+    <string name="night_mode_description">Affiche toute l\'application en rouge pour préserver votre vision nocturne.</string>
+    <string name="night_mode_off">Désactivé</string>
+    <string name="night_mode_on">Activé</string>
+    <string name="night_mode_auto">Automatique</string>
+    <string name="night_mode_auto_hint">Rouge entre le coucher et le lever du soleil, au lieu de la dernière consultation météo.</string>
+    <string name="night_mode_auto_no_location">Aucune position connue. Ouvrez une fois la météo dans l\'assistant de chasse.</string>
 </resources>

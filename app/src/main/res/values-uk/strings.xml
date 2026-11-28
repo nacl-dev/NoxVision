@@ -310,4 +310,12 @@
     <string name="month_october">Жовтень</string>
     <string name="month_november">Листопад</string>
     <string name="month_december">Грудень</string>
+    <string name="appearance">Вигляд</string>
+    <string name="night_mode_title">Режим червоного світла</string>
+    <string name="night_mode_description">Забарвлює весь застосунок у червоний, щоб очі залишалися адаптованими до темряви.</string>
+    <string name="night_mode_off">Вимк.</string>
+    <string name="night_mode_on">Увімк.</string>
+    <string name="night_mode_auto">Автоматично</string>
+    <string name="night_mode_auto_hint">Червоний від заходу до сходу сонця в місці останнього запиту погоди.</string>
+    <string name="night_mode_auto_no_location">Місцезнаходження ще невідоме. Відкрийте один раз погоду в мисливському помічнику.</string>
 </resources>
