@@ -416,4 +416,25 @@
     <string name="no_stand">Без вишки</string>
     <string name="kill_time">Добуто</string>
     <string name="moon_short">Місяць</string>
+    <string name="onboarding_welcome_text">Тепловізійне зображення наживо, керування камерою та мисливський помічник для камер Guide. Без облікового запису – усе лишається на телефоні.</string>
+    <string name="onboarding_point_live">Тепловізор наживо, фото та відео</string>
+    <string name="onboarding_point_redlight">Режим червоного світла для ночі</string>
+    <string name="onboarding_point_hunt">Вітер, світло та здобич в угідді</string>
+    <string name="onboarding_camera_title">Налаштування камери</string>
+    <string name="onboarding_camera_text">Назва та пароль Wi-Fi є на наліпці або в меню камери. Усе можна змінити пізніше в Більше → Підключення.</string>
+    <string name="camera_ip_hint">Типово для камер Guide: 192.168.42.1</string>
+    <string name="show_password">Показати пароль</string>
+    <string name="onboarding_features_title">Виберіть функції</string>
+    <string name="onboarding_done_title">Усе готово</string>
+    <string name="onboarding_done_text">Для першого підключення:</string>
+    <string name="onboarding_check_power">Увімкніть камеру</string>
+    <string name="onboarding_check_hotspot">Увімкніть точку доступу Wi-Fi камери</string>
+    <string name="onboarding_check_change_later">Змінюйте налаштування пізніше в Більше</string>
+    <string name="onboarding_connect_now">Підключити зараз</string>
+    <string name="onboarding_later">Пізніше</string>
+    <string name="copy_log">Копіювати</string>
+    <string name="log_copied">Журнал скопійовано</string>
+    <string name="share_log">Поділитися</string>
+    <string name="nuc_unsupported">Ця камера не підтримує калібрування NUC із застосунку.</string>
+    <string name="weather_no_internet">Немає інтернету: під час підключення до камери для погоди потрібні мобільні дані.</string>
 </resources>

@@ -6,6 +6,8 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.noxvision.app.CameraApiClient
+import com.noxvision.app.CommandResult
+import com.noxvision.app.R
 import com.noxvision.app.CameraSettings
 import com.noxvision.app.CrosshairStyle
 import com.noxvision.app.DeviceInfo
@@ -37,7 +39,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -77,6 +81,8 @@ data class CameraControls(
     val humidity: Float,
     val reflectTemperature: Float,
     val isShutterInProgress: Boolean = false,
+    /** False once the connected camera answered that it has no NUC endpoint. */
+    val nucSupported: Boolean = true,
     val cameraIp: String,
     val huntingAssistantEnabled: Boolean,
     val huntingAssistantCountry: HuntingAssistantCountry
@@ -214,7 +220,19 @@ class LiveViewModel @JvmOverloads constructor(
         }
     }
 
+    private var lastIdentifiedDevice: String? = null
+
+    private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 4)
+
+    /** One-shot messages (string resources) for the UI. */
+    val messages: SharedFlow<Int> = _messages.asSharedFlow()
+
     private suspend fun onCameraIdentified(info: DeviceInfo, client: CameraApiClient) {
+        if (info.deviceName != lastIdentifiedDevice) {
+            // Another camera: capabilities found for the previous one no longer apply.
+            lastIdentifiedDevice = info.deviceName
+            _controls.update { it.copy(nucSupported = true) }
+        }
         if (info.isKnownReticleUnsupported() && _controls.value.deviceReticleEnabled) {
             _controls.update { it.copy(deviceReticleEnabled = false) }
             CameraSettings.setDeviceReticleEnabled(app, false)
@@ -450,10 +468,13 @@ class LiveViewModel @JvmOverloads constructor(
         viewModelScope.launch {
             try {
                 AppLogger.log("Starte Shutter/NUC Kalibrierung...", AppLogger.LogType.INFO)
-                if (api.triggerShutter()) {
-                    AppLogger.log("Shutter/NUC erfolgreich", AppLogger.LogType.SUCCESS)
-                } else {
-                    AppLogger.log("Shutter/NUC Fehler", AppLogger.LogType.ERROR)
+                when (api.triggerShutter()) {
+                    CommandResult.OK -> AppLogger.log("Shutter/NUC erfolgreich", AppLogger.LogType.SUCCESS)
+                    CommandResult.UNSUPPORTED -> {
+                        _controls.update { it.copy(nucSupported = false) }
+                        _messages.tryEmit(R.string.nuc_unsupported)
+                    }
+                    CommandResult.FAILED -> AppLogger.log("Shutter/NUC Fehler", AppLogger.LogType.ERROR)
                 }
             } finally {
                 _controls.update { it.copy(isShutterInProgress = false) }

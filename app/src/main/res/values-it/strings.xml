@@ -416,4 +416,25 @@
     <string name="no_stand">Nessuna postazione</string>
     <string name="kill_time">Abbattuto il</string>
     <string name="moon_short">Luna</string>
+    <string name="onboarding_welcome_text">Immagine termica dal vivo, controllo della camera e assistente di caccia per camere Guide. Senza account: tutto resta sul tuo telefono.</string>
+    <string name="onboarding_point_live">Immagine termica dal vivo, foto e video</string>
+    <string name="onboarding_point_redlight">Modalità luce rossa per la notte</string>
+    <string name="onboarding_point_hunt">Vento, luce e carniere nella tua riserva</string>
+    <string name="onboarding_camera_title">Configura la camera</string>
+    <string name="onboarding_camera_text">Nome e password Wi-Fi sono sull’etichetta o nel menu della camera. Potrai cambiare tutto in seguito in Altro → Connessione.</string>
+    <string name="camera_ip_hint">Predefinito per le camere Guide: 192.168.42.1</string>
+    <string name="show_password">Mostra password</string>
+    <string name="onboarding_features_title">Scegli le funzioni</string>
+    <string name="onboarding_done_title">Tutto pronto</string>
+    <string name="onboarding_done_text">Per la prima connessione:</string>
+    <string name="onboarding_check_power">Accendi la camera</string>
+    <string name="onboarding_check_hotspot">Attiva l’hotspot Wi-Fi della camera</string>
+    <string name="onboarding_check_change_later">Modifica le impostazioni in seguito in Altro</string>
+    <string name="onboarding_connect_now">Connetti ora</string>
+    <string name="onboarding_later">Più tardi</string>
+    <string name="copy_log">Copia</string>
+    <string name="log_copied">Log copiato</string>
+    <string name="share_log">Condividi</string>
+    <string name="nuc_unsupported">Questa camera non supporta la calibrazione NUC dall’app.</string>
+    <string name="weather_no_internet">Nessuna connessione: collegati alla camera, il meteo richiede i dati mobili.</string>
 </resources>

@@ -390,11 +390,13 @@ private fun ToolChips(controls: CameraControls, hud: HudActions) {
         active = controls.objectDetectionEnabled,
         onClick = hud.onDetection
     )
-    HudChip(
-        text = if (controls.isShutterInProgress) stringResource(R.string.calibrating) else "NUC",
-        icon = Icons.Filled.Sync,
-        onClick = hud.onNuc
-    )
+    if (controls.nucSupported) {
+        HudChip(
+            text = if (controls.isShutterInProgress) stringResource(R.string.calibrating) else "NUC",
+            icon = Icons.Filled.Sync,
+            onClick = hud.onNuc
+        )
+    }
     HudChip(
         text = stringResource(R.string.disconnect),
         icon = Icons.Filled.PowerSettingsNew,
@@ -425,7 +427,9 @@ internal fun BoxScope.LandscapeHud(stream: StreamState, controls: CameraControls
             hud.onDetection,
             active = controls.objectDetectionEnabled
         )
-        HudIconButton(Icons.Filled.Sync, stringResource(R.string.shutter_nuc), hud.onNuc)
+        if (controls.nucSupported) {
+            HudIconButton(Icons.Filled.Sync, stringResource(R.string.shutter_nuc), hud.onNuc)
+        }
         HudIconButton(Icons.Filled.Settings, stringResource(R.string.settings), hud.onSettings)
         HudIconButton(Icons.Filled.PowerSettingsNew, stringResource(R.string.disconnect), hud.onDisconnect)
     }

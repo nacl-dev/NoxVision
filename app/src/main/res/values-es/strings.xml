@@ -417,4 +417,25 @@
     <string name="no_stand">Sin puesto</string>
     <string name="kill_time">Abatido el</string>
     <string name="moon_short">Luna</string>
+    <string name="onboarding_welcome_text">Imagen térmica en vivo, control de la cámara y asistente de caza para cámaras Guide. Sin cuenta: todo se queda en tu teléfono.</string>
+    <string name="onboarding_point_live">Imagen térmica en vivo, fotos y vídeos</string>
+    <string name="onboarding_point_redlight">Modo luz roja para la noche</string>
+    <string name="onboarding_point_hunt">Viento, luz y capturas en tu coto</string>
+    <string name="onboarding_camera_title">Configurar la cámara</string>
+    <string name="onboarding_camera_text">El nombre y la contraseña Wi-Fi están en la etiqueta o en el menú de la cámara. Podrás cambiarlo todo después en Más → Conexión.</string>
+    <string name="camera_ip_hint">Predeterminado en cámaras Guide: 192.168.42.1</string>
+    <string name="show_password">Mostrar contraseña</string>
+    <string name="onboarding_features_title">Elegir funciones</string>
+    <string name="onboarding_done_title">Todo listo</string>
+    <string name="onboarding_done_text">Para la primera conexión:</string>
+    <string name="onboarding_check_power">Enciende la cámara</string>
+    <string name="onboarding_check_hotspot">Activa el punto de acceso Wi-Fi de la cámara</string>
+    <string name="onboarding_check_change_later">Cambia los ajustes después en Más</string>
+    <string name="onboarding_connect_now">Conectar ahora</string>
+    <string name="onboarding_later">Más tarde</string>
+    <string name="copy_log">Copiar</string>
+    <string name="log_copied">Registro copiado</string>
+    <string name="share_log">Compartir</string>
+    <string name="nuc_unsupported">Esta cámara no admite la calibración NUC desde la app.</string>
+    <string name="weather_no_internet">Sin internet: conectado a la cámara, el tiempo necesita datos móviles.</string>
 </resources>

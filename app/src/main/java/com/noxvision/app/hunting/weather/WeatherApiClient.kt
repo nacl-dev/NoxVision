@@ -14,7 +14,11 @@ import java.util.Locale
  * non-commercial use. Data licensed under CC BY 4.0: the UI must show the attribution
  * [ATTRIBUTION].
  */
-class WeatherApiClient(private val baseUrl: String = BASE_URL) {
+class WeatherApiClient(
+    private val baseUrl: String = BASE_URL,
+    /** Opens the HTTP connection; the app routes it around the camera Wi-Fi (no internet). */
+    private val openConnection: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection }
+) {
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -43,7 +47,7 @@ class WeatherApiClient(private val baseUrl: String = BASE_URL) {
     suspend fun fetchWeather(latitude: Double, longitude: Double): Result<CachedWeather> =
         withContext(Dispatchers.IO) {
             try {
-                val connection = URL(buildUrl(latitude, longitude)).openConnection() as HttpURLConnection
+                val connection = openConnection(URL(buildUrl(latitude, longitude)))
                 connection.connectTimeout = 10_000
                 connection.readTimeout = 10_000
                 connection.setRequestProperty("Accept", "application/json")

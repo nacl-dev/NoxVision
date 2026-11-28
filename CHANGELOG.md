@@ -56,6 +56,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Contribution guide updated to Play-first release/testing workflow.
 
 ### Fixed
+- Weather while connected to the camera: requests now go through mobile data instead of the camera Wi-Fi (which has no internet), with a clear message when no other network is available. Failed requests are no longer retried several times per second.
+- NUC on cameras without the shutter endpoint (HTTP 501): the app says the camera does not support it and hides the NUC control; "not supported" answers are logged as info instead of errors.
+- First-run setup replaced: a full-screen, four-step setup (welcome, camera Wi-Fi name, password and IP, features, done) instead of a stretched dialog; it can connect right away.
+- The system log can be copied and shared (with app version, device and Android version) and its text selected; it now keeps 500 entries.
 - Editing a kill record no longer resets its date to the time of editing or recomputes the moon phase for today.
 - Object detection treats `person` and `Person` as the same class, so distance estimation works with the lowercase label map.
 - Detection results are logged only when the set of detected classes changes.

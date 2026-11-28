@@ -32,6 +32,9 @@ class CameraApiClient(private val baseUrl: String) {
     
     companion object {
         private const val TAG = "CameraApiClient"
+        /** HTTP codes with which the firmware says it does not implement an endpoint. */
+        private val UNSUPPORTED_CODES = setOf(404, 405, 501)
+
         private const val CONNECT_TIMEOUT_MS = 3000L
         private const val READ_TIMEOUT_MS = 5000L
 
@@ -106,8 +109,13 @@ class CameraApiClient(private val baseUrl: String) {
                 if (!response.isSuccessful) {
                     val error = formatHttpError(method, endpoint, response.code, body)
                     Log.w(TAG, error)
-                    AppLogger.log(error, AppLogger.LogType.ERROR)
-                    return@withContext Result.failure(Exception(error))
+                    if (response.code in UNSUPPORTED_CODES) {
+                        // The firmware does not implement this endpoint; not an error of the app.
+                        AppLogger.log("$method $endpoint: not supported by this camera (HTTP ${response.code})", AppLogger.LogType.INFO)
+                    } else {
+                        AppLogger.log(error, AppLogger.LogType.ERROR)
+                    }
+                    return@withContext Result.failure(CameraHttpException(response.code, error))
                 }
                 Log.d(TAG, "$method $endpoint ok: ${body.take(200).ifBlank { "(empty)" }}")
                 Result.success(if (body.isNotBlank()) JSONObject(body) else JSONObject())
@@ -473,9 +481,13 @@ class CameraApiClient(private val baseUrl: String) {
      * Trigger shutter (NUC calibration).
      * @param mode Shutter mode (0=manual, 1=auto)
      */
-    suspend fun triggerShutter(mode: ShutterMode = ShutterMode.MANUAL): Boolean {
+    suspend fun triggerShutter(mode: ShutterMode = ShutterMode.MANUAL): CommandResult {
         val result = httpPostJson(ENDPOINT_SHUTTER, mapOf("shutter_mode" to mode.value.toString()))
-        return result.getOrNull()?.let { isSuccess(it) } ?: false
+        return when {
+            result.getOrNull()?.let { isSuccess(it) } == true -> CommandResult.OK
+            (result.exceptionOrNull() as? CameraHttpException)?.isUnsupported == true -> CommandResult.UNSUPPORTED
+            else -> CommandResult.FAILED
+        }
     }
 
     // ==================== Device Reticle (Guide camera REST API) ====================
@@ -616,3 +628,11 @@ data class MiscDeviceInfo(
     val projectCode: String,
     val reservationCode: String
 )
+
+/** Non-2xx answer from the camera REST API. */
+class CameraHttpException(val code: Int, message: String) : Exception(message) {
+    /** The camera firmware does not offer this function. */
+    val isUnsupported: Boolean get() = code == 404 || code == 405 || code == 501
+}
+
+enum class CommandResult { OK, UNSUPPORTED, FAILED }

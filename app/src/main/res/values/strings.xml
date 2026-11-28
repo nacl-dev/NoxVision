@@ -416,4 +416,25 @@
     <string name="no_stand">Kein Stand</string>
     <string name="kill_time">Erlegt am</string>
     <string name="moon_short">Mond</string>
+    <string name="onboarding_welcome_text">Live-Wärmebild, Kamerasteuerung und Jagd-Assistent für Guide-Kameras. Ohne Konto – alles bleibt auf deinem Handy.</string>
+    <string name="onboarding_point_live">Wärmebild live, Fotos und Videos</string>
+    <string name="onboarding_point_redlight">Rotlicht-Modus für die Nacht</string>
+    <string name="onboarding_point_hunt">Wind, Licht und Strecke im Revier</string>
+    <string name="onboarding_camera_title">Kamera einrichten</string>
+    <string name="onboarding_camera_text">WLAN-Name und Passwort stehen auf dem Aufkleber oder im Menü der Kamera. Du kannst alles später unter Mehr → Verbindung ändern.</string>
+    <string name="camera_ip_hint">Standard bei Guide-Kameras: 192.168.42.1</string>
+    <string name="show_password">Passwort anzeigen</string>
+    <string name="onboarding_features_title">Funktionen wählen</string>
+    <string name="onboarding_done_title">Alles bereit</string>
+    <string name="onboarding_done_text">So klappt die erste Verbindung:</string>
+    <string name="onboarding_check_power">Kamera einschalten</string>
+    <string name="onboarding_check_hotspot">WLAN-Hotspot der Kamera aktivieren</string>
+    <string name="onboarding_check_change_later">Einstellungen später unter Mehr ändern</string>
+    <string name="onboarding_connect_now">Jetzt verbinden</string>
+    <string name="onboarding_later">Später</string>
+    <string name="copy_log">Kopieren</string>
+    <string name="log_copied">Log kopiert</string>
+    <string name="share_log">Teilen</string>
+    <string name="nuc_unsupported">Diese Kamera unterstützt die NUC-Kalibrierung über die App nicht.</string>
+    <string name="weather_no_internet">Kein Internet: Bei Verbindung mit der Kamera wird mobiles Internet für das Wetter benötigt.</string>
 </resources>

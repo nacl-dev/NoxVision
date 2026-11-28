@@ -55,7 +55,7 @@ import com.noxvision.app.camera.SessionEvent
 import com.noxvision.app.isKnownReticleUnsupported
 import com.noxvision.app.getCapabilities
 import com.noxvision.app.ui.dialogs.GalleryScreen
-import com.noxvision.app.ui.dialogs.WelcomeDialog
+import com.noxvision.app.ui.onboarding.OnboardingScreen
 import com.noxvision.app.ui.dialogs.WhatsNewDialog
 import com.noxvision.app.ui.hunting.HuntingHubScreen
 import com.noxvision.app.ui.live.LiveScreen
@@ -129,7 +129,10 @@ fun NoxApp(viewModel: LiveViewModel) {
     val onThermal = destination?.hasRoute(ThermalRoute::class) == true
     val showNavigationBar = !onThermal && !(onLive && isLandscape)
 
-    AppSideEffects(viewModel, onMediaSaved = { galleryRefreshKey++ })
+    // First start: full-screen setup (camera Wi-Fi, IP, features) instead of the old dialog.
+    var showOnboarding by rememberSaveable { mutableStateOf(CameraSettings.isFirstRun(context)) }
+
+    AppSideEffects(viewModel, onMediaSaved = { galleryRefreshKey++ }, firstRun = showOnboarding)
 
     Scaffold(
         containerColor = NoxTheme.colors.background,
@@ -257,41 +260,47 @@ fun NoxApp(viewModel: LiveViewModel) {
             }
         }
     }
+
+    if (showOnboarding) {
+        OnboardingScreen(viewModel = viewModel) { connectNow ->
+            CameraSettings.setFirstRunCompleted(context)
+            CameraSettings.setLastVersionCode(context, appVersionCode(context))
+            showOnboarding = false
+            if (connectNow) viewModel.connect()
+        }
+    }
+}
+
+private fun appVersionCode(context: android.content.Context): Int = try {
+    val info = context.packageManager.getPackageInfo(context.packageName, 0)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        info.longVersionCode.toInt()
+    } else {
+        @Suppress("DEPRECATION")
+        info.versionCode
+    }
+} catch (_: Exception) {
+    1
 }
 
 /**
- * App-wide effects: first-run and what's-new dialogs, runtime permissions, session toasts,
+ * App-wide effects: what's-new dialog, runtime permissions, session toasts,
  * and stopping the stream when the app goes to the background.
  */
 @Composable
-private fun AppSideEffects(viewModel: LiveViewModel, onMediaSaved: () -> Unit) {
+private fun AppSideEffects(viewModel: LiveViewModel, onMediaSaved: () -> Unit, firstRun: Boolean) {
     val context = LocalContext.current
     // Configuration-aware resources (language changes recompose).
     val resources = LocalResources.current
     val controls by viewModel.controls.collectAsState()
 
-    var showWelcomeDialog by rememberSaveable { mutableStateOf(false) }
     var showWhatsNewDialog by rememberSaveable { mutableStateOf(false) }
 
-    val currentVersionCode = remember {
-        try {
-            val info = context.packageManager.getPackageInfo(context.packageName, 0)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                info.longVersionCode.toInt()
-            } else {
-                @Suppress("DEPRECATION")
-                info.versionCode
-            }
-        } catch (_: Exception) {
-            1
-        }
-    }
+    val currentVersionCode = remember { appVersionCode(context) }
 
     LaunchedEffect(Unit) {
         AppLogger.log("App gestartet", AppLogger.LogType.INFO)
-        if (CameraSettings.isFirstRun(context)) {
-            showWelcomeDialog = true
-        } else {
+        if (!firstRun) {
             val lastVersion = CameraSettings.getLastVersionCode(context)
             if (lastVersion != -1 && lastVersion < currentVersionCode) {
                 showWhatsNewDialog = true
@@ -319,6 +328,12 @@ private fun AppSideEffects(viewModel: LiveViewModel, onMediaSaved: () -> Unit) {
             }
         }.filter { ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED }
         if (needed.isNotEmpty()) permissionLauncher.launch(needed.toTypedArray())
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { res ->
+            Toast.makeText(context, resources.getString(res), Toast.LENGTH_LONG).show()
+        }
     }
 
     LaunchedEffect(viewModel) {
@@ -350,18 +365,6 @@ private fun AppSideEffects(viewModel: LiveViewModel, onMediaSaved: () -> Unit) {
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    if (showWelcomeDialog) {
-        WelcomeDialog(
-            huntingAssistantEnabled = controls.huntingAssistantEnabled,
-            onHuntingAssistantEnabledChange = viewModel::setHuntingAssistantEnabled,
-            onDismiss = {
-                CameraSettings.setFirstRunCompleted(context)
-                CameraSettings.setLastVersionCode(context, currentVersionCode)
-                showWelcomeDialog = false
-            }
-        )
     }
 
     if (showWhatsNewDialog) {

@@ -28,7 +28,7 @@ object AppLogger {
         INFO, SUCCESS, ERROR
     }
 
-    internal const val MAX_ENTRIES = 100
+    internal const val MAX_ENTRIES = 500
 
     // SimpleDateFormat is not thread-safe; keep one instance per thread.
     private val timeFormat = ThreadLocal.withInitial {
@@ -51,6 +51,24 @@ object AppLogger {
         }
         if (BuildConfig.DEBUG) {
             Log.d("AppLogger", "[$type] $message")
+        }
+    }
+
+    /**
+     * Plain-text log for bug reports: app version, device and Android version first,
+     * then entries oldest first.
+     */
+    fun export(context: android.content.Context): String = buildString {
+        val version = try {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        } catch (_: Exception) {
+            "?"
+        }
+        appendLine("NoxVision $version (${context.packageName})")
+        appendLine("${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})")
+        appendLine()
+        _logs.value.asReversed().forEach { entry ->
+            appendLine("${entry.timestamp} [${entry.type}] ${entry.message}")
         }
     }
 
