@@ -1,5 +1,6 @@
 package com.noxvision.app.ui.hunting
 
+import com.noxvision.app.ui.theme.NoxTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -383,7 +384,7 @@ private fun UpcomingSeasonCard(
             ) {
                 Text(
                     text = stringResource(R.string.in_days, daysUntil),
-                    color = Color.White,
+                    color = NoxTheme.colors.onPrimary,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                 )

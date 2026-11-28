@@ -111,7 +111,8 @@ class ThermalObjectDetector(context: Context) {
             if (modelExists) {
                 val model = loadModelFile(context)
                 val options = org.tensorflow.lite.Interpreter.Options().apply {
-                    setNumThreads(4)
+                    // Leave at least one core for decoding and UI on small devices.
+                    setNumThreads((Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, 4))
                 }
                 interpreter = org.tensorflow.lite.Interpreter(model, options)
 

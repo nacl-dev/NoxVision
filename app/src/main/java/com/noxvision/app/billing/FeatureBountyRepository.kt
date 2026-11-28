@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import com.noxvision.app.util.IntegrityManager
 import com.noxvision.app.util.KeyStoreIntegrityManager
-import com.noxvision.app.util.LegacyIntegrityManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -55,43 +54,25 @@ class FeatureBountyRepository(
     val bounties = _bounties.asStateFlow()
 
     /**
-     * Load an integer securely.
-     * If checksum is missing (migration), trust value and save checksum.
-     * If checksum is invalid (tampering), reset to 0 and save checksum.
+     * Load an integer protected by a Keystore HMAC.
+     *
+     * Only a value with a matching checksum is trusted. A missing or wrong checksum (edited
+     * preferences, or data from before the Keystore key existed) resets the value to [default].
+     * There is no migration path: the purchase screen was never released, so no user has
+     * credits from an older checksum format.
      */
     private fun loadSecureInt(key: String, default: Int): Int {
         val value = prefs.getInt(key, default)
         val checksumKey = "${key}_checksum"
         val storedChecksum = prefs.getString(checksumKey, null)
 
-        if (storedChecksum == null) {
-            // Migration: Trust current value
-            val newChecksum = integrityManager.computeChecksum(value)
-            prefs.edit { putString(checksumKey, newChecksum) }
+        if (storedChecksum != null && storedChecksum == integrityManager.computeChecksum(value)) {
             return value
         }
 
-        val expectedChecksum = integrityManager.computeChecksum(value)
-        if (storedChecksum == expectedChecksum) {
-            return value
-        }
-
-        // Try legacy checksum for migration
-        val legacyChecksum = LegacyIntegrityManager().computeChecksum(value)
-        if (storedChecksum == legacyChecksum) {
-            // Migrate to secure checksum
-            val newChecksum = integrityManager.computeChecksum(value)
-            prefs.edit { putString(checksumKey, newChecksum) }
-            return value
-        }
-
-        // Tampering detected! Reset to 0.
-        val zeroChecksum = integrityManager.computeChecksum(0)
-        prefs.edit {
-            putInt(key, 0)
-            putString(checksumKey, zeroChecksum)
-        }
-        return 0
+        // First start (nothing stored), tampering, or an unreadable checksum: reset.
+        saveSecureInt(key, default)
+        return default
     }
 
     /**

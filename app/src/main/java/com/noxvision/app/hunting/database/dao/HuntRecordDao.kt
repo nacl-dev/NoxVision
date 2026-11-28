@@ -38,6 +38,9 @@ interface HuntRecordDao {
     @Query("DELETE FROM hunt_records WHERE id = :id")
     suspend fun deleteById(id: Long): Int
 
+    @Query("SELECT caliber FROM hunt_records WHERE caliber IS NOT NULL AND caliber != '' ORDER BY timestamp DESC LIMIT 1")
+    suspend fun getLatestCaliber(): String?
+
     @Query("SELECT COUNT(*) FROM hunt_records")
     suspend fun getCount(): Int
 }

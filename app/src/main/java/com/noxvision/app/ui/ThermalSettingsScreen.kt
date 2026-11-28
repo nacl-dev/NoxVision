@@ -1,5 +1,6 @@
 package com.noxvision.app.ui
 
+import com.noxvision.app.ui.theme.NoxTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -136,7 +137,7 @@ fun ThermalSettingsScreen(
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
                         strokeWidth = 2.dp,
-                        color = Color.White
+                        color = NoxTheme.colors.onPrimary
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.calibrating))

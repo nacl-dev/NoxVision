@@ -26,7 +26,11 @@ class PdfExporter(private val context: Context) {
         PDFBoxResourceLoader.init(context)
     }
 
-    suspend fun exportRecords(records: List<HuntRecord>, title: String = "Jagdtagebuch"): Result<String> {
+    suspend fun exportRecords(
+        records: List<HuntRecord>,
+        title: String = "Jagdtagebuch",
+        standNames: Map<Long, String> = emptyMap()
+    ): Result<String> {
         return withContext(Dispatchers.IO) {
             try {
                 val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
@@ -66,14 +70,36 @@ class PdfExporter(private val context: Context) {
                     contentStream.newLineAtOffset(50f, yPosition)
                     contentStream.showText("Anzahl Eintraege: ${records.size}")
                     contentStream.endText()
-                    yPosition -= 30f
+                    yPosition -= 18f
+
+                    // Streckenliste: count per game type and sex/age class
+                    val summary = records
+                        .groupBy { listOfNotNull(it.wildlifeType, it.gender).joinToString(" ") }
+                        .mapValues { it.value.size }
+                        .toSortedMap()
+                    for ((label, count) in summary) {
+                        if (yPosition < 100f) {
+                            contentStream.close()
+                            currentPage = createNewPage(document)
+                            contentStream = PDPageContentStream(document, currentPage)
+                            yPosition = 750f
+                        }
+                        contentStream.beginText()
+                        contentStream.setFont(fontRegular, 10f)
+                        contentStream.newLineAtOffset(60f, yPosition)
+                        contentStream.showText("$label: $count")
+                        contentStream.endText()
+                        yPosition -= 13f
+                    }
+                    yPosition -= 20f
                 }
 
                 // Records
                 val dateTimeFormat = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.GERMANY)
 
                 for (record in records.sortedByDescending { it.timestamp }) {
-                    if (yPosition < 100f) {
+                    // One record needs up to ~10 lines; start a new page early enough.
+                    if (yPosition < 170f) {
                         contentStream.close()
                         currentPage = createNewPage(document)
                         contentStream = PDPageContentStream(document, currentPage)
@@ -124,6 +150,46 @@ class PdfExporter(private val context: Context) {
                         contentStream.setFont(fontRegular, 9f)
                         contentStream.newLineAtOffset(50f, yPosition)
                         contentStream.showText("Bundesland: ${record.bundesland}")
+                        contentStream.endText()
+                        yPosition -= 12f
+                    }
+
+                    // Shot: stand, distance, calibre
+                    val shotLine = listOfNotNull(
+                        record.standId?.let { standNames[it] }?.let { "Stand: $it" },
+                        record.shotDistance?.let { "Schuss: $it m" },
+                        record.caliber?.let { "Kaliber: $it" }
+                    )
+                    if (shotLine.isNotEmpty()) {
+                        contentStream.beginText()
+                        contentStream.setFont(fontRegular, 9f)
+                        contentStream.newLineAtOffset(50f, yPosition)
+                        contentStream.showText(shotLine.joinToString("  |  ").take(110))
+                        contentStream.endText()
+                        yPosition -= 12f
+                    }
+
+                    // Proof: tag, trichina sample, tracking
+                    val proofLine = listOfNotNull(
+                        record.gameTagNumber?.let { "Wildmarke: $it" },
+                        record.trichinaSampleNumber?.let { "Trichinenprobe: $it" },
+                        "Nachsuche".takeIf { record.trackingRequired }
+                    )
+                    if (proofLine.isNotEmpty()) {
+                        contentStream.beginText()
+                        contentStream.setFont(fontRegular, 9f)
+                        contentStream.newLineAtOffset(50f, yPosition)
+                        contentStream.showText(proofLine.joinToString("  |  ").take(110))
+                        contentStream.endText()
+                        yPosition -= 12f
+                    }
+
+                    // Weather at the time of the kill
+                    if (record.weatherSnapshot != null) {
+                        contentStream.beginText()
+                        contentStream.setFont(fontRegular, 9f)
+                        contentStream.newLineAtOffset(50f, yPosition)
+                        contentStream.showText("Wetter: ${record.weatherSnapshot}")
                         contentStream.endText()
                         yPosition -= 12f
                     }

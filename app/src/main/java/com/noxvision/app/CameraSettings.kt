@@ -2,6 +2,7 @@ package com.noxvision.app
 
 import android.content.Context
 import androidx.core.content.edit
+import com.noxvision.app.util.SecretCipher
 
 enum class CrosshairStyle(val displayNameRes: Int, val id: Int) {
     SIMPLE(R.string.crosshair_simple, 0),
@@ -40,8 +41,23 @@ enum class HuntingAssistantCountry(
 /**
  * Manages camera connection and thermal measurement settings with SharedPreferences persistence.
  */
+/** Red-light (night-vision) palette for the whole UI. */
+enum class NightMode(val key: String) {
+    OFF("off"),
+    ON("on"),
+
+    /** Red light between sunset and sunrise at the last known location. */
+    AUTO("auto");
+
+    companion object {
+        fun fromKey(key: String?): NightMode = entries.firstOrNull { it.key == key } ?: OFF
+    }
+}
+
 object CameraSettings {
     private const val PREFS_NAME = "noxvision_settings"
+    private const val KEY_NIGHT_MODE = "night_mode"
+    private const val KEY_AMBIENT_BACKDROP = "ambient_backdrop"
 
     // Crosshair settings
     private const val KEY_CROSSHAIR_ENABLED = "crosshair_enabled"
@@ -160,15 +176,28 @@ object CameraSettings {
      */
     fun getWifiPassword(context: Context): String {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        return prefs.getString(KEY_WIFI_PASSWORD, DEFAULT_WIFI_PASSWORD) ?: DEFAULT_WIFI_PASSWORD
+        val stored = prefs.getString(KEY_WIFI_PASSWORD, null) ?: return DEFAULT_WIFI_PASSWORD
+
+        if (SecretCipher.isEncrypted(stored)) {
+            // Undecryptable (Keystore key lost, e.g. after a restore): fall back to the default.
+            return SecretCipher.decrypt(stored) ?: DEFAULT_WIFI_PASSWORD
+        }
+
+        // Migrate a plain-text password written by an earlier version.
+        SecretCipher.encrypt(stored)?.let { encrypted ->
+            prefs.edit { putString(KEY_WIFI_PASSWORD, encrypted) }
+        }
+        return stored
     }
     
     /**
-     * Set the Wi-Fi Password.
+     * Set the Wi-Fi Password. Stored encrypted with a Keystore key; if the Keystore is
+     * unavailable the value is kept in plain text (private app storage, excluded from backup).
      */
     fun setWifiPassword(context: Context, password: String) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit { putString(KEY_WIFI_PASSWORD, password) }
+        val value = SecretCipher.encrypt(password) ?: password
+        prefs.edit { putString(KEY_WIFI_PASSWORD, value) }
     }
     
     /**
@@ -211,7 +240,21 @@ object CameraSettings {
         val ipPattern = Regex(
             "^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
         )
-        return ipPattern.matches(ip)
+        return ipPattern.matches(ip) && isPrivateIpv4(ip)
+    }
+
+    /**
+     * Cameras are only reachable on a local network. The camera REST API runs over plain HTTP,
+     * which the network security config permits; restricting the address to private IPv4 ranges
+     * (RFC 1918) keeps that cleartext traffic off the public internet.
+     */
+    internal fun isPrivateIpv4(ip: String): Boolean {
+        val octets = ip.split('.').mapNotNull { it.toIntOrNull() }
+        if (octets.size != 4 || octets.any { it !in 0..255 }) return false
+        val (a, b) = octets
+        return a == 10 ||
+            (a == 172 && b in 16..31) ||
+            (a == 192 && b == 168)
     }
     
     /**
@@ -463,5 +506,28 @@ object CameraSettings {
     fun setHuntingAssistantCountry(context: Context, country: HuntingAssistantCountry) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit { putString(KEY_HUNTING_COUNTRY, country.code) }
+    }
+
+    // ==================== Appearance ====================
+
+    fun getNightMode(context: Context): NightMode {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return NightMode.fromKey(prefs.getString(KEY_NIGHT_MODE, null))
+    }
+
+    fun setNightMode(context: Context, mode: NightMode) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit { putString(KEY_NIGHT_MODE, mode.key) }
+    }
+
+    /** Blurred copy of the stream behind the letterboxed video. On by default. */
+    fun isAmbientBackdropEnabled(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getBoolean(KEY_AMBIENT_BACKDROP, true)
+    }
+
+    fun setAmbientBackdropEnabled(context: Context, enabled: Boolean) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit { putBoolean(KEY_AMBIENT_BACKDROP, enabled) }
     }
 }

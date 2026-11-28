@@ -1,5 +1,11 @@
 package com.noxvision.app.ui
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.noxvision.app.NightMode
+import com.noxvision.app.ui.components.NoxCard
+import com.noxvision.app.ui.components.NoxSegmentedControl
+import com.noxvision.app.ui.theme.NoxTheme
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -87,9 +93,18 @@ fun SettingsScreen(
     onWifiSsidChange: (String) -> Unit,
     onWifiPasswordChange: (String) -> Unit,
     onHttpPortChange: (Int) -> Unit,
-    onAutoConnectChange: (Boolean) -> Unit
+    onAutoConnectChange: (Boolean) -> Unit,
+    nightMode: NightMode = NightMode.OFF,
+    nightModeAutoLocationKnown: Boolean = true,
+    onNightModeChange: (NightMode) -> Unit = {},
+    /** False when shown as a navigation tab: the main page then has no back arrow. */
+    showBackOnMain: Boolean = true
 ) {
-    var currentPage by remember { mutableStateOf(SettingsPage.MAIN) }
+    var currentPage by rememberSaveable { mutableStateOf(SettingsPage.MAIN) }
+
+    androidx.activity.compose.BackHandler(enabled = currentPage != SettingsPage.MAIN) {
+        currentPage = SettingsPage.MAIN
+    }
 
     // Internal dialog states - shown on top of settings
     var showLogDialog by remember { mutableStateOf(false) }
@@ -113,18 +128,20 @@ fun SettingsScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = {
-                        if (currentPage == SettingsPage.MAIN) {
-                            onClose()
-                        } else {
-                            currentPage = SettingsPage.MAIN
+                    if (currentPage != SettingsPage.MAIN || showBackOnMain) {
+                        IconButton(onClick = {
+                            if (currentPage == SettingsPage.MAIN) {
+                                onClose()
+                            } else {
+                                currentPage = SettingsPage.MAIN
+                            }
+                        }) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.back),
+                                tint = NightColors.onSurface
+                            )
                         }
-                    }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            tint = NightColors.onSurface
-                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -189,6 +206,9 @@ fun SettingsScreen(
                 objectDetectionEnabled = objectDetectionEnabled,
                 huntingAssistantEnabled = huntingAssistantEnabled,
                 huntingAssistantCountry = huntingAssistantCountry,
+                nightMode = nightMode,
+                nightModeAutoLocationKnown = nightModeAutoLocationKnown,
+                onNightModeChange = onNightModeChange,
                 onObjectDetectionChange = onObjectDetectionChange,
                 onHuntingAssistantEnabledChange = onHuntingAssistantEnabledChange,
                 onHuntingAssistantCountryChange = onHuntingAssistantCountryChange,
@@ -1009,6 +1029,9 @@ private fun AppFeaturesPage(
     objectDetectionEnabled: Boolean,
     huntingAssistantEnabled: Boolean,
     huntingAssistantCountry: HuntingAssistantCountry,
+    nightMode: NightMode,
+    nightModeAutoLocationKnown: Boolean,
+    onNightModeChange: (NightMode) -> Unit,
     onObjectDetectionChange: (Boolean) -> Unit,
     onHuntingAssistantEnabledChange: (Boolean) -> Unit,
     onHuntingAssistantCountryChange: (HuntingAssistantCountry) -> Unit,
@@ -1025,6 +1048,61 @@ private fun AppFeaturesPage(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(modifier = Modifier.height(8.dp))
+
+        // Appearance: red-light mode
+        SettingsSectionHeader(
+            icon = {
+                Icon(
+                    Icons.Filled.DarkMode,
+                    contentDescription = null,
+                    tint = NightColors.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+            },
+            title = stringResource(R.string.appearance)
+        )
+
+        NoxCard {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.night_mode_title),
+                    style = NoxTheme.type.body,
+                    color = NoxTheme.colors.onBackground
+                )
+                Text(
+                    text = stringResource(R.string.night_mode_description),
+                    style = NoxTheme.type.bodySmall,
+                    color = NoxTheme.colors.onSurfaceMuted
+                )
+                val modes = NightMode.entries
+                NoxSegmentedControl(
+                    options = modes.map { mode ->
+                        when (mode) {
+                            NightMode.OFF -> stringResource(R.string.night_mode_off)
+                            NightMode.ON -> stringResource(R.string.night_mode_on)
+                            NightMode.AUTO -> stringResource(R.string.night_mode_auto)
+                        }
+                    },
+                    selectedIndex = modes.indexOf(nightMode),
+                    onSelect = { onNightModeChange(modes[it]) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (nightMode == NightMode.AUTO) {
+                    Text(
+                        text = stringResource(
+                            if (nightModeAutoLocationKnown) R.string.night_mode_auto_hint
+                            else R.string.night_mode_auto_no_location
+                        ),
+                        style = NoxTheme.type.bodySmall,
+                        color = if (nightModeAutoLocationKnown) NoxTheme.colors.onSurfaceMuted
+                        else NoxTheme.colors.warning
+                    )
+                }
+            }
+        }
 
         // Hunting Assistant
         SettingsSectionHeader(

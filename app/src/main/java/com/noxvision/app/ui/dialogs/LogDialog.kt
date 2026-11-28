@@ -1,5 +1,7 @@
 package com.noxvision.app.ui.dialogs
 
+import com.noxvision.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -15,6 +17,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
@@ -27,6 +31,8 @@ import com.noxvision.app.util.AppLogger
 fun LogDialogContent(
     onDismiss: () -> Unit
 ) {
+    val logs by AppLogger.logs.collectAsState()
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -36,19 +42,19 @@ fun LogDialogContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "System Log",
+                    text = stringResource(R.string.system_log),
                     color = NightColors.onSurface
                 )
                 TextButton(
                     onClick = { AppLogger.clear() }
                 ) {
-                    Text("Clear", color = NightColors.primary, fontSize = 12.sp)
+                    Text(stringResource(R.string.clear), color = NightColors.primary, fontSize = 12.sp)
                 }
             }
         },
         text = {
             val listState = rememberLazyListState()
-            if (AppLogger.logsList.isEmpty()) {
+            if (logs.isEmpty()) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -56,7 +62,7 @@ fun LogDialogContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No log entries",
+                        text = stringResource(R.string.no_log_entries),
                         color = NightColors.onBackground,
                         fontSize = 13.sp
                     )
@@ -68,7 +74,7 @@ fun LogDialogContent(
                         .fillMaxWidth()
                         .height(400.dp)
                 ) {
-                    items(AppLogger.logsList) { log ->
+                    items(logs) { log ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -100,7 +106,7 @@ fun LogDialogContent(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = NightColors.primary)
+                Text(stringResource(R.string.close), color = NightColors.primary)
             }
         },
         containerColor = NightColors.surface,

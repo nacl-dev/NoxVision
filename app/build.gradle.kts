@@ -41,6 +41,10 @@ android {
         jniLibs {
             useLegacyPackaging = false
         }
+        resources {
+            // Post-quantum parameter tables from BouncyCastle (pulled in by PDFBox); unused, ~7 MB.
+            excludes += "org/bouncycastle/pqc/**"
+        }
     }
 
     defaultConfig {
@@ -59,12 +63,6 @@ android {
 
         // Set APK name
         base.archivesName.set("NoxVision-v${versionName}")
-
-        val apiKey = readSecret("OPENWEATHER_API_KEY")
-            ?.trim()
-            ?.removeSurrounding("\"")
-            ?: ""
-        buildConfigField("String", "OPENWEATHER_API_KEY", "\"$apiKey\"")
     }
 
     signingConfigs {
@@ -74,7 +72,8 @@ android {
                 storePassword = uploadStorePassword
                 keyAlias = uploadKeyAlias
                 keyPassword = uploadKeyPassword
-                enableV1Signing = true
+                // minSdk 24 verifies APK Signature Scheme v2; v1 (JAR signing) is not needed.
+                enableV1Signing = false
                 enableV2Signing = true
             }
         }
@@ -85,7 +84,8 @@ android {
             if (hasUploadSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -98,15 +98,30 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
+    testOptions {
+        unitTests {
+            // Robolectric screenshot tests need merged resources (fonts, strings).
+            isIncludeAndroidResources = true
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
     }
 }
 
+ksp {
+    // Export the Room schema so migrations can be reviewed and tested against earlier versions.
+    // Commit app/schemas/ after every schema change.
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.activity.compose)
     
     implementation(platform(libs.androidx.compose.bom))
@@ -118,6 +133,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
     testImplementation(libs.json)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

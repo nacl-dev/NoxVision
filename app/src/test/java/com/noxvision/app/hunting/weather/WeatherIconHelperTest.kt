@@ -3,6 +3,7 @@ package com.noxvision.app.hunting.weather
 import com.noxvision.app.hunting.database.entities.CachedWeather
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -76,7 +77,7 @@ class WeatherIconHelperTest {
         windSpeed: Double = 5.0,
         temperature: Double = 20.0,
         visibility: Int = 10000,
-        description: String = "Clear sky"
+        icon: String = "wmo:0:d"
     ): CachedWeather {
         return CachedWeather(
             timestamp = System.currentTimeMillis(),
@@ -91,72 +92,47 @@ class WeatherIconHelperTest {
             windGust = null,
             cloudiness = 0,
             visibility = visibility,
-            description = description,
-            icon = "01d",
+            description = "",
+            icon = icon,
             sunrise = 0,
             sunset = 0
         )
     }
 
     @Test
-    fun isGoodHuntingWeather_GoodConditions() {
-        val weather = createWeather()
-        val (isGood, message) = WeatherIconHelper.isGoodHuntingWeather(weather)
-        assertTrue(isGood)
-        assertEquals("Gute Jagdbedingungen", message)
+    fun noIssuesInCalmClearWeather() {
+        assertTrue(HuntingWeather.issues(createWeather(icon = WeatherCodes.iconKey(0, true))).isEmpty())
     }
 
     @Test
-    fun isGoodHuntingWeather_BadConditions() {
-        // Strong wind
-        val windy = createWeather(windSpeed = 9.0)
-        val (isGoodWind, msgWind) = WeatherIconHelper.isGoodHuntingWeather(windy)
-        assertFalse(isGoodWind)
-        assertTrue(msgWind.contains("Starker Wind"))
-
-        // Extreme temperature
-        val hot = createWeather(temperature = 31.0)
-        val (isGoodHot, msgHot) = WeatherIconHelper.isGoodHuntingWeather(hot)
-        assertFalse(isGoodHot)
-        assertTrue(msgHot.contains("Extreme Temperatur"))
-
-        val cold = createWeather(temperature = -11.0)
-        val (isGoodCold, msgCold) = WeatherIconHelper.isGoodHuntingWeather(cold)
-        assertFalse(isGoodCold)
-        assertTrue(msgCold.contains("Extreme Temperatur"))
-
-        // Poor visibility
-        val foggy = createWeather(visibility = 500)
-        val (isGoodFog, msgFog) = WeatherIconHelper.isGoodHuntingWeather(foggy)
-        assertFalse(isGoodFog)
-        assertTrue(msgFog.contains("Schlechte Sicht"))
-
-        // Thunderstorm
-        val storm = createWeather(description = "gewitter mit regen")
-        val (isGoodStorm, msgStorm) = WeatherIconHelper.isGoodHuntingWeather(storm)
-        assertFalse(isGoodStorm)
-        assertTrue(msgStorm.contains("Gewitter"))
-
-        // Heavy rain
-        val rain = createWeather(description = "starker regen")
-        val (isGoodRain, msgRain) = WeatherIconHelper.isGoodHuntingWeather(rain)
-        assertFalse(isGoodRain)
-        assertTrue(msgRain.contains("Starker Regen"))
+    fun detectsEachIssue() {
+        assertEquals(listOf(WeatherIssue.STRONG_WIND), HuntingWeather.issues(createWeather(windSpeed = 9.0)))
+        assertEquals(listOf(WeatherIssue.EXTREME_TEMPERATURE), HuntingWeather.issues(createWeather(temperature = 31.0)))
+        assertEquals(listOf(WeatherIssue.EXTREME_TEMPERATURE), HuntingWeather.issues(createWeather(temperature = -11.0)))
+        assertEquals(listOf(WeatherIssue.POOR_VISIBILITY), HuntingWeather.issues(createWeather(visibility = 500)))
+        assertEquals(listOf(WeatherIssue.POOR_VISIBILITY), HuntingWeather.issues(createWeather(icon = "wmo:45:n")))
+        assertEquals(listOf(WeatherIssue.THUNDERSTORM), HuntingWeather.issues(createWeather(icon = "wmo:95:d")))
+        assertEquals(listOf(WeatherIssue.HEAVY_RAIN), HuntingWeather.issues(createWeather(icon = "wmo:65:d")))
     }
 
     @Test
-    fun isGoodHuntingWeather_MultipleIssues() {
-        val badWeather = createWeather(
-            windSpeed = 10.0,
-            temperature = 35.0,
-            visibility = 200,
-            description = "gewitter"
+    fun reportsMultipleIssues() {
+        val issues = HuntingWeather.issues(
+            createWeather(windSpeed = 10.0, temperature = 35.0, visibility = 200, icon = "wmo:99:d")
         )
-        val (isGood, message) = WeatherIconHelper.isGoodHuntingWeather(badWeather)
-        assertFalse(isGood)
-        assertTrue(message.contains("Starker Wind"))
-        assertTrue(message.contains("Extreme Temperatur"))
-        assertTrue(message.contains("Schlechte Sicht"))
-        assertTrue(message.contains("Gewitter"))
+        assertEquals(
+            setOf(WeatherIssue.STRONG_WIND, WeatherIssue.EXTREME_TEMPERATURE, WeatherIssue.POOR_VISIBILITY, WeatherIssue.THUNDERSTORM),
+            issues.toSet()
+        )
+    }
+
+    @Test
+    fun wmoEmojiAndLegacyIconsBothWork() {
+        assertEquals("\uD83C\uDF19", WeatherCodes.emoji("wmo:0:n"))
+        assertEquals("\u2600\uFE0F", WeatherCodes.emoji("wmo:0:d"))
+        assertEquals("\u26C8\uFE0F", WeatherCodes.emoji("wmo:96:d"))
+        // Weather cached by an older app version (OpenWeather icon codes)
+        assertEquals("\u2600\uFE0F", WeatherCodes.emoji("01d"))
+        assertNull(WeatherCodes.codeOf("01d"))
     }
 }

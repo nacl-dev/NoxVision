@@ -1,5 +1,6 @@
 package com.noxvision.app.hunting.database.entities
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -21,7 +22,9 @@ data class CachedWeather(
     val description: String,
     val icon: String,
     val sunrise: Long,
-    val sunset: Long
+    val sunset: Long,
+    /** Hourly wind/temperature forecast as JSON (schema v2, Open-Meteo). Empty if unknown. */
+    @ColumnInfo(defaultValue = "") val hourlyJson: String = ""
 ) {
     fun isExpired(maxAgeMinutes: Int = 30): Boolean {
         val now = System.currentTimeMillis()

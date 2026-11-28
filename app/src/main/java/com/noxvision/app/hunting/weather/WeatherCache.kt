@@ -83,31 +83,4 @@ object WeatherIconHelper {
         val kmh = speedMs * 3.6
         return String.format(Locale.GERMANY, "%.1f km/h", kmh)
     }
-
-    fun isGoodHuntingWeather(weather: CachedWeather): Pair<Boolean, String> {
-        val issues = mutableListOf<String>()
-
-        if (weather.windSpeed > 8.0) {
-            issues.add("Starker Wind")
-        }
-        if (weather.temperature < -10 || weather.temperature > 30) {
-            issues.add("Extreme Temperatur")
-        }
-        if (weather.visibility < 1000) {
-            issues.add("Schlechte Sicht")
-        }
-        if (weather.description.contains("gewitter", ignoreCase = true)) {
-            issues.add("Gewitter")
-        }
-        if (weather.description.contains("stark", ignoreCase = true) &&
-            weather.description.contains("regen", ignoreCase = true)) {
-            issues.add("Starker Regen")
-        }
-
-        return if (issues.isEmpty()) {
-            Pair(true, "Gute Jagdbedingungen")
-        } else {
-            Pair(false, issues.joinToString(", "))
-        }
-    }
 }

@@ -1,5 +1,6 @@
 package com.noxvision.app.hunting.database.entities
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -16,7 +17,20 @@ data class HuntRecord(
     val thermalImagePath: String?,
     val moonPhase: String?,
     val weatherSnapshot: String?,
-    val bundesland: String?
+    val bundesland: String?,
+    // Added in schema v2: fields hunters need for the Streckenliste and game-meat records.
+    /** Stand the shot was taken from, if recorded. */
+    val standId: Long? = null,
+    /** Shot distance in metres. */
+    val shotDistance: Int? = null,
+    /** Calibre and bullet, free text (e.g. ".308 Win, 10,7 g bleifrei"). */
+    val caliber: String? = null,
+    /** Tag / Wildursprungsschein number. */
+    val gameTagNumber: String? = null,
+    /** Trichinella sample number (Schwarzwild, Dachs). */
+    val trichinaSampleNumber: String? = null,
+    /** A follow-up search (Nachsuche) was needed. */
+    @ColumnInfo(defaultValue = "0") val trackingRequired: Boolean = false
 )
 
 object WildlifeTypes {

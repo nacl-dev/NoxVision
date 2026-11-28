@@ -4,13 +4,14 @@ import android.util.Log
 import com.noxvision.app.util.AppLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.io.OutputStreamWriter
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 /**
  * REST API client for Guide Sensmart thermal cameras.
@@ -31,8 +32,24 @@ class CameraApiClient(private val baseUrl: String) {
     
     companion object {
         private const val TAG = "CameraApiClient"
-        private const val CONNECT_TIMEOUT = 3000
-        private const val READ_TIMEOUT = 5000
+        private const val CONNECT_TIMEOUT_MS = 3000L
+        private const val READ_TIMEOUT_MS = 5000L
+
+        private val JSON_MEDIA_TYPE = "application/json; charset=UTF-8".toMediaType()
+        private val CUSTOM_DATA_MEDIA_TYPE = "application/customdata".toMediaType()
+
+        /**
+         * One client for all camera requests so connections to the camera are reused.
+         * Sockets follow the process network binding set by WiFiAutoConnect.
+         */
+        private val httpClient: OkHttpClient by lazy {
+            OkHttpClient.Builder()
+                .connectTimeout(CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                .readTimeout(READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                .writeTimeout(READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                .retryOnConnectionFailure(true)
+                .build()
+        }
         
         // API Endpoints
         private const val ENDPOINT_DEVICE_INFO = "/api/v1/measure/getDeviceInfo"
@@ -64,24 +81,10 @@ class CameraApiClient(private val baseUrl: String) {
 
     // ==================== HTTP Helpers ====================
 
-    private fun applyCommonHeaders(conn: HttpURLConnection) {
-        conn.setRequestProperty("Accept", "application/json")
-        conn.setRequestProperty("Accept-Encoding", "gzip")
-        conn.setRequestProperty("User-Agent", "okhttp/4.11.0")
-    }
-
-    private fun readResponseBody(conn: HttpURLConnection, success: Boolean): String {
-        val stream = if (success) conn.inputStream else conn.errorStream ?: conn.inputStream
-        if (stream == null) return ""
-        return BufferedReader(InputStreamReader(stream)).use { reader ->
-            buildString {
-                var line: String?
-                while (reader.readLine().also { line = it } != null) {
-                    append(line)
-                }
-            }
-        }
-    }
+    private fun Request.Builder.commonHeaders(): Request.Builder = this
+        .header("Accept", "application/json")
+        // OkHttp adds Accept-Encoding: gzip itself and decompresses transparently.
+        .header("User-Agent", "okhttp/4.11.0")
 
     private fun formatHttpError(method: String, endpoint: String, code: Int, body: String): String {
         val detail = body.take(300).ifBlank { "(empty body)" }
@@ -89,39 +92,48 @@ class CameraApiClient(private val baseUrl: String) {
     }
 
     /**
-     * Perform a GET request and parse JSON response.
+     * Execute [request] and parse the JSON body. Non-2xx responses and network errors become
+     * [Result.failure] and are logged.
      */
-    private suspend fun httpGet(endpoint: String): Result<JSONObject> = withContext(Dispatchers.IO) {
+    private suspend fun executeJson(
+        method: String,
+        endpoint: String,
+        request: Request
+    ): Result<JSONObject> = withContext(Dispatchers.IO) {
         try {
-            val url = URL("$baseUrl$endpoint")
-            val conn = (url.openConnection() as HttpURLConnection).apply {
-                connectTimeout = CONNECT_TIMEOUT
-                readTimeout = READ_TIMEOUT
-                requestMethod = "GET"
-                applyCommonHeaders(this)
+            httpClient.newCall(request).execute().use { response ->
+                val body = response.body.string()
+                if (!response.isSuccessful) {
+                    val error = formatHttpError(method, endpoint, response.code, body)
+                    Log.w(TAG, error)
+                    AppLogger.log(error, AppLogger.LogType.ERROR)
+                    return@withContext Result.failure(Exception(error))
+                }
+                Log.d(TAG, "$method $endpoint ok: ${body.take(200).ifBlank { "(empty)" }}")
+                Result.success(if (body.isNotBlank()) JSONObject(body) else JSONObject())
             }
-
-            val responseCode = conn.responseCode
-            val body = readResponseBody(conn, responseCode in 200..299)
-            conn.disconnect()
-
-            if (responseCode !in 200..299) {
-                val error = formatHttpError("GET", endpoint, responseCode, body)
-                Log.w(TAG, error)
-                AppLogger.log(error, AppLogger.LogType.ERROR)
-                return@withContext Result.failure(Exception(error))
-            }
-
-            val json = if (body.isNotBlank()) JSONObject(body) else JSONObject()
-            Result.success(json)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            val error = "GET $endpoint failed: ${e.message}"
+            val error = "$method $endpoint failed: ${e.message}"
             Log.w(TAG, error, e)
             AppLogger.log(error, AppLogger.LogType.ERROR)
             Result.failure(e)
         }
     }
-    
+
+    /**
+     * Perform a GET request and parse JSON response.
+     */
+    private suspend fun httpGet(endpoint: String): Result<JSONObject> {
+        val request = Request.Builder()
+            .url("$baseUrl$endpoint")
+            .get()
+            .commonHeaders()
+            .build()
+        return executeJson("GET", endpoint, request)
+    }
+
     /**
      * Perform a PUT request with JSON body (Guide camera peripheral APIs).
      */
@@ -138,46 +150,15 @@ class CameraApiClient(private val baseUrl: String) {
         endpoint: String,
         params: Map<String, Any>,
         method: String
-    ): Result<JSONObject> = withContext(Dispatchers.IO) {
-        try {
-            val url = URL("$baseUrl$endpoint")
-            val conn = (url.openConnection() as HttpURLConnection).apply {
-                connectTimeout = CONNECT_TIMEOUT
-                readTimeout = READ_TIMEOUT
-                requestMethod = method
-                setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-                applyCommonHeaders(this)
-                doOutput = true
-            }
-
-            val jsonBody = JSONObject(params).toString()
-            Log.d(TAG, "$method $endpoint body=$jsonBody")
-
-            OutputStreamWriter(conn.outputStream).use { writer ->
-                writer.write(jsonBody)
-                writer.flush()
-            }
-
-            val responseCode = conn.responseCode
-            val body = readResponseBody(conn, responseCode in 200..299)
-            conn.disconnect()
-
-            if (responseCode !in 200..299) {
-                val error = formatHttpError(method, endpoint, responseCode, body)
-                Log.w(TAG, error)
-                AppLogger.log(error, AppLogger.LogType.ERROR)
-                return@withContext Result.failure(Exception(error))
-            }
-
-            Log.d(TAG, "$method $endpoint ok: ${body.take(200).ifBlank { "(empty)" }}")
-            val json = if (body.isNotBlank()) JSONObject(body) else JSONObject()
-            Result.success(json)
-        } catch (e: Exception) {
-            val error = "$method $endpoint failed: ${e.message}"
-            Log.w(TAG, error, e)
-            AppLogger.log(error, AppLogger.LogType.ERROR)
-            Result.failure(e)
-        }
+    ): Result<JSONObject> {
+        val jsonBody = JSONObject(params).toString()
+        Log.d(TAG, "$method $endpoint body=$jsonBody")
+        val request = Request.Builder()
+            .url("$baseUrl$endpoint")
+            .method(method, jsonBody.toRequestBody(JSON_MEDIA_TYPE))
+            .commonHeaders()
+            .build()
+        return executeJson(method, endpoint, request)
     }
 
     private fun parseValueResponse(json: JSONObject): String? {
@@ -324,20 +305,11 @@ class CameraApiClient(private val baseUrl: String) {
      * Success is HTTP 200, matching the previous stream-screen client.
      */
     private suspend fun postCustomData(data: ByteArray): Int = withContext(Dispatchers.IO) {
-        val url = URL("$baseUrl$ENDPOINT_CUSTOM_DATA")
-        val conn = (url.openConnection() as HttpURLConnection).apply {
-            connectTimeout = CONNECT_TIMEOUT
-            readTimeout = READ_TIMEOUT
-            requestMethod = "POST"
-            setRequestProperty("Content-Type", "application/customdata")
-            doOutput = true
-        }
-        try {
-            conn.outputStream.use { it.write(data) }
-            conn.responseCode
-        } finally {
-            conn.disconnect()
-        }
+        val request = Request.Builder()
+            .url("$baseUrl$ENDPOINT_CUSTOM_DATA")
+            .post(data.toRequestBody(CUSTOM_DATA_MEDIA_TYPE))
+            .build()
+        httpClient.newCall(request).execute().use { it.code }
     }
 
     private suspend fun postCustomCommand(
@@ -355,6 +327,8 @@ class CameraApiClient(private val baseUrl: String) {
                 AppLogger.log("$httpErrorPrefix: HTTP $code", AppLogger.LogType.ERROR)
                 false
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLogger.log("$exceptionPrefix Exception: ${e.message}", AppLogger.LogType.ERROR)
             false

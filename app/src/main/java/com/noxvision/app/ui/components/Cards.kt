@@ -194,7 +194,7 @@ fun PhoneFileCard(file: PhoneMediaFile, onClick: () -> Unit) {
             if (file.isVideo) {
                 Icon(
                     Icons.Filled.PlayCircle,
-                    contentDescription = "Video",
+                    contentDescription = stringResource(R.string.video),
                     tint = Color.White.copy(alpha = 0.8f),
                     modifier = Modifier.size(48.dp)
                 )
