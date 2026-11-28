@@ -37,6 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings rows show the current value (Wi-Fi and IP, emissivity and distance, red-light mode).
 - Baseline profile and ProfileInstaller: start-up and live-view code is compiled ahead of time on install, including sideloaded APKs.
 
+### Fixed
+- Black picture after rotating the phone during a stream: the old video surface was detached after the new one had been attached.
+- "App gestartet" was logged again after every rotation.
+
 ### Removed
 - Feature bounty system (credits, voting, Play Integrity check). It was hidden and never finished.
 
@@ -46,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Custom color palette support
 
 ### Changed
+- The bottom navigation is hidden on the Live tab while a stream is open; the HUD has buttons for gallery, settings and disconnect. Without a stream the bar stays.
 - Recording uses the running live stream (LibVLC record) instead of a second RTSP session, so the camera serves only one client. If that is not possible, the old method is used as a fallback.
 - Map tiles that are not cached load over mobile data while the camera is connected, like the weather.
 - Wind force names (Beaufort scale) in the weather screen are translated into all eight languages.

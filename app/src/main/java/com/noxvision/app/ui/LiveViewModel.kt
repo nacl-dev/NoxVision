@@ -231,6 +231,15 @@ class LiveViewModel @JvmOverloads constructor(
         if (state.isConnecting || state.isPlaying) disconnect() else connect()
     }
 
+    private var launched = false
+
+    /** True only the first time the UI is shown in this process, not after a rotation. */
+    fun onAppLaunched(): Boolean {
+        if (launched) return false
+        launched = true
+        return true
+    }
+
     /** Activity became visible again: resume a stream that was stopped in [onStop]. */
     fun onStart() {
         if (wasPlayingBeforeStop) {
@@ -346,7 +355,7 @@ class LiveViewModel @JvmOverloads constructor(
 
     fun attachSurface(view: android.view.SurfaceView) = session.attachSurface(view)
     fun setWindowSize(width: Int, height: Int) = session.setWindowSize(width, height)
-    fun detachSurface() = session.detachSurface()
+    fun detachSurface(view: android.view.SurfaceView) = session.detachSurface(view)
 
     // ==================== Image controls ====================
 
