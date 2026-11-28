@@ -237,24 +237,29 @@ fun ZoomRail(
     val colors = NoxTheme.colors
     Column(
         modifier = modifier.selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        verticalArrangement = Arrangement.spacedBy(NoxSpacing.s)
     ) {
         levels.sortedDescending().forEach { level ->
             val isSelected = level == selected
             val label = if (level % 1f == 0f) "${level.toInt()}×" else "$level×"
+            // Same round style as HudIconButton; the active step is filled with the accent.
             Box(
                 modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .size(width = NoxSpacing.touchTarget, height = 40.dp)
-                    .clip(NoxShapes.small)
+                    .size(NoxSpacing.touchTarget)
+                    .clip(CircleShape)
                     .background(if (isSelected) colors.primary else colors.hudScrim)
+                    .border(
+                        width = 1.dp,
+                        color = if (isSelected) colors.primary else colors.onBackground.copy(alpha = 0.10f),
+                        shape = CircleShape
+                    )
                     .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(level) },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = label,
                     style = NoxTheme.type.data,
-                    color = if (isSelected) colors.onPrimary else colors.onSurfaceMuted
+                    color = if (isSelected) colors.onPrimary else colors.onBackground
                 )
             }
         }
