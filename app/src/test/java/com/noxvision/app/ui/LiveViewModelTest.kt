@@ -177,6 +177,21 @@ class LiveViewModelTest {
     }
 
     @Test
+    fun autoRedLightUsesTheStoredApproximateLocation() {
+        // Fresh view model so the AUTO flow starts with the stored location.
+        CameraSettings.setSunLocation(app, 52.52, 13.40)
+        CameraSettings.setNightMode(app, NightMode.AUTO)
+        val vm = LiveViewModel(app) { _, _, _ -> FakeSession() }
+        idle()
+        val expected = com.noxvision.app.hunting.sun.SunCalculator.isNight(
+            System.currentTimeMillis(), 52.52, 13.40, java.util.TimeZone.getDefault()
+        )
+        assertEquals(expected, vm.redLightActive.value)
+        assertTrue(vm.autoNightLocationKnown.value)
+        assertEquals(52.52 to 13.40, CameraSettings.getSunLocation(app))
+    }
+
+    @Test
     fun crosshairSettingIsPersisted() {
         viewModel.setCrosshairEnabled(true)
         assertTrue(CameraSettings.isCrosshairEnabled(app))

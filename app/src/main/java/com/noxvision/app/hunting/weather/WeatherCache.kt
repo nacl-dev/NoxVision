@@ -3,12 +3,22 @@ package com.noxvision.app.hunting.weather
 import android.content.Context
 import com.noxvision.app.hunting.database.HuntingDatabase
 import com.noxvision.app.hunting.database.entities.CachedWeather
+import com.noxvision.app.network.InternetAccess
 import com.noxvision.app.util.AppLogger
 import java.util.Locale
 
 class WeatherCache(context: Context) {
+    private val appContext = context.applicationContext
     private val weatherDao = HuntingDatabase.getDatabase(context).weatherDao()
-    private val apiClient = WeatherApiClient()
+    private val apiClient = WeatherApiClient(openConnection = { InternetAccess.openConnection(appContext, it) })
+
+    companion object {
+        /** After a failed request, wait this long before trying again (several screens ask). */
+        private const val RETRY_AFTER_FAILURE_MS = 2 * 60_000L
+
+        @Volatile
+        private var lastFailureAt = 0L
+    }
 
     suspend fun getWeather(latitude: Double, longitude: Double, forceRefresh: Boolean = false): CachedWeather? {
         // Try to get cached weather first
@@ -18,15 +28,27 @@ class WeatherCache(context: Context) {
             return cached
         }
 
+        val now = System.currentTimeMillis()
+        if (!forceRefresh && now - lastFailureAt < RETRY_AFTER_FAILURE_MS) {
+            return cached
+        }
+        if (InternetAccess.isCutOff(appContext)) {
+            lastFailureAt = now
+            AppLogger.log("Weather: no internet while connected to the camera (mobile data off?)", AppLogger.LogType.INFO)
+            return cached
+        }
+
         // Try to fetch fresh weather
         val result = apiClient.fetchWeather(latitude, longitude)
         if (result.isSuccess) {
             val fresh = result.getOrNull()
             if (fresh != null) {
                 weatherDao.insert(fresh)
+                lastFailureAt = 0L
                 return fresh
             }
         }
+        lastFailureAt = now
         val errorMessage = result.exceptionOrNull()?.message ?: "Unknown weather error"
         AppLogger.log("Weather fetch failed: $errorMessage", AppLogger.LogType.ERROR)
 

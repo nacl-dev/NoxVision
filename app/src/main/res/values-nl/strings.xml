@@ -316,8 +316,8 @@
     <string name="night_mode_off">Uit</string>
     <string name="night_mode_on">Aan</string>
     <string name="night_mode_auto">Automatisch</string>
-    <string name="night_mode_auto_hint">Rood tussen zonsondergang en zonsopkomst op de plek van de laatste weeropvraag.</string>
-    <string name="night_mode_auto_no_location">Nog geen locatie bekend. Open één keer het weer in de jachtassistent.</string>
+    <string name="night_mode_auto_hint">Rood tussen zonsondergang en zonsopkomst op je geschatte locatie.</string>
+    <string name="night_mode_auto_no_location">Locatie ontbreekt. Sta de geschatte locatie toe zodat zonsopkomst en zonsondergang berekend kunnen worden.</string>
     <string name="nav_live">Live</string>
     <string name="nav_revier">Jacht</string>
     <string name="nav_more">Meer</string>
@@ -416,4 +416,25 @@
     <string name="no_stand">Geen hoogzit</string>
     <string name="kill_time">Geschoten op</string>
     <string name="moon_short">Maan</string>
+    <string name="onboarding_welcome_text">Live warmtebeeld, camerabediening en een jachtassistent voor Guide-camera’s. Zonder account – alles blijft op je telefoon.</string>
+    <string name="onboarding_point_live">Live warmtebeeld, foto’s en video’s</string>
+    <string name="onboarding_point_redlight">Roodlichtmodus voor de nacht</string>
+    <string name="onboarding_point_hunt">Wind, licht en tableau in je jachtveld</string>
+    <string name="onboarding_camera_title">Camera instellen</string>
+    <string name="onboarding_camera_text">Wifi-naam en wachtwoord staan op het label of in het menu van de camera. Je kunt alles later wijzigen onder Meer → Verbinding.</string>
+    <string name="camera_ip_hint">Standaard bij Guide-camera’s: 192.168.42.1</string>
+    <string name="show_password">Wachtwoord tonen</string>
+    <string name="onboarding_features_title">Functies kiezen</string>
+    <string name="onboarding_done_title">Klaar</string>
+    <string name="onboarding_done_text">Voor de eerste verbinding:</string>
+    <string name="onboarding_check_power">Zet de camera aan</string>
+    <string name="onboarding_check_hotspot">Schakel de wifi-hotspot van de camera in</string>
+    <string name="onboarding_check_change_later">Wijzig instellingen later onder Meer</string>
+    <string name="onboarding_connect_now">Nu verbinden</string>
+    <string name="onboarding_later">Later</string>
+    <string name="copy_log">Kopiëren</string>
+    <string name="log_copied">Log gekopieerd</string>
+    <string name="share_log">Delen</string>
+    <string name="nuc_unsupported">Deze camera ondersteunt NUC-kalibratie via de app niet.</string>
+    <string name="weather_no_internet">Geen internet: verbonden met de camera heeft het weer mobiele data nodig.</string>
 </resources>

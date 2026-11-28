@@ -38,6 +38,43 @@ class HuntingLocationManager(private val context: Context) {
         ) == PackageManager.PERMISSION_GRANTED
     }
 
+    /** Fine or coarse location; approximate is enough for sun times. */
+    fun hasApproximateLocationPermission(): Boolean =
+        hasLocationPermission() || ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+    /**
+     * A fresh approximate position (network/cell based, low power), falling back to the last
+     * known one. Works with coarse permission only.
+     */
+    @android.annotation.SuppressLint("MissingPermission")
+    suspend fun getApproximateLocation(): Location? {
+        if (!hasApproximateLocationPermission()) return null
+        return suspendCancellableCoroutine { continuation ->
+            fun finish(location: Location?) {
+                if (continuation.isActive) continuation.resume(location)
+            }
+            try {
+                fusedLocationClient
+                    .getCurrentLocation(com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
+                    .addOnSuccessListener { location ->
+                        if (location != null) {
+                            finish(location)
+                        } else {
+                            fusedLocationClient.lastLocation
+                                .addOnSuccessListener { finish(it) }
+                                .addOnFailureListener { finish(null) }
+                        }
+                    }
+                    .addOnFailureListener { finish(null) }
+            } catch (_: SecurityException) {
+                finish(null)
+            }
+        }
+    }
+
     suspend fun getCurrentLocation(): Location? {
         if (!hasLocationPermission()) return null
 

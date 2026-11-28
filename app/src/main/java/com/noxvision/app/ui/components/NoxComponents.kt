@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -28,15 +29,21 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -45,7 +52,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.noxvision.app.ui.theme.NoxShapes
+import kotlin.math.roundToInt
 import com.noxvision.app.ui.theme.NoxSpacing
 import com.noxvision.app.ui.theme.NoxTheme
 
@@ -229,24 +238,32 @@ fun ZoomRail(
     val colors = NoxTheme.colors
     Column(
         modifier = modifier.selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        // The 48 dp touch area already leaves 8 dp between the 40 dp circles.
+        verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
         levels.sortedDescending().forEach { level ->
             val isSelected = level == selected
             val label = if (level % 1f == 0f) "${level.toInt()}×" else "$level×"
+            // Same round style as HudIconButton, a bit smaller (40 dp visible, 48 dp touch area);
+            // the active step is filled with the accent.
             Box(
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
-                    .size(width = NoxSpacing.touchTarget, height = 40.dp)
-                    .clip(NoxShapes.small)
+                    .size(40.dp)
+                    .clip(CircleShape)
                     .background(if (isSelected) colors.primary else colors.hudScrim)
+                    .border(
+                        width = 1.dp,
+                        color = if (isSelected) colors.primary else colors.onBackground.copy(alpha = 0.10f),
+                        shape = CircleShape
+                    )
                     .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(level) },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = label,
-                    style = NoxTheme.type.data,
-                    color = if (isSelected) colors.onPrimary else colors.onSurfaceMuted
+                    style = NoxTheme.type.data.copy(fontSize = 12.sp),
+                    color = if (isSelected) colors.onPrimary else colors.onBackground
                 )
             }
         }
@@ -293,6 +310,64 @@ fun NoxSegmentedControl(
                 )
             }
         }
+    }
+}
+
+/**
+ * Labelled stepped slider as in the mockups: uppercase label left, value right, thin accent
+ * track below. [onValueChange] fires once when the thumb is released, so the camera is not
+ * flooded with commands while dragging.
+ */
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+fun NoxSlider(
+    label: String,
+    value: Int,
+    range: IntRange,
+    onValueChange: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = NoxTheme.colors
+    var dragValue by remember(value) { mutableFloatStateOf(value.toFloat()) }
+    Column(modifier) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel(label, Modifier.weight(1f))
+            Text(dragValue.roundToInt().toString(), style = NoxTheme.type.data, color = colors.onBackground)
+        }
+        Slider(
+            value = dragValue,
+            onValueChange = { dragValue = it },
+            onValueChangeFinished = {
+                val result = dragValue.roundToInt().coerceIn(range)
+                if (result != value) onValueChange(result)
+            },
+            valueRange = range.first.toFloat()..range.last.toFloat(),
+            steps = (range.last - range.first - 1).coerceAtLeast(0),
+            // Mockup style: round white thumb on a thin track instead of the Material 3 bar.
+            thumb = {
+                Box(
+                    Modifier
+                        .size(18.dp)
+                        .clip(CircleShape)
+                        .background(colors.onBackground)
+                )
+            },
+            track = { state ->
+                val span = state.valueRange.endInclusive - state.valueRange.start
+                val fraction = if (span > 0f) (state.value - state.valueRange.start) / span else 0f
+                androidx.compose.foundation.Canvas(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                ) {
+                    val y = size.height / 2
+                    val stroke = size.height
+                    drawLine(colors.surfaceRaised, Offset(0f, y), Offset(size.width, y), stroke, StrokeCap.Round)
+                    drawLine(colors.primary, Offset(0f, y), Offset(size.width * fraction, y), stroke, StrokeCap.Round)
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 

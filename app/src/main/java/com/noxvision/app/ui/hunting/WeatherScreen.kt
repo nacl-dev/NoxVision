@@ -30,6 +30,7 @@ import com.noxvision.app.hunting.database.entities.CachedWeather
 import com.noxvision.app.hunting.location.HuntingLocationManager
 import com.noxvision.app.hunting.moon.MoonPhaseCalculator
 import com.noxvision.app.hunting.weather.WeatherCache
+import com.noxvision.app.network.InternetAccess
 import com.noxvision.app.hunting.weather.HuntingWeather
 import com.noxvision.app.hunting.weather.WeatherCodes
 import com.noxvision.app.hunting.weather.WeatherIconHelper
@@ -69,7 +70,8 @@ fun WeatherScreen(
                         val result = weatherCache.getWeather(location.latitude, location.longitude)
                         weather = result
                         lastUpdated = result?.timestamp
-                        errorMessage = null
+                        // While connected to the camera, weather needs mobile data.
+                        errorMessage = if (InternetAccess.isCutOff(context)) context.getString(R.string.weather_no_internet) else null
                     } else {
                         errorMessage = context.getString(R.string.position_error)
                     }
@@ -95,7 +97,8 @@ fun WeatherScreen(
                 val result = weatherCache.getWeather(location.latitude, location.longitude)
                 weather = result
                 lastUpdated = result?.timestamp
-                errorMessage = null
+                // While connected to the camera, weather needs mobile data.
+                errorMessage = if (InternetAccess.isCutOff(context)) context.getString(R.string.weather_no_internet) else null
             }
             isLoading = false
         }
@@ -131,7 +134,8 @@ fun WeatherScreen(
                                         val result = weatherCache.getWeather(location.latitude, location.longitude, forceRefresh = true)
                                         weather = result
                                         lastUpdated = result?.timestamp
-                                        errorMessage = null
+                                        // While connected to the camera, weather needs mobile data.
+                                        errorMessage = if (InternetAccess.isCutOff(context)) context.getString(R.string.weather_no_internet) else null
                                     } else {
                                         errorMessage = context.getString(R.string.position_error)
                                     }

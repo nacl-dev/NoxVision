@@ -332,8 +332,8 @@
     <string name="night_mode_off">Off</string>
     <string name="night_mode_on">On</string>
     <string name="night_mode_auto">Automatic</string>
-    <string name="night_mode_auto_hint">Red between sunset and sunrise at the location of the last weather lookup.</string>
-    <string name="night_mode_auto_no_location">No location known yet. Open the weather view in the hunting assistant once.</string>
+    <string name="night_mode_auto_hint">Red between sunset and sunrise at your approximate location.</string>
+    <string name="night_mode_auto_no_location">Location missing. Allow approximate location so sunrise and sunset can be calculated.</string>
     <string name="nav_live">Live</string>
     <string name="nav_revier">Hunt</string>
     <string name="nav_more">More</string>
@@ -416,4 +416,25 @@
     <string name="no_stand">No stand</string>
     <string name="kill_time">Taken on</string>
     <string name="moon_short">Moon</string>
+    <string name="onboarding_welcome_text">Live thermal view, camera control and a hunting assistant for Guide cameras. No account – everything stays on your phone.</string>
+    <string name="onboarding_point_live">Live thermal view, photos and videos</string>
+    <string name="onboarding_point_redlight">Red-light mode for the night</string>
+    <string name="onboarding_point_hunt">Wind, light and bag in your hunting ground</string>
+    <string name="onboarding_camera_title">Set up your camera</string>
+    <string name="onboarding_camera_text">The Wi-Fi name and password are on the camera label or in its menu. You can change everything later under More → Connection.</string>
+    <string name="camera_ip_hint">Default for Guide cameras: 192.168.42.1</string>
+    <string name="show_password">Show password</string>
+    <string name="onboarding_features_title">Choose features</string>
+    <string name="onboarding_done_title">All set</string>
+    <string name="onboarding_done_text">For the first connection:</string>
+    <string name="onboarding_check_power">Turn on the camera</string>
+    <string name="onboarding_check_hotspot">Enable the camera’s Wi-Fi hotspot</string>
+    <string name="onboarding_check_change_later">Change settings later under More</string>
+    <string name="onboarding_connect_now">Connect now</string>
+    <string name="onboarding_later">Later</string>
+    <string name="copy_log">Copy</string>
+    <string name="log_copied">Log copied</string>
+    <string name="share_log">Share</string>
+    <string name="nuc_unsupported">This camera does not support NUC calibration from the app.</string>
+    <string name="weather_no_internet">No internet: while connected to the camera, weather needs mobile data.</string>
 </resources>

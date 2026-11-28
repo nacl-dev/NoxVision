@@ -316,8 +316,8 @@
     <string name="night_mode_off">Wyłączony</string>
     <string name="night_mode_on">Włączony</string>
     <string name="night_mode_auto">Automatyczny</string>
-    <string name="night_mode_auto_hint">Czerwony od zachodu do wschodu słońca w miejscu ostatniego sprawdzenia pogody.</string>
-    <string name="night_mode_auto_no_location">Brak znanej lokalizacji. Otwórz raz pogodę w asystencie łowieckim.</string>
+    <string name="night_mode_auto_hint">Czerwony od zachodu do wschodu słońca w Twojej przybliżonej lokalizacji.</string>
+    <string name="night_mode_auto_no_location">Brak lokalizacji. Zezwól na przybliżoną lokalizację, aby obliczyć wschód i zachód słońca.</string>
     <string name="nav_live">Na żywo</string>
     <string name="nav_revier">Łowisko</string>
     <string name="nav_more">Więcej</string>
@@ -416,4 +416,25 @@
     <string name="no_stand">Brak stanowiska</string>
     <string name="kill_time">Pozyskano</string>
     <string name="moon_short">Księżyc</string>
+    <string name="onboarding_welcome_text">Obraz termowizyjny na żywo, sterowanie kamerą i asystent łowiecki dla kamer Guide. Bez konta – wszystko zostaje w telefonie.</string>
+    <string name="onboarding_point_live">Obraz termowizyjny na żywo, zdjęcia i filmy</string>
+    <string name="onboarding_point_redlight">Tryb czerwonego światła na noc</string>
+    <string name="onboarding_point_hunt">Wiatr, światło i pokot w łowisku</string>
+    <string name="onboarding_camera_title">Konfiguracja kamery</string>
+    <string name="onboarding_camera_text">Nazwa i hasło Wi-Fi są na naklejce lub w menu kamery. Wszystko zmienisz później w Więcej → Połączenie.</string>
+    <string name="camera_ip_hint">Domyślnie w kamerach Guide: 192.168.42.1</string>
+    <string name="show_password">Pokaż hasło</string>
+    <string name="onboarding_features_title">Wybierz funkcje</string>
+    <string name="onboarding_done_title">Gotowe</string>
+    <string name="onboarding_done_text">Przy pierwszym połączeniu:</string>
+    <string name="onboarding_check_power">Włącz kamerę</string>
+    <string name="onboarding_check_hotspot">Włącz hotspot Wi-Fi kamery</string>
+    <string name="onboarding_check_change_later">Zmień ustawienia później w Więcej</string>
+    <string name="onboarding_connect_now">Połącz teraz</string>
+    <string name="onboarding_later">Później</string>
+    <string name="copy_log">Kopiuj</string>
+    <string name="log_copied">Skopiowano log</string>
+    <string name="share_log">Udostępnij</string>
+    <string name="nuc_unsupported">Ta kamera nie obsługuje kalibracji NUC z aplikacji.</string>
+    <string name="weather_no_internet">Brak internetu: po połączeniu z kamerą pogoda wymaga danych komórkowych.</string>
 </resources>

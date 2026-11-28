@@ -13,7 +13,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.os.Build
+import android.widget.Toast
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,6 +39,9 @@ fun LogDialogContent(
     onDismiss: () -> Unit
 ) {
     val logs by AppLogger.logs.collectAsState()
+    val context = LocalContext.current
+    val copiedMessage = stringResource(R.string.log_copied)
+    val shareTitle = stringResource(R.string.share_log)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -68,6 +78,7 @@ fun LogDialogContent(
                     )
                 }
             } else {
+                SelectionContainer {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier
@@ -102,11 +113,40 @@ fun LogDialogContent(
                         }
                     }
                 }
+                }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.close), color = NightColors.primary)
+            Row {
+                TextButton(
+                    onClick = {
+                        val clipboard = context.getSystemService(ClipboardManager::class.java)
+                        clipboard.setPrimaryClip(ClipData.newPlainText("NoxVision log", AppLogger.export(context)))
+                        // Android 13+ shows its own confirmation for clipboard writes.
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                            Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    enabled = logs.isNotEmpty()
+                ) {
+                    Text(stringResource(R.string.copy_log), color = NightColors.primary)
+                }
+                TextButton(
+                    onClick = {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "NoxVision log")
+                            putExtra(Intent.EXTRA_TEXT, AppLogger.export(context))
+                        }
+                        context.startActivity(Intent.createChooser(send, shareTitle))
+                    },
+                    enabled = logs.isNotEmpty()
+                ) {
+                    Text(shareTitle, color = NightColors.primary)
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.close), color = NightColors.primary)
+                }
             }
         },
         containerColor = NightColors.surface,

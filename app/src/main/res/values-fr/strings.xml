@@ -317,8 +317,8 @@
     <string name="night_mode_off">Désactivé</string>
     <string name="night_mode_on">Activé</string>
     <string name="night_mode_auto">Automatique</string>
-    <string name="night_mode_auto_hint">Rouge entre le coucher et le lever du soleil, au lieu de la dernière consultation météo.</string>
-    <string name="night_mode_auto_no_location">Aucune position connue. Ouvrez une fois la météo dans l\'assistant de chasse.</string>
+    <string name="night_mode_auto_hint">Rouge entre le coucher et le lever du soleil à votre position approximative.</string>
+    <string name="night_mode_auto_no_location">Position manquante. Autorisez la position approximative pour calculer le lever et le coucher du soleil.</string>
     <string name="nav_live">Direct</string>
     <string name="nav_revier">Chasse</string>
     <string name="nav_more">Plus</string>
@@ -417,4 +417,25 @@
     <string name="no_stand">Aucun poste</string>
     <string name="kill_time">Prélevé le</string>
     <string name="moon_short">Lune</string>
+    <string name="onboarding_welcome_text">Image thermique en direct, contrôle de la caméra et assistant de chasse pour les caméras Guide. Sans compte – tout reste sur votre téléphone.</string>
+    <string name="onboarding_point_live">Image thermique en direct, photos et vidéos</string>
+    <string name="onboarding_point_redlight">Mode lumière rouge pour la nuit</string>
+    <string name="onboarding_point_hunt">Vent, lumière et tableau de chasse</string>
+    <string name="onboarding_camera_title">Configurer la caméra</string>
+    <string name="onboarding_camera_text">Le nom et le mot de passe Wi-Fi figurent sur l’étiquette ou dans le menu de la caméra. Vous pourrez tout modifier plus tard sous Plus → Connexion.</string>
+    <string name="camera_ip_hint">Par défaut pour les caméras Guide : 192.168.42.1</string>
+    <string name="show_password">Afficher le mot de passe</string>
+    <string name="onboarding_features_title">Choisir les fonctions</string>
+    <string name="onboarding_done_title">Tout est prêt</string>
+    <string name="onboarding_done_text">Pour la première connexion :</string>
+    <string name="onboarding_check_power">Allumer la caméra</string>
+    <string name="onboarding_check_hotspot">Activer le point d’accès Wi-Fi de la caméra</string>
+    <string name="onboarding_check_change_later">Modifier les réglages plus tard sous Plus</string>
+    <string name="onboarding_connect_now">Se connecter</string>
+    <string name="onboarding_later">Plus tard</string>
+    <string name="copy_log">Copier</string>
+    <string name="log_copied">Journal copié</string>
+    <string name="share_log">Partager</string>
+    <string name="nuc_unsupported">Cette caméra ne prend pas en charge le calibrage NUC depuis l’application.</string>
+    <string name="weather_no_internet">Pas d’internet : connecté à la caméra, la météo nécessite les données mobiles.</string>
 </resources>

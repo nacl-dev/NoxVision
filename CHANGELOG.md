@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Custom color palette support
 
 ### Changed
+- Closer to the design mockups: true black background with graphite surfaces instead of blue-black; brightness and contrast as thin sliders in the image sheet; AI detections with a filled label ("Reh · 87 % · 64 m"); gallery button shows the latest photo; settings and disconnect as icons at the top right of the live view.
 - Version 2.1.0 (`versionCode` 7). README rewritten with current features, screenshots, install channels and build instructions.
 - Preview builds: `./gradlew assembleRelease -PpreviewBuild` produces an installable R8 build (`com.noxvision.app.preview`, "NoxVision Preview", debug-signed) that installs next to the Play version. Pushing a `v*-preview*` tag publishes it as a GitHub pre-release.
 - Weather now comes from Open-Meteo (public API, no key; data CC BY 4.0, attributed in the app). The OpenWeather API key and its build setting were removed. Coordinates are rounded to about 1 km before the request. Weather descriptions are shown in the app language.
@@ -56,6 +57,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Contribution guide updated to Play-first release/testing workflow.
 
 ### Fixed
+- Weather while connected to the camera: requests now go through mobile data instead of the camera Wi-Fi (which has no internet), with a clear message when no other network is available. Failed requests are no longer retried several times per second.
+- NUC on cameras without the shutter endpoint (HTTP 501): the app says the camera does not support it and hides the NUC control; "not supported" answers are logged as info instead of errors.
+- Automatic red-light mode works from the first start: choosing "Automatic" (in the setup or in settings) asks once for approximate location and stores a rounded position (~1 km) for the sunset calculation, instead of depending on an earlier weather lookup.
+- First-run setup replaced: a full-screen, four-step setup (welcome, camera Wi-Fi name, password and IP, features, done) instead of a stretched dialog; it can connect right away.
+- The system log can be copied and shared (with app version, device and Android version) and its text selected; it now keeps 500 entries.
 - Editing a kill record no longer resets its date to the time of editing or recomputes the moon phase for today.
 - Object detection treats `person` and `Person` as the same class, so distance estimation works with the lowercase label map.
 - Detection results are logged only when the set of detected classes changes.
