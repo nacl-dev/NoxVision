@@ -1,5 +1,7 @@
 package com.noxvision.app.ui.dialogs
 
+import com.noxvision.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -40,13 +42,13 @@ fun LogDialogContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "System Log",
+                    text = stringResource(R.string.system_log),
                     color = NightColors.onSurface
                 )
                 TextButton(
                     onClick = { AppLogger.clear() }
                 ) {
-                    Text("Clear", color = NightColors.primary, fontSize = 12.sp)
+                    Text(stringResource(R.string.clear), color = NightColors.primary, fontSize = 12.sp)
                 }
             }
         },
@@ -60,7 +62,7 @@ fun LogDialogContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No log entries",
+                        text = stringResource(R.string.no_log_entries),
                         color = NightColors.onBackground,
                         fontSize = 13.sp
                     )
@@ -104,7 +106,7 @@ fun LogDialogContent(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = NightColors.primary)
+                Text(stringResource(R.string.close), color = NightColors.primary)
             }
         },
         containerColor = NightColors.surface,

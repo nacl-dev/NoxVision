@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Red-light mode (Settings → App features → Appearance): Off, On, or Automatic between sunset and sunrise at the location of the last weather lookup. Turns the whole UI deep red to protect night vision.
 - Design system in `ui/theme` (color tokens for dark and red-light, type scale with Barlow Condensed and IBM Plex Mono, spacing, shapes) and reusable components in `ui/components/NoxComponents.kt` (HUD chip, shutter and record buttons, zoom rail, segmented control, settings row, status stepper, bottom sheet).
 - Offline sunrise/sunset calculation (`SunCalculator`) with unit tests.
+- `LiveViewModel` unit tests with a fake camera session (rotation keeps the stream, background stops and resumes it, recording toggle, IP validation, red-light setting).
+- Accessibility checks: every tappable HUD control has a TalkBack label; screenshots at 200 % font size.
+- GitHub Actions workflow running unit tests, lint and the R8 release build on pushes and pull requests to `main`.
 - Robolectric screenshot tests that render the components in both palettes to `app/build/outputs/screenshots/`.
 
 ### Planned
@@ -24,6 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Custom color palette support
 
 ### Changed
+- Release builds are shrunk with R8 (code 60 MB → 6 MB dex); unused BouncyCastle post-quantum tables are excluded. Keep rules cover LibVLC, LiteRT and PDFBox.
+- APK signing uses scheme v2 only (v1 is not needed for minSdk 24).
+- Credit balances are trusted only with a valid Keystore HMAC; the old salted SHA-256 checksum and the "trust first use" path were removed.
+- Remaining hard-coded UI texts (log dialog, gallery, preview, toasts) use string resources; device-reticle texts are translated into all eight languages.
+- Tappable HUD chips and zoom steps have 48 dp touch targets.
 - New accent color: amber replaces green. All screens take their colors from the theme tokens.
 - Edge-to-edge layout: content stays clear of the status bar, navigation bar and display cutouts via window insets instead of a fixed top padding.
 - Camera connection, stream, recording and camera controls moved out of the stream screen into `CameraSession` and `LiveViewModel`. Rotating the device, switching dark mode or changing the window size no longer stops the stream or a running recording.

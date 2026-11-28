@@ -339,4 +339,26 @@
     <string name="today_title">Aujourd’hui</string>
     <string name="today_no_location">Ouvrez la météo une fois pour voir ici les heures du soleil et le vent.</string>
     <string name="open_weather">Ouvrir la météo</string>
+    <string name="video_loading">Chargement de la vidéo…</string>
+    <string name="video_ready">Vidéo prête</string>
+    <string name="download">Télécharger</string>
+    <string name="system_picker">Ouvrir avec le sélecteur système</string>
+    <string name="video_saved_size">Vidéo enregistrée (%1$d Ko)</string>
+    <string name="video">Vidéo</string>
+    <string name="app_crosshair_hint">Superposition dans le flux de l’app uniquement — n’apparaît pas sur l’écran de la caméra.</string>
+    <string name="device_reticle_settings">RÉTICULE DE L’APPAREIL</string>
+    <string name="enable_device_reticle">Activer le réticule de l’appareil</string>
+    <string name="device_reticle_connect_hint">Connectez la caméra pour contrôler son réticule.</string>
+    <string name="device_reticle_hint">Affiché dans l’image thermique de la caméra (pas la superposition de l’app).</string>
+    <string name="device_reticle_experimental_hint">Expérimental — non testé sur ce modèle. Vérifiez le résultat sur l’écran de la caméra.</string>
+    <string name="device_reticle_unsupported_hint">Non pris en charge sur le TE211M — pas de réticule matériel. Utilisez le réticule de l’app ci-dessus.</string>
+    <string name="device_reticle_type">Type de réticule</string>
+    <string name="device_reticle_color">Couleur</string>
+    <string name="device_reticle_brightness">Luminosité</string>
+    <string name="device_reticle_color_black">Noir</string>
+    <string name="device_reticle_color_white">Blanc</string>
+    <string name="device_reticle_color_yellow">Jaune</string>
+    <string name="device_reticle_color_green">Vert</string>
+    <string name="device_reticle_color_blue">Bleu</string>
+    <string name="device_reticle_color_red">Rouge</string>
 </resources>

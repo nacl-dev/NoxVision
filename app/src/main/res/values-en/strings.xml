@@ -354,4 +354,10 @@
     <string name="today_title">Today</string>
     <string name="today_no_location">Open the weather once to see sun times and wind here.</string>
     <string name="open_weather">Open weather</string>
+    <string name="video_loading">Loading video…</string>
+    <string name="video_ready">Video ready</string>
+    <string name="download">Download</string>
+    <string name="system_picker">Open with system picker</string>
+    <string name="video_saved_size">Video saved (%1$d KB)</string>
+    <string name="video">Video</string>
 </resources>

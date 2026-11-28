@@ -81,6 +81,34 @@ sealed interface SessionEvent {
 }
 
 /**
+ * What the UI layer needs from a camera connection. Implemented by [CameraSession]; tests use
+ * a fake so the ViewModel can be exercised without LibVLC or a camera.
+ */
+interface CameraSessionController {
+    val state: StateFlow<StreamState>
+    val events: SharedFlow<SessionEvent>
+    val api: CameraApiClient
+
+    fun reloadEndpoint()
+    fun updateWifiCredentials(ssid: String, password: String)
+    fun attachSurface(view: SurfaceView)
+    fun setWindowSize(width: Int, height: Int)
+    fun detachSurface()
+    fun connect()
+    suspend fun disconnect()
+    fun startRecording(): Boolean
+    suspend fun stopRecording()
+    fun release()
+}
+
+/** Creates the session for a ViewModel; replaced in tests. */
+typealias CameraSessionFactory = (
+    context: Context,
+    scope: CoroutineScope,
+    onCameraIdentified: suspend (DeviceInfo, CameraApiClient) -> Unit
+) -> CameraSessionController
+
+/**
  * Owns everything that must outlive a single composition or Activity instance: the LibVLC
  * player, the camera Wi-Fi request, the REST client and a running recording.
  *
@@ -96,7 +124,7 @@ class CameraSession(
     context: Context,
     private val scope: CoroutineScope,
     private val onCameraIdentified: suspend (DeviceInfo, CameraApiClient) -> Unit
-) {
+) : CameraSessionController {
     private val appContext = context.applicationContext
 
     private val libVLC = LibVLC(
@@ -124,15 +152,15 @@ class CameraSession(
     private val _state = MutableStateFlow(
         StreamState(deviceInfo = CameraSettings.getCachedDeviceInfo(appContext))
     )
-    val state: StateFlow<StreamState> = _state.asStateFlow()
+    override val state: StateFlow<StreamState> = _state.asStateFlow()
 
     private val _events = MutableSharedFlow<SessionEvent>(extraBufferCapacity = 8)
-    val events: SharedFlow<SessionEvent> = _events.asSharedFlow()
+    override val events: SharedFlow<SessionEvent> = _events.asSharedFlow()
 
     private var rtspUrl: String = ""
 
     /** REST client for the current camera address. Replaced when the address changes. */
-    var api: CameraApiClient = createApiClient()
+    override var api: CameraApiClient = createApiClient()
         private set
 
     private var connectionJob: Job? = null
@@ -150,17 +178,17 @@ class CameraSession(
     }
 
     /** Re-read camera IP and HTTP port; takes effect for the next connection and API call. */
-    fun reloadEndpoint() {
+    override fun reloadEndpoint() {
         api = createApiClient()
     }
 
-    fun updateWifiCredentials(ssid: String, password: String) {
+    override fun updateWifiCredentials(ssid: String, password: String) {
         wifi.updateCredentials(ssid, password)
     }
 
     // ==================== Video surface ====================
 
-    fun attachSurface(view: SurfaceView) {
+    override fun attachSurface(view: SurfaceView) {
         if (released) return
         val vout = player.vlcVout
         if (vout.areViewsAttached()) vout.detachViews()
@@ -168,12 +196,12 @@ class CameraSession(
         vout.attachViews()
     }
 
-    fun setWindowSize(width: Int, height: Int) {
+    override fun setWindowSize(width: Int, height: Int) {
         if (released) return
         player.vlcVout.setWindowSize(width, height)
     }
 
-    fun detachSurface() {
+    override fun detachSurface() {
         if (released) return
         val vout = player.vlcVout
         if (vout.areViewsAttached()) vout.detachViews()
@@ -181,7 +209,7 @@ class CameraSession(
 
     // ==================== Connection ====================
 
-    fun connect() {
+    override fun connect() {
         if (released) return
         connectionJob?.cancel()
         _state.update { it.copy(status = StreamStatus.CONNECTING_WIFI, error = null, bufferPercent = 0f) }
@@ -257,7 +285,7 @@ class CameraSession(
     /**
      * Stop the stream (finishing a running recording first) and release the camera network.
      */
-    suspend fun disconnect() {
+    override suspend fun disconnect() {
         connectionJob?.cancel()
         connectionJob = null
         if (released) return
@@ -310,7 +338,7 @@ class CameraSession(
      * Uses a second RTSP session so the live view keeps running unchanged. Whether the
      * camera accepts two clients should be verified per model; see the Phase 2 notes.
      */
-    fun startRecording(): Boolean {
+    override fun startRecording(): Boolean {
         if (released || recording != null || !_state.value.isPlaying) return false
 
         val file = createVideoFile(appContext)
@@ -335,7 +363,7 @@ class CameraSession(
      * Stop a running recording, wait until the muxer has finished the file, then copy it to the
      * gallery. Does nothing if no recording is running.
      */
-    suspend fun stopRecording() {
+    override suspend fun stopRecording() {
         val current = recording ?: return
         recording = null
         _state.update { it.copy(isRecording = false, recordingStartedAt = null) }
@@ -379,7 +407,7 @@ class CameraSession(
      * Release native resources. A recording still running at this point is stopped without
      * being saved; callers should [disconnect] first while the app is still in the foreground.
      */
-    fun release() {
+    override fun release() {
         if (released) return
         released = true
         connectionJob?.cancel()

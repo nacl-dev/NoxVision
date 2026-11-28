@@ -8,8 +8,9 @@
   - All internet endpoints (weather, map tiles, billing) use hard-coded https URLs.
   - User-added CAs are not trusted (system trust anchors only).
 -->
-<network-security-config>
-    <base-config cleartextTrafficPermitted="true">
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <!-- Intentional, see comment above: camera REST API is HTTP-only on a user-set local IP. -->
+    <base-config cleartextTrafficPermitted="true" tools:ignore="InsecureBaseConfiguration">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>

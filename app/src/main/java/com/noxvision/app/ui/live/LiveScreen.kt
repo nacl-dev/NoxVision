@@ -59,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -116,6 +117,8 @@ fun LiveScreen(
     onMediaSaved: () -> Unit
 ) {
     val context = LocalContext.current
+    // Configuration-aware resources (language changes recompose).
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val stream by viewModel.stream.collectAsState()
     val controls by viewModel.controls.collectAsState()
@@ -162,7 +165,7 @@ fun LiveScreen(
             scope.launch {
                 captureScreenshot(context, view)
                 onMediaSaved()
-                Toast.makeText(context, context.getString(R.string.photo_saved), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, resources.getString(R.string.photo_saved), Toast.LENGTH_SHORT).show()
             }
         }
     }

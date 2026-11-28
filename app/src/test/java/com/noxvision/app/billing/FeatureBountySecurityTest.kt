@@ -1,26 +1,19 @@
 package com.noxvision.app.billing
 
 import android.content.SharedPreferences
-import com.noxvision.app.util.LegacyIntegrityManager
+import com.noxvision.app.util.TestIntegrityManager
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.security.MessageDigest
 
 class FeatureBountySecurityTest {
 
-    private val securitySalt = "noxvision_bounty_salt_v1"
+    private val integrityManager = TestIntegrityManager()
 
-    private fun computeChecksum(value: Int): String {
-        val input = "$value$securitySalt"
-        val bytes = MessageDigest.getInstance("SHA-256").digest(input.toByteArray())
-        return bytes.joinToString("") { "%02x".format(it) }
-    }
+    private fun computeChecksum(value: Int): String = integrityManager.computeChecksum(value)
 
     @Test
     fun testSecureSaveAndLoad() {
         val fakePrefs = FakeSharedPreferencesSecurity()
-        // Use LegacyIntegrityManager to match the test's expectation of SHA-256 + Salt
-        val integrityManager = LegacyIntegrityManager()
         val repo = FeatureBountyRepository(fakePrefs, integrityManager)
 
         repo.addCredits(100)
@@ -39,27 +32,20 @@ class FeatureBountySecurityTest {
     }
 
     @Test
-    fun testMigration_TrustFirstUse() {
+    fun missingChecksumIsNotTrusted() {
         val fakePrefs = FakeSharedPreferencesSecurity()
-        // Simulate legacy data (value without checksum)
+        // A value without checksum, e.g. written by editing the preferences file.
         fakePrefs.put("user_credits", 500)
 
-        // Load repo
-        val integrityManager = LegacyIntegrityManager()
         val repo = FeatureBountyRepository(fakePrefs, integrityManager)
 
-        // Should trust the value
-        assertEquals(500, repo.userCredits.value)
-
-        // Should have added checksum
-        val savedChecksum = fakePrefs.getString("user_credits_checksum", null)
-        assertEquals(computeChecksum(500), savedChecksum)
+        assertEquals(0, repo.userCredits.value)
+        assertEquals(computeChecksum(0), fakePrefs.getString("user_credits_checksum", null))
     }
 
     @Test
     fun testTampering_ResetToZero() {
         val fakePrefs = FakeSharedPreferencesSecurity()
-        val integrityManager = LegacyIntegrityManager()
         val repo = FeatureBountyRepository(fakePrefs, integrityManager)
 
         repo.addCredits(100)

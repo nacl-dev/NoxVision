@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -35,7 +36,6 @@ import com.noxvision.app.ui.theme.NoxTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Date
-import java.util.Locale
 import java.util.TimeZone
 
 /**
@@ -56,7 +56,8 @@ fun RevierTodayCard(onOpenWeather: () -> Unit, modifier: Modifier = Modifier) {
         loaded = true
     }
 
-    val timeFormat = remember { DateFormat.getTimeFormat(context) }
+    val locale = LocalConfiguration.current.locales[0]
+    val timeFormat = remember(locale) { DateFormat.getTimeFormat(context) }
     fun formatTime(millis: Long): String = timeFormat.format(Date(millis))
 
     NoxCard(modifier.fillMaxWidth()) {
@@ -104,12 +105,12 @@ fun RevierTodayCard(onOpenWeather: () -> Unit, modifier: Modifier = Modifier) {
                 Column(Modifier.weight(1f)) {
                     SectionLabel(stringResource(R.string.wind))
                     Text(
-                        String.format(Locale.getDefault(), "%.0f m/s · %d°", w.windSpeed, w.windDirection),
+                        String.format(locale, "%.0f m/s · %d°", w.windSpeed, w.windDirection),
                         style = NoxTheme.type.heading,
                         color = colors.onBackground
                     )
                     Text(
-                        String.format(Locale.getDefault(), "%.0f °C · %d %%", w.temperature, w.humidity),
+                        String.format(locale, "%.0f °C · %d %%", w.temperature, w.humidity),
                         style = NoxTheme.type.bodySmall,
                         color = colors.onSurfaceMuted
                     )

@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -73,6 +74,8 @@ fun GalleryScreen(
     refreshKey: Int = 0
 ) {
     val context = LocalContext.current
+    // Configuration-aware resources (language changes recompose).
+    val resources = LocalResources.current
     var source by remember { mutableStateOf(GallerySource.PHONE) }
     var phoneFolder by remember { mutableStateOf(PhoneFolder.NOXVISION) }
     var cameraFiles by remember { mutableStateOf<List<CameraFile>>(emptyList()) }
@@ -93,7 +96,7 @@ fun GalleryScreen(
                 try {
                     context.startActivity(intent)
                 } catch (_: Exception) {
-                    Toast.makeText(context, "Kein Viewer gefunden", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, resources.getString(R.string.no_viewer_found), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -140,7 +143,7 @@ fun GalleryScreen(
                 IconButton(onClick = { refreshTrigger++ }) {
                     Icon(
                         imageVector = Icons.Filled.Refresh,
-                        contentDescription = "Refresh",
+                        contentDescription = stringResource(R.string.refresh),
                         tint = NightColors.primary
                     )
                 }
@@ -160,13 +163,13 @@ fun GalleryScreen(
                     FilterChip(
                         selected = source == GallerySource.PHONE,
                         onClick = { source = GallerySource.PHONE },
-                        label = { Text("Handy") },
+                        label = { Text(stringResource(R.string.phone)) },
                         modifier = Modifier.weight(1f)
                     )
                     FilterChip(
                         selected = source == GallerySource.CAMERA_DEVICE,
                         onClick = { source = GallerySource.CAMERA_DEVICE },
-                        label = { Text("Thermal") },
+                        label = { Text(stringResource(R.string.thermal)) },
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(
@@ -178,7 +181,7 @@ fun GalleryScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.PhotoLibrary,
-                            contentDescription = "System Picker",
+                            contentDescription = stringResource(R.string.system_picker),
                             tint = NightColors.primary
                         )
                     }
@@ -221,7 +224,7 @@ fun GalleryScreen(
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Text(
-                                    text = "Error loading",
+                                    text = stringResource(R.string.error_loading),
                                     color = NightColors.error,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
@@ -249,7 +252,7 @@ fun GalleryScreen(
                                     )
                                     Spacer(modifier = Modifier.height(16.dp))
                                     Text(
-                                        text = "No files",
+                                        text = stringResource(R.string.no_files),
                                         color = NightColors.onBackground,
                                         fontSize = 13.sp
                                     )
@@ -287,7 +290,7 @@ fun GalleryScreen(
                                     )
                                     Spacer(modifier = Modifier.height(16.dp))
                                     Text(
-                                        text = "No files",
+                                        text = stringResource(R.string.no_files),
                                         color = NightColors.onBackground,
                                         fontSize = 13.sp
                                     )

@@ -1,5 +1,7 @@
 package com.noxvision.app.ui.dialogs
 
+import com.noxvision.app.R
+import androidx.compose.ui.res.stringResource
 import android.view.SurfaceView
 import android.view.ViewGroup
 import android.widget.Toast
@@ -157,7 +159,7 @@ fun PreviewDialog(
                     }) {
                         Icon(
                             Icons.Filled.Close,
-                            contentDescription = "Close",
+                            contentDescription = stringResource(R.string.close),
                             tint = NightColors.onSurface
                         )
                     }
@@ -178,7 +180,7 @@ fun PreviewDialog(
                             CircularProgressIndicator(color = NightColors.primary)
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                text = "Video wird geladen...",
+                                text = stringResource(R.string.video_loading),
                                 color = NightColors.onBackground,
                                 fontSize = 13.sp
                             )
@@ -254,7 +256,7 @@ fun PreviewDialog(
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Text(
-                                    text = "Video bereit",
+                                    text = stringResource(R.string.video_ready),
                                     color = NightColors.onBackground,
                                     fontSize = 13.sp
                                 )
@@ -373,7 +375,7 @@ fun PreviewDialog(
                         } else {
                             Icon(Icons.Filled.Download, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Herunterladen")
+                            Text(stringResource(R.string.download))
                         }
                     }
                 }

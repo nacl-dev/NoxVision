@@ -3,27 +3,12 @@ package com.noxvision.app.util
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.security.KeyStore
-import java.security.MessageDigest
 import javax.crypto.KeyGenerator
 import javax.crypto.Mac
 import javax.crypto.SecretKey
 
 interface IntegrityManager {
     fun computeChecksum(value: Int): String
-}
-
-/**
- * Legacy checksum implementation using hardcoded salt (weak).
- * Used for migration and fallback.
- */
-class LegacyIntegrityManager : IntegrityManager {
-    private val securitySalt = "noxvision_bounty_salt_v1"
-
-    override fun computeChecksum(value: Int): String {
-        val input = "$value$securitySalt"
-        val bytes = MessageDigest.getInstance("SHA-256").digest(input.toByteArray())
-        return bytes.joinToString("") { "%02x".format(it) }
-    }
 }
 
 /**

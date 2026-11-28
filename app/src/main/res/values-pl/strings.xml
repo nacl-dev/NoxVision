@@ -338,4 +338,26 @@
     <string name="today_title">Dziś w łowisku</string>
     <string name="today_no_location">Otwórz raz pogodę, aby zobaczyć tu godziny słońca i wiatr.</string>
     <string name="open_weather">Otwórz pogodę</string>
+    <string name="video_loading">Ładowanie wideo…</string>
+    <string name="video_ready">Wideo gotowe</string>
+    <string name="download">Pobierz</string>
+    <string name="system_picker">Otwórz w selektorze systemowym</string>
+    <string name="video_saved_size">Zapisano wideo (%1$d KB)</string>
+    <string name="video">Wideo</string>
+    <string name="app_crosshair_hint">Tylko nakładka w obrazie aplikacji — nie pojawia się na wyświetlaczu kamery.</string>
+    <string name="device_reticle_settings">KRZYŻ URZĄDZENIA</string>
+    <string name="enable_device_reticle">Włącz krzyż urządzenia</string>
+    <string name="device_reticle_connect_hint">Połącz z kamerą, aby sterować jej krzyżem.</string>
+    <string name="device_reticle_hint">Wyświetlany w obrazie termowizyjnym kamery (nie nakładka aplikacji).</string>
+    <string name="device_reticle_experimental_hint">Eksperymentalne — nie testowano na tym modelu. Sprawdź wynik na wyświetlaczu kamery.</string>
+    <string name="device_reticle_unsupported_hint">Nieobsługiwane w TE211M — brak sprzętowego krzyża. Użyj krzyża aplikacji powyżej.</string>
+    <string name="device_reticle_type">Typ krzyża</string>
+    <string name="device_reticle_color">Kolor</string>
+    <string name="device_reticle_brightness">Jasność</string>
+    <string name="device_reticle_color_black">Czarny</string>
+    <string name="device_reticle_color_white">Biały</string>
+    <string name="device_reticle_color_yellow">Żółty</string>
+    <string name="device_reticle_color_green">Zielony</string>
+    <string name="device_reticle_color_blue">Niebieski</string>
+    <string name="device_reticle_color_red">Czerwony</string>
 </resources>

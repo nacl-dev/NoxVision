@@ -338,4 +338,26 @@
     <string name="today_title">Oggi</string>
     <string name="today_no_location">Apri il meteo una volta per vedere qui orari del sole e vento.</string>
     <string name="open_weather">Apri meteo</string>
+    <string name="video_loading">Caricamento video…</string>
+    <string name="video_ready">Video pronto</string>
+    <string name="download">Scarica</string>
+    <string name="system_picker">Apri con il selettore di sistema</string>
+    <string name="video_saved_size">Video salvato (%1$d KB)</string>
+    <string name="video">Video</string>
+    <string name="app_crosshair_hint">Solo sovrapposto nel flusso dell’app — non appare sul display della camera.</string>
+    <string name="device_reticle_settings">RETICOLO DEL DISPOSITIVO</string>
+    <string name="enable_device_reticle">Attiva reticolo del dispositivo</string>
+    <string name="device_reticle_connect_hint">Collega la camera per controllarne il reticolo.</string>
+    <string name="device_reticle_hint">Mostrato nell’immagine termica della camera (non la sovrapposizione dell’app).</string>
+    <string name="device_reticle_experimental_hint">Sperimentale — non testato su questo modello. Controlla il risultato sul display della camera.</string>
+    <string name="device_reticle_unsupported_hint">Non supportato sul TE211M — nessun reticolo hardware. Usa il reticolo dell’app qui sopra.</string>
+    <string name="device_reticle_type">Tipo di reticolo</string>
+    <string name="device_reticle_color">Colore</string>
+    <string name="device_reticle_brightness">Luminosità</string>
+    <string name="device_reticle_color_black">Nero</string>
+    <string name="device_reticle_color_white">Bianco</string>
+    <string name="device_reticle_color_yellow">Giallo</string>
+    <string name="device_reticle_color_green">Verde</string>
+    <string name="device_reticle_color_blue">Blu</string>
+    <string name="device_reticle_color_red">Rosso</string>
 </resources>

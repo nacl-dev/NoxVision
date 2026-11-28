@@ -13,6 +13,8 @@ import com.noxvision.app.DeviceReticleColor
 import com.noxvision.app.HuntingAssistantCountry
 import com.noxvision.app.NightMode
 import com.noxvision.app.camera.CameraSession
+import com.noxvision.app.camera.CameraSessionController
+import com.noxvision.app.camera.CameraSessionFactory
 import com.noxvision.app.camera.SessionEvent
 import com.noxvision.app.camera.StreamState
 import com.noxvision.app.detection.DetectedObject
@@ -82,11 +84,15 @@ data class CameraControls(
  * State holder for the live screen. Survives configuration changes, so the stream, a running
  * recording and the loaded detection model are kept when the device rotates.
  */
-class LiveViewModel(application: Application) : AndroidViewModel(application) {
+class LiveViewModel @JvmOverloads constructor(
+    application: Application,
+    sessionFactory: CameraSessionFactory = ::CameraSession
+) : AndroidViewModel(application) {
 
     private val app: Application get() = getApplication()
 
-    private val session = CameraSession(application, viewModelScope, ::onCameraIdentified)
+    private val session: CameraSessionController =
+        sessionFactory(application, viewModelScope, ::onCameraIdentified)
 
     val stream: StateFlow<StreamState> = session.state
     val events: SharedFlow<SessionEvent> = session.events

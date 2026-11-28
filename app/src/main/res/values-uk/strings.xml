@@ -338,4 +338,26 @@
     <string name="today_title">Сьогодні</string>
     <string name="today_no_location">Відкрийте погоду один раз, щоб бачити тут час сонця та вітер.</string>
     <string name="open_weather">Відкрити погоду</string>
+    <string name="video_loading">Завантаження відео…</string>
+    <string name="video_ready">Відео готове</string>
+    <string name="download">Завантажити</string>
+    <string name="system_picker">Відкрити через системний вибір</string>
+    <string name="video_saved_size">Відео збережено (%1$d КБ)</string>
+    <string name="video">Відео</string>
+    <string name="app_crosshair_hint">Лише накладка в потоці застосунку — не відображається на дисплеї камери.</string>
+    <string name="device_reticle_settings">ПРИЦІЛ ПРИСТРОЮ</string>
+    <string name="enable_device_reticle">Увімкнути приціл пристрою</string>
+    <string name="device_reticle_connect_hint">Підключіться до камери, щоб керувати прицілом.</string>
+    <string name="device_reticle_hint">Відображається в тепловому зображенні камери (не накладка застосунку).</string>
+    <string name="device_reticle_experimental_hint">Експериментально — не перевірено на цій моделі. Перевірте результат на дисплеї камери.</string>
+    <string name="device_reticle_unsupported_hint">Не підтримується на TE211M — немає апаратного прицілу. Використовуйте приціл застосунку вище.</string>
+    <string name="device_reticle_type">Тип прицілу</string>
+    <string name="device_reticle_color">Колір</string>
+    <string name="device_reticle_brightness">Яскравість</string>
+    <string name="device_reticle_color_black">Чорний</string>
+    <string name="device_reticle_color_white">Білий</string>
+    <string name="device_reticle_color_yellow">Жовтий</string>
+    <string name="device_reticle_color_green">Зелений</string>
+    <string name="device_reticle_color_blue">Синій</string>
+    <string name="device_reticle_color_red">Червоний</string>
 </resources>

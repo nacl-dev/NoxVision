@@ -338,4 +338,26 @@
     <string name="today_title">Vandaag</string>
     <string name="today_no_location">Open het weer één keer om hier zonnetijden en wind te zien.</string>
     <string name="open_weather">Weer openen</string>
+    <string name="video_loading">Video laden…</string>
+    <string name="video_ready">Video klaar</string>
+    <string name="download">Downloaden</string>
+    <string name="system_picker">Openen met systeemkiezer</string>
+    <string name="video_saved_size">Video opgeslagen (%1$d KB)</string>
+    <string name="video">Video</string>
+    <string name="app_crosshair_hint">Alleen als overlay in de app-stream — niet zichtbaar op het camerascherm.</string>
+    <string name="device_reticle_settings">APPARAAT-DRADENKRUIS</string>
+    <string name="enable_device_reticle">Apparaat-dradenkruis inschakelen</string>
+    <string name="device_reticle_connect_hint">Verbind met de camera om het dradenkruis te bedienen.</string>
+    <string name="device_reticle_hint">Wordt in het warmtebeeld van de camera getoond (niet de app-overlay).</string>
+    <string name="device_reticle_experimental_hint">Experimenteel — niet getest op dit model. Controleer het resultaat op het camerascherm.</string>
+    <string name="device_reticle_unsupported_hint">Niet ondersteund op de TE211M — geen hardware-dradenkruis. Gebruik het app-dradenkruis hierboven.</string>
+    <string name="device_reticle_type">Type dradenkruis</string>
+    <string name="device_reticle_color">Kleur</string>
+    <string name="device_reticle_brightness">Helderheid</string>
+    <string name="device_reticle_color_black">Zwart</string>
+    <string name="device_reticle_color_white">Wit</string>
+    <string name="device_reticle_color_yellow">Geel</string>
+    <string name="device_reticle_color_green">Groen</string>
+    <string name="device_reticle_color_blue">Blauw</string>
+    <string name="device_reticle_color_red">Rood</string>
 </resources>

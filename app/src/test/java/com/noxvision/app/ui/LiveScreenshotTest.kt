@@ -27,6 +27,9 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import com.noxvision.app.CrosshairStyle
 import com.noxvision.app.DeviceInfo
 import com.noxvision.app.HuntingAssistantCountry
@@ -112,6 +115,39 @@ class LiveScreenshotTest {
                 }
                 FakeNavigationBar(selected = 0)
             }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h860dp-xhdpi", fontScale = 2.0f)
+    fun livePortraitLargeFont() = capture("live_portrait_font200") { LivePortrait(redLight = false) }
+
+    @Test
+    @Config(qualifiers = "w400dp-h860dp-xhdpi", fontScale = 2.0f)
+    fun connectLargeFont() = capture("connect_font200") {
+        NoxTheme {
+            ConnectPanel(
+                stream = StreamState(status = StreamStatus.CONNECTING_WIFI, deviceInfo = device),
+                ssid = "TE Mini-089F",
+                cameraIp = "192.168.42.1",
+                onConnect = {},
+                onCancel = {}
+            )
+        }
+    }
+
+    /** Every tappable HUD element must be announced by TalkBack (text or content description). */
+    @Test
+    @Config(qualifiers = "w400dp-h860dp-xhdpi")
+    fun hudControlsHaveAccessibleLabels() {
+        compose.setContent { LivePortrait(redLight = false) }
+        val clickable = compose.onAllNodes(hasClickAction()).fetchSemanticsNodes()
+        assertTrue("expected HUD controls", clickable.size >= 8)
+        clickable.forEach { node ->
+            val config = node.config
+            val hasLabel = config.getOrNull(SemanticsProperties.ContentDescription)?.any { it.isNotBlank() } == true ||
+                config.getOrNull(SemanticsProperties.Text)?.any { it.isNotBlank() } == true
+            assertTrue("unlabeled control: $config", hasLabel)
         }
     }
 

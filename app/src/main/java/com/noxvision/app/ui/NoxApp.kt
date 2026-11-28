@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -265,6 +266,8 @@ fun NoxApp(viewModel: LiveViewModel) {
 @Composable
 private fun AppSideEffects(viewModel: LiveViewModel, onMediaSaved: () -> Unit) {
     val context = LocalContext.current
+    // Configuration-aware resources (language changes recompose).
+    val resources = LocalResources.current
     val controls by viewModel.controls.collectAsState()
 
     var showWelcomeDialog by rememberSaveable { mutableStateOf(false) }
@@ -305,7 +308,7 @@ private fun AppSideEffects(viewModel: LiveViewModel, onMediaSaved: () -> Unit) {
         ActivityResultContracts.RequestMultiplePermissions()
     ) { result ->
         if (!result.values.all { it }) {
-            Toast.makeText(context, context.getString(R.string.permissions_required), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, resources.getString(R.string.permissions_required), Toast.LENGTH_SHORT).show()
         }
     }
     LaunchedEffect(Unit) {
@@ -321,13 +324,13 @@ private fun AppSideEffects(viewModel: LiveViewModel, onMediaSaved: () -> Unit) {
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             val message = when (event) {
-                is SessionEvent.ConnectManually -> context.getString(R.string.wifi_connect_manually, event.ssid)
-                SessionEvent.WifiFailed -> context.getString(R.string.wifi_connection_failed)
+                is SessionEvent.ConnectManually -> resources.getString(R.string.wifi_connect_manually, event.ssid)
+                SessionEvent.WifiFailed -> resources.getString(R.string.wifi_connection_failed)
                 is SessionEvent.VideoSaved -> {
                     onMediaSaved()
-                    "Video saved (${event.sizeKb}KB)"
+                    resources.getString(R.string.video_saved_size, event.sizeKb.toInt())
                 }
-                SessionEvent.VideoTooSmall -> context.getString(R.string.video_too_small)
+                SessionEvent.VideoTooSmall -> resources.getString(R.string.video_too_small)
             }
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         }

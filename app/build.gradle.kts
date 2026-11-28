@@ -41,6 +41,10 @@ android {
         jniLibs {
             useLegacyPackaging = false
         }
+        resources {
+            // Post-quantum parameter tables from BouncyCastle (pulled in by PDFBox); unused, ~7 MB.
+            excludes += "org/bouncycastle/pqc/**"
+        }
     }
 
     defaultConfig {
@@ -74,7 +78,8 @@ android {
                 storePassword = uploadStorePassword
                 keyAlias = uploadKeyAlias
                 keyPassword = uploadKeyPassword
-                enableV1Signing = true
+                // minSdk 24 verifies APK Signature Scheme v2; v1 (JAR signing) is not needed.
+                enableV1Signing = false
                 enableV2Signing = true
             }
         }
@@ -85,7 +90,8 @@ android {
             if (hasUploadSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

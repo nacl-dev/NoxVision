@@ -27,6 +27,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -94,6 +95,8 @@ fun HudChip(
 
     Row(
         modifier = modifier
+            // Tappable chips get a 48 dp touch target; the visible pill stays compact.
+            .then(if (onClick != null) Modifier.minimumInteractiveComponentSize() else Modifier)
             .clip(NoxShapes.pill)
             .background(colors.hudScrim)
             .border(1.dp, border, NoxShapes.pill)
@@ -226,14 +229,15 @@ fun ZoomRail(
     val colors = NoxTheme.colors
     Column(
         modifier = modifier.selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         levels.sortedDescending().forEach { level ->
             val isSelected = level == selected
             val label = if (level % 1f == 0f) "${level.toInt()}×" else "$level×"
             Box(
                 modifier = Modifier
-                    .size(width = NoxSpacing.touchTarget, height = 36.dp)
+                    .minimumInteractiveComponentSize()
+                    .size(width = NoxSpacing.touchTarget, height = 40.dp)
                     .clip(NoxShapes.small)
                     .background(if (isSelected) colors.primary else colors.hudScrim)
                     .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(level) },
