@@ -126,7 +126,7 @@ cd NoxVision
 
 Store releases are signed with an upload key read from `local.properties` or environment variables (`UPLOAD_STORE_FILE`, `UPLOAD_STORE_PASSWORD`, `UPLOAD_KEY_ALIAS`, `UPLOAD_KEY_PASSWORD`).
 
-Screenshot tests write PNGs of the UI in both palettes to `app/build/outputs/screenshots/`. CI runs tests, lint and the release build on every pull request; pushing a tag like `v2.1.0-preview.1` publishes a preview APK as a GitHub pre-release.
+Screenshot tests write PNGs of the UI in both palettes to `app/build/outputs/screenshots/`. CI runs tests, lint and the release build on every pull request; pushing a tag like `v2.1.0-preview.1` — or a commit with `[preview-release]` in its message — publishes a preview APK as a GitHub pre-release.
 
 ### Architecture
 
