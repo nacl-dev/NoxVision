@@ -1,5 +1,6 @@
 package com.noxvision.app.ui
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.noxvision.app.NightMode
 import com.noxvision.app.ui.components.NoxCard
 import com.noxvision.app.ui.components.NoxSegmentedControl
@@ -95,9 +96,15 @@ fun SettingsScreen(
     onAutoConnectChange: (Boolean) -> Unit,
     nightMode: NightMode = NightMode.OFF,
     nightModeAutoLocationKnown: Boolean = true,
-    onNightModeChange: (NightMode) -> Unit = {}
+    onNightModeChange: (NightMode) -> Unit = {},
+    /** False when shown as a navigation tab: the main page then has no back arrow. */
+    showBackOnMain: Boolean = true
 ) {
-    var currentPage by remember { mutableStateOf(SettingsPage.MAIN) }
+    var currentPage by rememberSaveable { mutableStateOf(SettingsPage.MAIN) }
+
+    androidx.activity.compose.BackHandler(enabled = currentPage != SettingsPage.MAIN) {
+        currentPage = SettingsPage.MAIN
+    }
 
     // Internal dialog states - shown on top of settings
     var showLogDialog by remember { mutableStateOf(false) }
@@ -121,18 +128,20 @@ fun SettingsScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = {
-                        if (currentPage == SettingsPage.MAIN) {
-                            onClose()
-                        } else {
-                            currentPage = SettingsPage.MAIN
+                    if (currentPage != SettingsPage.MAIN || showBackOnMain) {
+                        IconButton(onClick = {
+                            if (currentPage == SettingsPage.MAIN) {
+                                onClose()
+                            } else {
+                                currentPage = SettingsPage.MAIN
+                            }
+                        }) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.back),
+                                tint = NightColors.onSurface
+                            )
                         }
-                    }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            tint = NightColors.onSurface
-                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

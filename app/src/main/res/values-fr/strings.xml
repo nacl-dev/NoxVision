@@ -319,4 +319,24 @@
     <string name="night_mode_auto">Automatique</string>
     <string name="night_mode_auto_hint">Rouge entre le coucher et le lever du soleil, au lieu de la dernière consultation météo.</string>
     <string name="night_mode_auto_no_location">Aucune position connue. Ouvrez une fois la météo dans l\'assistant de chasse.</string>
+    <string name="nav_live">Direct</string>
+    <string name="nav_revier">Chasse</string>
+    <string name="nav_more">Plus</string>
+    <string name="connect_title">Connecter la caméra</string>
+    <string name="connect_hint">Allumez la caméra et activez son point d’accès Wi-Fi.</string>
+    <string name="step_wifi">Wi-Fi « %1$s »</string>
+    <string name="step_wifi_done">Connecté</string>
+    <string name="step_stream">Flux vidéo</string>
+    <string name="step_stream_detail">RTSP via TCP · %1$s</string>
+    <string name="step_failed_wifi">Connexion au Wi-Fi de la caméra impossible. Le point d’accès est-il actif et le mot de passe correct ?</string>
+    <string name="step_failed_stream">Pas d’image. Redémarrez la caméra ou vérifiez l’adresse IP.</string>
+    <string name="last_camera">Dernière connexion : %1$s</string>
+    <string name="retry">Réessayer</string>
+    <string name="crosshair_short">Réticule</string>
+    <string name="ai_short">IA</string>
+    <string name="image_sheet_title">Image</string>
+    <string name="show_controls">Afficher les commandes</string>
+    <string name="today_title">Aujourd’hui</string>
+    <string name="today_no_location">Ouvrez la météo une fois pour voir ici les heures du soleil et le vent.</string>
+    <string name="open_weather">Ouvrir la météo</string>
 </resources>

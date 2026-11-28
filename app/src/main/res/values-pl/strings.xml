@@ -318,4 +318,24 @@
     <string name="night_mode_auto">Automatyczny</string>
     <string name="night_mode_auto_hint">Czerwony od zachodu do wschodu słońca w miejscu ostatniego sprawdzenia pogody.</string>
     <string name="night_mode_auto_no_location">Brak znanej lokalizacji. Otwórz raz pogodę w asystencie łowieckim.</string>
+    <string name="nav_live">Na żywo</string>
+    <string name="nav_revier">Łowisko</string>
+    <string name="nav_more">Więcej</string>
+    <string name="connect_title">Połącz kamerę</string>
+    <string name="connect_hint">Włącz kamerę i jej hotspot Wi-Fi.</string>
+    <string name="step_wifi">Wi-Fi „%1$s”</string>
+    <string name="step_wifi_done">Połączono</string>
+    <string name="step_stream">Strumień wideo</string>
+    <string name="step_stream_detail">RTSP przez TCP · %1$s</string>
+    <string name="step_failed_wifi">Nie można połączyć z Wi-Fi kamery. Czy hotspot jest włączony, a hasło poprawne?</string>
+    <string name="step_failed_stream">Brak obrazu. Uruchom ponownie kamerę lub sprawdź adres IP.</string>
+    <string name="last_camera">Ostatnio połączono: %1$s</string>
+    <string name="retry">Spróbuj ponownie</string>
+    <string name="crosshair_short">Krzyż</string>
+    <string name="ai_short">AI</string>
+    <string name="image_sheet_title">Obraz</string>
+    <string name="show_controls">Pokaż sterowanie</string>
+    <string name="today_title">Dziś w łowisku</string>
+    <string name="today_no_location">Otwórz raz pogodę, aby zobaczyć tu godziny słońca i wiatr.</string>
+    <string name="open_weather">Otwórz pogodę</string>
 </resources>

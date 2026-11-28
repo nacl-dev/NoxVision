@@ -334,4 +334,24 @@
     <string name="night_mode_auto">Automatisch</string>
     <string name="night_mode_auto_hint">Rot zwischen Sonnenuntergang und Sonnenaufgang am Ort der letzten Wetterabfrage.</string>
     <string name="night_mode_auto_no_location">Noch kein Standort bekannt. Öffne einmal das Wetter im Jagdassistenten.</string>
+    <string name="nav_live">Live</string>
+    <string name="nav_revier">Revier</string>
+    <string name="nav_more">Mehr</string>
+    <string name="connect_title">Kamera verbinden</string>
+    <string name="connect_hint">Kamera einschalten und WLAN-Hotspot aktivieren.</string>
+    <string name="step_wifi">WLAN „%1$s“</string>
+    <string name="step_wifi_done">Verbunden</string>
+    <string name="step_stream">Videostream</string>
+    <string name="step_stream_detail">RTSP über TCP · %1$s</string>
+    <string name="step_failed_wifi">Keine Verbindung zum Kamera-WLAN. Ist der Hotspot an und das Passwort richtig?</string>
+    <string name="step_failed_stream">Kein Videobild. Kamera neu starten oder die IP-Adresse prüfen.</string>
+    <string name="last_camera">Zuletzt verbunden: %1$s</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="crosshair_short">Kreuz</string>
+    <string name="ai_short">KI</string>
+    <string name="image_sheet_title">Bild</string>
+    <string name="show_controls">Bedienelemente einblenden</string>
+    <string name="today_title">Heute im Revier</string>
+    <string name="today_no_location">Öffne einmal das Wetter, dann siehst du hier Sonnenzeiten und Wind.</string>
+    <string name="open_weather">Wetter öffnen</string>
 </resources>

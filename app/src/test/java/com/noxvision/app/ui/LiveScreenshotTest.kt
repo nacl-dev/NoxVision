@@ -1,0 +1,185 @@
+package com.noxvision.app.ui
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.filled.Forest
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import com.noxvision.app.CrosshairStyle
+import com.noxvision.app.DeviceInfo
+import com.noxvision.app.HuntingAssistantCountry
+import com.noxvision.app.camera.StreamError
+import com.noxvision.app.camera.StreamState
+import com.noxvision.app.camera.StreamStatus
+import com.noxvision.app.ui.live.ConnectPanel
+import com.noxvision.app.ui.live.CrosshairOverlay
+import com.noxvision.app.ui.live.HudActions
+import com.noxvision.app.ui.live.LandscapeHud
+import com.noxvision.app.ui.live.PortraitHud
+import com.noxvision.app.ui.theme.NoxTheme
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** Renders the Phase 4 live screen states to `app/build/outputs/screenshots/` for review. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36])
+class LiveScreenshotTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val device = DeviceInfo(
+        deviceName = "TE211M", cameraName = "TE211M", videoWidth = 256, videoHeight = 192,
+        videoFps = 25, measureGear = 0, cameraLens = "", measureRange = "",
+        projectCode = "TE211M", reservationCode = ""
+    )
+
+    private val controls = CameraControls(
+        palette = "whitehot", hotspotEnabled = true, brightness = 3, contrast = 3,
+        enhancementEnabled = false, zoomLevel = 20f, crosshairEnabled = true,
+        crosshairStyle = CrosshairStyle.GAP, deviceReticleEnabled = false,
+        objectDetectionEnabled = true, emissivity = 0.95f, measureDistance = 50f, humidity = 60f,
+        reflectTemperature = 20f, cameraIp = "192.168.42.1", huntingAssistantEnabled = true,
+        huntingAssistantCountry = HuntingAssistantCountry.GERMANY
+    )
+
+    private val noop = HudActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+
+    @Test
+    @Config(qualifiers = "w400dp-h860dp-xhdpi")
+    fun livePortraitDark() = capture("live_portrait_dark") { LivePortrait(redLight = false) }
+
+    @Test
+    @Config(qualifiers = "w400dp-h860dp-xhdpi")
+    fun livePortraitRedLight() = capture("live_portrait_redlight") { LivePortrait(redLight = true) }
+
+    @Test
+    @Config(qualifiers = "w860dp-h400dp-xhdpi")
+    fun liveLandscapeDark() = capture("live_landscape_dark") {
+        NoxTheme {
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                Box(Modifier.align(Alignment.Center).fillMaxHeight().aspectRatio(4f / 3f, matchHeightConstraintsFirst = true)) {
+                    FakeThermal()
+                    CrosshairOverlay(CrosshairStyle.GAP)
+                }
+                LandscapeHud(StreamState(status = StreamStatus.LIVE, deviceInfo = device), controls, noop)
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h860dp-xhdpi")
+    fun connectError() = capture("connect_error") {
+        NoxTheme {
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) {
+                    ConnectPanel(
+                        stream = StreamState(status = StreamStatus.ERROR, error = StreamError.WIFI_FAILED, deviceInfo = device),
+                        ssid = "TE Mini-089F",
+                        cameraIp = "192.168.42.1",
+                        onConnect = {},
+                        onCancel = {}
+                    )
+                }
+                FakeNavigationBar(selected = 0)
+            }
+        }
+    }
+
+    @Composable
+    private fun LivePortrait(redLight: Boolean) {
+        NoxTheme(redLight = redLight) {
+            Column(Modifier.fillMaxSize().background(Color.Black)) {
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    Box(Modifier.align(Alignment.Center).fillMaxWidth().aspectRatio(4f / 3f)) {
+                        FakeThermal()
+                        CrosshairOverlay(CrosshairStyle.GAP)
+                    }
+                    PortraitHud(
+                        StreamState(status = StreamStatus.LIVE, deviceInfo = device, isRecording = true, recordingStartedAt = 0L),
+                        controls,
+                        noop
+                    )
+                }
+                FakeNavigationBar(selected = 0)
+            }
+        }
+    }
+
+    @Composable
+    private fun FakeThermal() {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color(0xFFF2F2F2), Color(0xFF8A8A8A), Color(0xFF2A2A2A), Color(0xFF151515))
+                    )
+                )
+        )
+    }
+
+    @Composable
+    private fun FakeNavigationBar(selected: Int) {
+        val colors = NoxTheme.colors
+        NavigationBar(containerColor = colors.surface) {
+            listOf(
+                Icons.Filled.Videocam to "Live",
+                Icons.Filled.PhotoLibrary to "Galerie",
+                Icons.Filled.Forest to "Revier",
+                Icons.Filled.MoreHoriz to "Mehr"
+            ).forEachIndexed { index, (icon, label) ->
+                NavigationBarItem(
+                    selected = index == selected,
+                    onClick = {},
+                    icon = { Icon(icon, null) },
+                    label = { Text(label, style = NoxTheme.type.bodySmall) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = colors.primary,
+                        selectedTextColor = colors.primary,
+                        indicatorColor = colors.primaryDim,
+                        unselectedIconColor = colors.onSurfaceMuted,
+                        unselectedTextColor = colors.onSurfaceMuted
+                    )
+                )
+            }
+        }
+    }
+
+    private fun capture(name: String, content: @Composable () -> Unit) {
+        compose.setContent(content)
+        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val dir = File("build/outputs/screenshots").apply { mkdirs() }
+        File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertTrue(bitmap.width > 0)
+    }
+}

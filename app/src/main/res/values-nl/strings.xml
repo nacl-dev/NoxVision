@@ -318,4 +318,24 @@
     <string name="night_mode_auto">Automatisch</string>
     <string name="night_mode_auto_hint">Rood tussen zonsondergang en zonsopkomst op de plek van de laatste weeropvraag.</string>
     <string name="night_mode_auto_no_location">Nog geen locatie bekend. Open één keer het weer in de jachtassistent.</string>
+    <string name="nav_live">Live</string>
+    <string name="nav_revier">Jacht</string>
+    <string name="nav_more">Meer</string>
+    <string name="connect_title">Camera verbinden</string>
+    <string name="connect_hint">Zet de camera aan en schakel de wifi-hotspot in.</string>
+    <string name="step_wifi">Wifi “%1$s”</string>
+    <string name="step_wifi_done">Verbonden</string>
+    <string name="step_stream">Videostream</string>
+    <string name="step_stream_detail">RTSP via TCP · %1$s</string>
+    <string name="step_failed_wifi">Geen verbinding met de camera-wifi. Staat de hotspot aan en klopt het wachtwoord?</string>
+    <string name="step_failed_stream">Geen beeld. Herstart de camera of controleer het IP-adres.</string>
+    <string name="last_camera">Laatst verbonden: %1$s</string>
+    <string name="retry">Opnieuw proberen</string>
+    <string name="crosshair_short">Dradenkruis</string>
+    <string name="ai_short">AI</string>
+    <string name="image_sheet_title">Beeld</string>
+    <string name="show_controls">Bediening tonen</string>
+    <string name="today_title">Vandaag</string>
+    <string name="today_no_location">Open het weer één keer om hier zonnetijden en wind te zien.</string>
+    <string name="open_weather">Weer openen</string>
 </resources>

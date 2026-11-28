@@ -505,6 +505,9 @@ class LiveViewModel(application: Application) : AndroidViewModel(application) {
         CameraSettings.setAutoConnectEnabled(app, enabled)
     }
 
+    /** SSID the app connects to, shown in the connection steps. */
+    fun wifiSsid(): String = CameraSettings.getWifiSsid(app)
+
     /** Base URL for gallery downloads from the camera. */
     fun cameraBaseUrl(): String = CameraSettings.getBaseUrl(app, _controls.value.cameraIp)
 

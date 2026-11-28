@@ -1,0 +1,370 @@
+package com.noxvision.app.ui
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Forest
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.noxvision.app.CameraSettings
+import com.noxvision.app.R
+import com.noxvision.app.camera.SessionEvent
+import com.noxvision.app.isKnownReticleUnsupported
+import com.noxvision.app.getCapabilities
+import com.noxvision.app.ui.dialogs.GalleryScreen
+import com.noxvision.app.ui.dialogs.WelcomeDialog
+import com.noxvision.app.ui.dialogs.WhatsNewDialog
+import com.noxvision.app.ui.hunting.HuntingHubScreen
+import com.noxvision.app.ui.live.LiveScreen
+import com.noxvision.app.ui.theme.NoxTheme
+import com.noxvision.app.util.AppLogger
+import com.noxvision.app.util.findActivity
+import kotlinx.serialization.Serializable
+import kotlin.reflect.KClass
+
+// ==================== Routes ====================
+
+@Serializable
+data object LiveRoute
+
+@Serializable
+data object GalleryRoute
+
+@Serializable
+data object RevierRoute
+
+@Serializable
+data object MoreRoute
+
+@Serializable
+data object ThermalRoute
+
+private data class TopLevelTab(
+    val route: Any,
+    val routeClass: KClass<*>,
+    val icon: ImageVector,
+    val labelRes: Int
+)
+
+/** Navigate to a bottom-bar tab: one copy per tab, state kept when switching back. */
+private fun NavController.navigateToTab(route: Any) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+/**
+ * App shell: bottom navigation (Live, Gallery, Hunt, More) around a NavHost. The navigation
+ * bar is hidden on the live view in landscape so the video gets the full screen.
+ */
+@Composable
+fun NoxApp(viewModel: LiveViewModel) {
+    val context = LocalContext.current
+    val navController = rememberNavController()
+    val controls by viewModel.controls.collectAsState()
+    val stream by viewModel.stream.collectAsState()
+    val nightMode by viewModel.nightMode.collectAsState()
+    val autoNightLocationKnown by viewModel.autoNightLocationKnown.collectAsState()
+
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    var galleryRefreshKey by rememberSaveable { mutableIntStateOf(0) }
+
+    val tabs = buildList {
+        add(TopLevelTab(LiveRoute, LiveRoute::class, Icons.Filled.Videocam, R.string.nav_live))
+        add(TopLevelTab(GalleryRoute, GalleryRoute::class, Icons.Filled.PhotoLibrary, R.string.gallery))
+        if (controls.huntingAssistantEnabled) {
+            add(TopLevelTab(RevierRoute, RevierRoute::class, Icons.Filled.Forest, R.string.nav_revier))
+        }
+        add(TopLevelTab(MoreRoute, MoreRoute::class, Icons.Filled.MoreHoriz, R.string.nav_more))
+    }
+
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val destination = backStackEntry?.destination
+    val onLive = destination?.hasRoute(LiveRoute::class) == true
+    val onThermal = destination?.hasRoute(ThermalRoute::class) == true
+    val showNavigationBar = !onThermal && !(onLive && isLandscape)
+
+    AppSideEffects(viewModel, onMediaSaved = { galleryRefreshKey++ })
+
+    Scaffold(
+        containerColor = NoxTheme.colors.background,
+        // Screens handle their own top insets; the bar handles the bottom one.
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            if (showNavigationBar) {
+                val colors = NoxTheme.colors
+                NavigationBar(containerColor = colors.surface) {
+                    tabs.forEach { tab ->
+                        val selected = destination?.hierarchy?.any { it.hasRoute(tab.routeClass) } == true
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = { navController.navigateToTab(tab.route) },
+                            icon = { Icon(tab.icon, contentDescription = null) },
+                            label = { Text(stringResource(tab.labelRes), style = NoxTheme.type.bodySmall) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = colors.primary,
+                                selectedTextColor = colors.primary,
+                                indicatorColor = colors.primaryDim,
+                                unselectedIconColor = colors.onSurfaceMuted,
+                                unselectedTextColor = colors.onSurfaceMuted
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    ) { padding ->
+        NavHost(
+            navController = navController,
+            startDestination = LiveRoute,
+            modifier = Modifier
+                .padding(padding)
+                .consumeWindowInsets(padding)
+        ) {
+            composable<LiveRoute> {
+                LiveScreen(
+                    viewModel = viewModel,
+                    isLandscape = isLandscape,
+                    onOpenGallery = { navController.navigateToTab(GalleryRoute) },
+                    onOpenSettings = { navController.navigateToTab(MoreRoute) },
+                    onMediaSaved = { galleryRefreshKey++ }
+                )
+            }
+            composable<GalleryRoute> {
+                GalleryScreen(
+                    baseUrl = remember(controls.cameraIp) { viewModel.cameraBaseUrl() },
+                    refreshKey = galleryRefreshKey
+                )
+            }
+            composable<RevierRoute> {
+                HuntingHubScreen(
+                    onClose = { navController.navigateToTab(LiveRoute) },
+                    selectedCountry = controls.huntingAssistantCountry
+                )
+            }
+            composable<MoreRoute> {
+                val deviceInfo = stream.deviceInfo
+                val capabilities = remember(deviceInfo) { deviceInfo?.getCapabilities() }
+                SettingsScreen(
+                    audioEnabled = controls.audioEnabled,
+                    hotspotEnabled = controls.hotspotEnabled,
+                    brightness = controls.brightness,
+                    contrast = controls.contrast,
+                    crosshairEnabled = controls.crosshairEnabled,
+                    crosshairStyle = controls.crosshairStyle,
+                    deviceReticleEnabled = controls.deviceReticleEnabled,
+                    deviceReticleSupported = capabilities?.reticle?.hasDeviceReticle == true,
+                    deviceReticleKnownUnsupported = deviceInfo?.isKnownReticleUnsupported() == true,
+                    deviceReticleConnected = stream.isPlaying,
+                    deviceReticleType = controls.deviceReticleType,
+                    deviceReticleColor = controls.deviceReticleColor,
+                    deviceReticleBrightness = controls.deviceReticleBrightness,
+                    enhancementEnabled = controls.enhancementEnabled,
+                    objectDetectionEnabled = controls.objectDetectionEnabled,
+                    huntingAssistantEnabled = controls.huntingAssistantEnabled,
+                    huntingAssistantCountry = controls.huntingAssistantCountry,
+                    cameraIp = controls.cameraIp,
+                    onClose = { navController.navigateToTab(LiveRoute) },
+                    onAudioChange = viewModel::setAudio,
+                    onHotspotChange = viewModel::setHotspot,
+                    onBrightnessChange = viewModel::setBrightness,
+                    onContrastChange = viewModel::setContrast,
+                    onCrosshairEnabledChange = viewModel::setCrosshairEnabled,
+                    onCrosshairStyleChange = viewModel::setCrosshairStyle,
+                    onDeviceReticleEnabledChange = viewModel::setDeviceReticleEnabled,
+                    onDeviceReticleTypeChange = viewModel::setDeviceReticleType,
+                    onDeviceReticleColorChange = viewModel::setDeviceReticleColor,
+                    onDeviceReticleBrightnessChange = viewModel::setDeviceReticleBrightness,
+                    onEnhancementChange = viewModel::setEnhancement,
+                    onObjectDetectionChange = viewModel::setObjectDetection,
+                    onHuntingAssistantEnabledChange = viewModel::setHuntingAssistantEnabled,
+                    onHuntingAssistantCountryChange = viewModel::setHuntingAssistantCountry,
+                    onCameraIpChange = viewModel::setCameraIp,
+                    onShowThermalSettings = { navController.navigate(ThermalRoute) },
+                    onWifiSsidChange = viewModel::setWifiSsid,
+                    onWifiPasswordChange = viewModel::setWifiPassword,
+                    onHttpPortChange = viewModel::setHttpPort,
+                    onAutoConnectChange = viewModel::setAutoConnect,
+                    nightMode = nightMode,
+                    nightModeAutoLocationKnown = autoNightLocationKnown,
+                    onNightModeChange = viewModel::setNightMode,
+                    showBackOnMain = false
+                )
+            }
+            composable<ThermalRoute> {
+                val deviceInfo = stream.deviceInfo
+                ThermalSettingsScreen(
+                    deviceInfo = deviceInfo,
+                    capabilities = remember(deviceInfo) { deviceInfo?.getCapabilities() },
+                    emissivity = controls.emissivity,
+                    measureDistance = controls.measureDistance,
+                    humidity = controls.humidity,
+                    reflectTemperature = controls.reflectTemperature,
+                    isShutterInProgress = controls.isShutterInProgress,
+                    onClose = { navController.popBackStack() },
+                    onEmissivityChange = viewModel::setEmissivity,
+                    onDistanceChange = viewModel::setMeasureDistance,
+                    onHumidityChange = viewModel::setHumidity,
+                    onReflectTempChange = viewModel::setReflectTemperature,
+                    onShutterClick = viewModel::triggerShutter,
+                    onApplySettings = viewModel::applyThermalSettings
+                )
+            }
+        }
+    }
+}
+
+/**
+ * App-wide effects: first-run and what's-new dialogs, runtime permissions, session toasts,
+ * and stopping the stream when the app goes to the background.
+ */
+@Composable
+private fun AppSideEffects(viewModel: LiveViewModel, onMediaSaved: () -> Unit) {
+    val context = LocalContext.current
+    val controls by viewModel.controls.collectAsState()
+
+    var showWelcomeDialog by rememberSaveable { mutableStateOf(false) }
+    var showWhatsNewDialog by rememberSaveable { mutableStateOf(false) }
+
+    val currentVersionCode = remember {
+        try {
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.longVersionCode.toInt()
+            } else {
+                @Suppress("DEPRECATION")
+                info.versionCode
+            }
+        } catch (_: Exception) {
+            1
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        AppLogger.log("App gestartet", AppLogger.LogType.INFO)
+        if (CameraSettings.isFirstRun(context)) {
+            showWelcomeDialog = true
+        } else {
+            val lastVersion = CameraSettings.getLastVersionCode(context)
+            if (lastVersion != -1 && lastVersion < currentVersionCode) {
+                showWhatsNewDialog = true
+            } else {
+                CameraSettings.setLastVersionCode(context, currentVersionCode)
+            }
+        }
+    }
+
+    // Only runtime permissions need a request. Wi-Fi pairing needs no location, the hunting
+    // screens request location themselves, and below Android 10 saving to the gallery needs
+    // storage access.
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { result ->
+        if (!result.values.all { it }) {
+            Toast.makeText(context, context.getString(R.string.permissions_required), Toast.LENGTH_SHORT).show()
+        }
+    }
+    LaunchedEffect(Unit) {
+        val needed = buildList {
+            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
+                add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                add(Manifest.permission.READ_EXTERNAL_STORAGE)
+            }
+        }.filter { ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED }
+        if (needed.isNotEmpty()) permissionLauncher.launch(needed.toTypedArray())
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            val message = when (event) {
+                is SessionEvent.ConnectManually -> context.getString(R.string.wifi_connect_manually, event.ssid)
+                SessionEvent.WifiFailed -> context.getString(R.string.wifi_connection_failed)
+                is SessionEvent.VideoSaved -> {
+                    onMediaSaved()
+                    "Video saved (${event.sizeKb}KB)"
+                }
+                SessionEvent.VideoTooSmall -> context.getString(R.string.video_too_small)
+            }
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    // Stop the stream when the app goes to the background; keep it across rotation.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_STOP -> viewModel.onStop(
+                    isChangingConfigurations = context.findActivity()?.isChangingConfigurations == true
+                )
+                Lifecycle.Event.ON_START -> viewModel.onStart()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    if (showWelcomeDialog) {
+        WelcomeDialog(
+            huntingAssistantEnabled = controls.huntingAssistantEnabled,
+            onHuntingAssistantEnabledChange = viewModel::setHuntingAssistantEnabled,
+            onDismiss = {
+                CameraSettings.setFirstRunCompleted(context)
+                CameraSettings.setLastVersionCode(context, currentVersionCode)
+                showWelcomeDialog = false
+            }
+        )
+    }
+
+    if (showWhatsNewDialog) {
+        WhatsNewDialog(onDismiss = {
+            CameraSettings.setLastVersionCode(context, currentVersionCode)
+            showWhatsNewDialog = false
+        })
+    }
+}

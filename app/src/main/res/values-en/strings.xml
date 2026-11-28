@@ -334,4 +334,24 @@
     <string name="night_mode_auto">Automatic</string>
     <string name="night_mode_auto_hint">Red between sunset and sunrise at the location of the last weather lookup.</string>
     <string name="night_mode_auto_no_location">No location known yet. Open the weather view in the hunting assistant once.</string>
+    <string name="nav_live">Live</string>
+    <string name="nav_revier">Hunt</string>
+    <string name="nav_more">More</string>
+    <string name="connect_title">Connect camera</string>
+    <string name="connect_hint">Turn on the camera and enable its Wi-Fi hotspot.</string>
+    <string name="step_wifi">Wi-Fi “%1$s”</string>
+    <string name="step_wifi_done">Connected</string>
+    <string name="step_stream">Video stream</string>
+    <string name="step_stream_detail">RTSP over TCP · %1$s</string>
+    <string name="step_failed_wifi">Could not join the camera Wi-Fi. Is the hotspot on and the password correct?</string>
+    <string name="step_failed_stream">No video. Restart the camera or check the IP address.</string>
+    <string name="last_camera">Last connected: %1$s</string>
+    <string name="retry">Try again</string>
+    <string name="crosshair_short">Reticle</string>
+    <string name="ai_short">AI</string>
+    <string name="image_sheet_title">Image</string>
+    <string name="show_controls">Show controls</string>
+    <string name="today_title">Today</string>
+    <string name="today_no_location">Open the weather once to see sun times and wind here.</string>
+    <string name="open_weather">Open weather</string>
 </resources>

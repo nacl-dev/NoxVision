@@ -159,6 +159,8 @@ private fun HuntingHubContent(
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
+            RevierTodayCard(onOpenWeather = { onNavigate(HuntingScreen.WEATHER) })
+
             // Quick Info Cards
             Row(
                 modifier = Modifier.fillMaxWidth(),

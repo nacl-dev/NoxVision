@@ -13,7 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.noxvision.app.ui.LiveViewModel
-import com.noxvision.app.ui.VideoStreamScreen
+import com.noxvision.app.ui.NoxApp
 import com.noxvision.app.ui.theme.NoxTheme
 
 /**
@@ -40,7 +40,7 @@ class MainActivity : AppCompatActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = NoxTheme.colors.background
                 ) {
-                    VideoStreamScreen(viewModel)
+                    NoxApp(viewModel)
                 }
             }
         }

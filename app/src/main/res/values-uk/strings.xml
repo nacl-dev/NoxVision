@@ -318,4 +318,24 @@
     <string name="night_mode_auto">Автоматично</string>
     <string name="night_mode_auto_hint">Червоний від заходу до сходу сонця в місці останнього запиту погоди.</string>
     <string name="night_mode_auto_no_location">Місцезнаходження ще невідоме. Відкрийте один раз погоду в мисливському помічнику.</string>
+    <string name="nav_live">Наживо</string>
+    <string name="nav_revier">Угіддя</string>
+    <string name="nav_more">Більше</string>
+    <string name="connect_title">Підключити камеру</string>
+    <string name="connect_hint">Увімкніть камеру та її точку доступу Wi-Fi.</string>
+    <string name="step_wifi">Wi-Fi «%1$s»</string>
+    <string name="step_wifi_done">Підключено</string>
+    <string name="step_stream">Відеопотік</string>
+    <string name="step_stream_detail">RTSP через TCP · %1$s</string>
+    <string name="step_failed_wifi">Не вдалося підключитися до Wi-Fi камери. Точка доступу увімкнена, а пароль правильний?</string>
+    <string name="step_failed_stream">Немає зображення. Перезапустіть камеру або перевірте IP-адресу.</string>
+    <string name="last_camera">Останнє підключення: %1$s</string>
+    <string name="retry">Спробувати ще</string>
+    <string name="crosshair_short">Приціл</string>
+    <string name="ai_short">ШІ</string>
+    <string name="image_sheet_title">Зображення</string>
+    <string name="show_controls">Показати керування</string>
+    <string name="today_title">Сьогодні</string>
+    <string name="today_no_location">Відкрийте погоду один раз, щоб бачити тут час сонця та вітер.</string>
+    <string name="open_weather">Відкрити погоду</string>
 </resources>

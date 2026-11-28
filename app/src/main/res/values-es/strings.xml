@@ -319,4 +319,24 @@
     <string name="night_mode_auto">Automático</string>
     <string name="night_mode_auto_hint">Rojo entre la puesta y la salida del sol en el lugar de la última consulta del tiempo.</string>
     <string name="night_mode_auto_no_location">Aún no hay ubicación. Abre una vez el tiempo en el asistente de caza.</string>
+    <string name="nav_live">En vivo</string>
+    <string name="nav_revier">Caza</string>
+    <string name="nav_more">Más</string>
+    <string name="connect_title">Conectar cámara</string>
+    <string name="connect_hint">Enciende la cámara y activa su punto de acceso Wi-Fi.</string>
+    <string name="step_wifi">Wi-Fi «%1$s»</string>
+    <string name="step_wifi_done">Conectado</string>
+    <string name="step_stream">Vídeo</string>
+    <string name="step_stream_detail">RTSP por TCP · %1$s</string>
+    <string name="step_failed_wifi">No se pudo conectar al Wi-Fi de la cámara. ¿Está activo el punto de acceso y es correcta la contraseña?</string>
+    <string name="step_failed_stream">Sin imagen. Reinicia la cámara o revisa la dirección IP.</string>
+    <string name="last_camera">Última conexión: %1$s</string>
+    <string name="retry">Reintentar</string>
+    <string name="crosshair_short">Retícula</string>
+    <string name="ai_short">IA</string>
+    <string name="image_sheet_title">Imagen</string>
+    <string name="show_controls">Mostrar controles</string>
+    <string name="today_title">Hoy</string>
+    <string name="today_no_location">Abre el tiempo una vez para ver aquí las horas del sol y el viento.</string>
+    <string name="open_weather">Abrir el tiempo</string>
 </resources>

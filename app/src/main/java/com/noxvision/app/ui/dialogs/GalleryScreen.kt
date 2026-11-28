@@ -5,7 +5,13 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,13 +29,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,17 +51,26 @@ import com.noxvision.app.data.CameraFile
 import com.noxvision.app.data.GallerySource
 import com.noxvision.app.data.PhoneFolder
 import com.noxvision.app.data.PhoneMediaFile
+import com.noxvision.app.R
 import com.noxvision.app.ui.NightColors
+import com.noxvision.app.ui.theme.NoxSpacing
+import com.noxvision.app.ui.theme.NoxTheme
+import androidx.compose.ui.res.stringResource
 import com.noxvision.app.ui.components.FileCard
 import com.noxvision.app.ui.components.PhoneFileCard
 import com.noxvision.app.util.AppLogger
 import com.noxvision.app.util.fetchCameraFiles
 import com.noxvision.app.util.fetchPhoneMedia
 
+/**
+ * Gallery tab: media on the phone (NoxVision folder or all) and files on the camera.
+ * [refreshKey] reloads the list, e.g. after a new photo or video was saved.
+ */
 @Composable
-fun GalleryDialog(
+fun GalleryScreen(
     baseUrl: String,
-    onDismiss: () -> Unit
+    modifier: Modifier = Modifier,
+    refreshKey: Int = 0
 ) {
     val context = LocalContext.current
     var source by remember { mutableStateOf(GallerySource.PHONE) }
@@ -86,7 +99,7 @@ fun GalleryDialog(
         }
     )
 
-    LaunchedEffect(source, phoneFolder, refreshTrigger) {
+    LaunchedEffect(source, phoneFolder, refreshTrigger, refreshKey) {
         isLoading = true
         errorMessage = null
         try {
@@ -105,17 +118,24 @@ fun GalleryDialog(
         }
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(NoxTheme.colors.background)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+            .padding(horizontal = NoxSpacing.l)
+    ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = NoxSpacing.s),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Gallery",
-                    color = NightColors.onSurface
+                    text = stringResource(R.string.gallery),
+                    style = NoxTheme.type.title,
+                    color = NoxTheme.colors.onBackground
                 )
                 IconButton(onClick = { refreshTrigger++ }) {
                     Icon(
@@ -125,12 +145,10 @@ fun GalleryDialog(
                     )
                 }
             }
-        },
-        text = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(540.dp)
+                    .weight(1f)
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -312,13 +330,5 @@ fun GalleryDialog(
                     onDismiss = { selectedCameraFile = null }
                 )
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close", color = NightColors.primary)
-            }
-        },
-        containerColor = NightColors.surface,
-        textContentColor = NightColors.onSurface
-    )
+    }
 }
