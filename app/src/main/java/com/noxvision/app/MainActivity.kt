@@ -8,26 +8,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.Modifier
-import com.noxvision.app.network.WiFiAutoConnect
 import com.noxvision.app.ui.NightColors
 import com.noxvision.app.ui.VideoStreamScreen
 
+/**
+ * Single activity. Camera connection, stream and recording live in LiveViewModel and survive
+ * configuration changes; the Activity only hosts the Compose UI.
+ */
 class MainActivity : AppCompatActivity() {
-
-    internal var wifiAutoConnect: WiFiAutoConnect? = null
-
-    internal fun updateWifiAutoConnect() {
-        val ssid = CameraSettings.getWifiSsid(this)
-        val password = CameraSettings.getWifiPassword(this)
-        // Reuse the existing instance: replacing it would orphan its registered network callback.
-        wifiAutoConnect?.updateCredentials(ssid, password)
-            ?: run { wifiAutoConnect = WiFiAutoConnect(this, ssid, password) }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        updateWifiAutoConnect()
 
         setContent {
             MaterialTheme(
@@ -47,13 +38,5 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-    }
-
-    override fun onDestroy() {
-        // The stream is torn down with the composition; release the camera network request too,
-        // otherwise its callback (and this Activity) stays registered with ConnectivityManager.
-        wifiAutoConnect?.disconnect()
-        wifiAutoConnect = null
-        super.onDestroy()
     }
 }

@@ -1,0 +1,404 @@
+package com.noxvision.app.camera
+
+import android.content.Context
+import android.net.Uri
+import android.os.Build
+import android.os.SystemClock
+import android.view.SurfaceView
+import com.noxvision.app.CameraApiClient
+import com.noxvision.app.CameraSettings
+import com.noxvision.app.DeviceInfo
+import com.noxvision.app.network.WiFiAutoConnect
+import com.noxvision.app.util.AppLogger
+import com.noxvision.app.util.createVideoFile
+import com.noxvision.app.util.saveVideoToGallery
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import org.videolan.libvlc.LibVLC
+import org.videolan.libvlc.Media
+import org.videolan.libvlc.MediaPlayer
+import java.io.File
+
+/** Where the live connection currently stands. */
+enum class StreamStatus {
+    /** No stream. */
+    IDLE,
+
+    /** Waiting for the camera Wi-Fi (system dialog, association). */
+    CONNECTING_WIFI,
+
+    /** RTSP session is being opened. */
+    OPENING,
+
+    /** Stream is open but buffering. */
+    BUFFERING,
+
+    /** Frames are arriving. */
+    LIVE,
+
+    /** The last attempt failed; see [StreamState.error]. */
+    ERROR
+}
+
+enum class StreamError { WIFI_FAILED, STREAM_FAILED }
+
+data class StreamState(
+    val status: StreamStatus = StreamStatus.IDLE,
+    val bufferPercent: Float = 0f,
+    val error: StreamError? = null,
+    val isRecording: Boolean = false,
+    /** [SystemClock.elapsedRealtime] when the current recording started. */
+    val recordingStartedAt: Long? = null,
+    val deviceInfo: DeviceInfo? = null
+) {
+    /** A stream is open or being opened (the video surface should be shown). */
+    val isPlaying: Boolean
+        get() = status == StreamStatus.OPENING || status == StreamStatus.BUFFERING || status == StreamStatus.LIVE
+
+    /** Connection is in progress and can be cancelled. */
+    val isConnecting: Boolean
+        get() = status == StreamStatus.CONNECTING_WIFI || status == StreamStatus.OPENING
+}
+
+/** One-shot messages for the UI (shown as toasts). */
+sealed interface SessionEvent {
+    data class ConnectManually(val ssid: String) : SessionEvent
+    data object WifiFailed : SessionEvent
+    data class VideoSaved(val sizeKb: Long) : SessionEvent
+    data object VideoTooSmall : SessionEvent
+}
+
+/**
+ * Owns everything that must outlive a single composition or Activity instance: the LibVLC
+ * player, the camera Wi-Fi request, the REST client and a running recording.
+ *
+ * Created and released by the ViewModel, so the stream survives rotation, theme or language
+ * changes; the UI only attaches and detaches its video surface. All public methods are meant
+ * to be called from the main thread.
+ *
+ * @param onCameraIdentified runs inside the connection job after the camera answered with its
+ *   device info, e.g. to read the reticle and re-apply saved image controls. It is cancelled
+ *   together with the connection.
+ */
+class CameraSession(
+    context: Context,
+    private val scope: CoroutineScope,
+    private val onCameraIdentified: suspend (DeviceInfo, CameraApiClient) -> Unit
+) {
+    private val appContext = context.applicationContext
+
+    private val libVLC = LibVLC(
+        appContext,
+        arrayListOf(
+            "--rtsp-tcp",
+            "--network-caching=300",
+            "--rtsp-frame-buffer-size=500000",
+            "--live-caching=300",
+            "--file-caching=300"
+        )
+    )
+
+    private val player = MediaPlayer(libVLC).apply {
+        setEventListener(::onPlayerEvent)
+        videoScale = MediaPlayer.ScaleType.SURFACE_FILL
+    }
+
+    private val wifi = WiFiAutoConnect(
+        appContext,
+        CameraSettings.getWifiSsid(appContext),
+        CameraSettings.getWifiPassword(appContext)
+    )
+
+    private val _state = MutableStateFlow(
+        StreamState(deviceInfo = CameraSettings.getCachedDeviceInfo(appContext))
+    )
+    val state: StateFlow<StreamState> = _state.asStateFlow()
+
+    private val _events = MutableSharedFlow<SessionEvent>(extraBufferCapacity = 8)
+    val events: SharedFlow<SessionEvent> = _events.asSharedFlow()
+
+    private var rtspUrl: String = ""
+
+    /** REST client for the current camera address. Replaced when the address changes. */
+    var api: CameraApiClient = createApiClient()
+        private set
+
+    private var connectionJob: Job? = null
+    private var recording: Recording? = null
+    private var released = false
+
+    private class Recording(val player: MediaPlayer, val file: File)
+
+    // ==================== Configuration ====================
+
+    private fun createApiClient(): CameraApiClient {
+        val ip = CameraSettings.getCameraIp(appContext)
+        rtspUrl = CameraSettings.getRtspUrl(ip)
+        return CameraApiClient(CameraSettings.getBaseUrl(appContext, ip))
+    }
+
+    /** Re-read camera IP and HTTP port; takes effect for the next connection and API call. */
+    fun reloadEndpoint() {
+        api = createApiClient()
+    }
+
+    fun updateWifiCredentials(ssid: String, password: String) {
+        wifi.updateCredentials(ssid, password)
+    }
+
+    // ==================== Video surface ====================
+
+    fun attachSurface(view: SurfaceView) {
+        if (released) return
+        val vout = player.vlcVout
+        if (vout.areViewsAttached()) vout.detachViews()
+        vout.setVideoView(view)
+        vout.attachViews()
+    }
+
+    fun setWindowSize(width: Int, height: Int) {
+        if (released) return
+        player.vlcVout.setWindowSize(width, height)
+    }
+
+    fun detachSurface() {
+        if (released) return
+        val vout = player.vlcVout
+        if (vout.areViewsAttached()) vout.detachViews()
+    }
+
+    // ==================== Connection ====================
+
+    fun connect() {
+        if (released) return
+        connectionJob?.cancel()
+        _state.update { it.copy(status = StreamStatus.CONNECTING_WIFI, error = null, bufferPercent = 0f) }
+
+        connectionJob = scope.launch {
+            val wifiReady = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                wifi.connectToCamera()
+            } else {
+                // Apps cannot join a Wi-Fi network on Android 9 and older; assume the user did.
+                _events.tryEmit(SessionEvent.ConnectManually(wifi.currentSsid))
+                true
+            }
+
+            if (!wifiReady) {
+                _state.update { it.copy(status = StreamStatus.ERROR, error = StreamError.WIFI_FAILED) }
+                _events.tryEmit(SessionEvent.WifiFailed)
+                return@launch
+            }
+
+            try {
+                openStream()
+            } catch (e: Exception) {
+                AppLogger.log("Stream Error: ${e.message}", AppLogger.LogType.ERROR)
+                _state.update { it.copy(status = StreamStatus.ERROR, error = StreamError.STREAM_FAILED) }
+                return@launch
+            }
+
+            identifyCamera()
+        }
+    }
+
+    private fun openStream() {
+        _state.update { it.copy(status = StreamStatus.OPENING) }
+        val media = Media(libVLC, Uri.parse(rtspUrl)).apply {
+            addOption(":network-caching=300")
+            addOption(":rtsp-tcp")
+        }
+        player.media = media
+        media.release()
+        player.play()
+    }
+
+    private suspend fun identifyCamera() {
+        val client = api
+        val info = try {
+            client.getDeviceInfo()
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            null
+        }
+        if (info == null) {
+            AppLogger.log("Device-Info nicht verfügbar", AppLogger.LogType.INFO)
+            return
+        }
+
+        val cached = CameraSettings.getCachedDeviceInfo(appContext)
+        val merged = if (cached != null &&
+            (info.deviceName == info.projectCode ||
+                info.deviceName == "Guide Camera" ||
+                info.deviceName == "Unknown")
+        ) {
+            info.copy(deviceName = cached.deviceName)
+        } else {
+            info
+        }
+        CameraSettings.saveDeviceInfo(appContext, merged)
+        _state.update { it.copy(deviceInfo = merged) }
+        AppLogger.log("Kamera erkannt: ${merged.deviceName}", AppLogger.LogType.SUCCESS)
+
+        onCameraIdentified(merged, client)
+    }
+
+    /**
+     * Stop the stream (finishing a running recording first) and release the camera network.
+     */
+    suspend fun disconnect() {
+        connectionJob?.cancel()
+        connectionJob = null
+        if (released) return
+
+        stopRecording()
+        player.stop()
+        wifi.disconnect()
+        _state.update { it.copy(status = StreamStatus.IDLE, bufferPercent = 0f, error = null) }
+        AppLogger.log("Camera disconnected", AppLogger.LogType.INFO)
+    }
+
+    private fun onPlayerEvent(event: MediaPlayer.Event) {
+        when (event.type) {
+            MediaPlayer.Event.Opening -> _state.update {
+                if (it.status == StreamStatus.IDLE) it else it.copy(status = StreamStatus.OPENING)
+            }
+
+            MediaPlayer.Event.Playing -> _state.update {
+                it.copy(status = StreamStatus.LIVE, bufferPercent = 0f, error = null)
+            }
+
+            MediaPlayer.Event.Buffering -> _state.update {
+                if (!it.isPlaying) {
+                    it
+                } else if (event.buffering < 100f) {
+                    it.copy(status = StreamStatus.BUFFERING, bufferPercent = event.buffering)
+                } else {
+                    it.copy(status = StreamStatus.LIVE, bufferPercent = 0f)
+                }
+            }
+
+            MediaPlayer.Event.EncounteredError -> {
+                AppLogger.log("Stream error reported by player", AppLogger.LogType.ERROR)
+                _state.update {
+                    it.copy(status = StreamStatus.ERROR, error = StreamError.STREAM_FAILED, bufferPercent = 0f)
+                }
+            }
+
+            MediaPlayer.Event.Stopped, MediaPlayer.Event.EndReached -> _state.update {
+                if (it.isPlaying) it.copy(status = StreamStatus.IDLE, bufferPercent = 0f) else it
+            }
+        }
+    }
+
+    // ==================== Recording ====================
+
+    /**
+     * Record the camera stream to an MP4 file.
+     *
+     * Uses a second RTSP session so the live view keeps running unchanged. Whether the
+     * camera accepts two clients should be verified per model; see the Phase 2 notes.
+     */
+    fun startRecording(): Boolean {
+        if (released || recording != null || !_state.value.isPlaying) return false
+
+        val file = createVideoFile(appContext)
+        val recPlayer = MediaPlayer(libVLC)
+        val media = Media(libVLC, Uri.parse(rtspUrl)).apply {
+            addOption(":rtsp-tcp")
+            addOption(":network-caching=300")
+            addOption(":sout=#std{access=file,mux=mp4,dst='${file.absolutePath}'}")
+            addOption(":sout-keep")
+        }
+        recPlayer.media = media
+        media.release()
+        recPlayer.play()
+
+        recording = Recording(recPlayer, file)
+        _state.update { it.copy(isRecording = true, recordingStartedAt = SystemClock.elapsedRealtime()) }
+        AppLogger.log("Recording started", AppLogger.LogType.INFO)
+        return true
+    }
+
+    /**
+     * Stop a running recording, wait until the muxer has finished the file, then copy it to the
+     * gallery. Does nothing if no recording is running.
+     */
+    suspend fun stopRecording() {
+        val current = recording ?: return
+        recording = null
+        _state.update { it.copy(isRecording = false, recordingStartedAt = null) }
+
+        val stopped = CompletableDeferred<Unit>()
+        current.player.setEventListener { event ->
+            when (event.type) {
+                MediaPlayer.Event.Stopped,
+                MediaPlayer.Event.EndReached,
+                MediaPlayer.Event.EncounteredError -> stopped.complete(Unit)
+            }
+        }
+        try {
+            current.player.stop()
+        } catch (e: Exception) {
+            AppLogger.log("Recording stop error: ${e.message}", AppLogger.LogType.ERROR)
+            stopped.complete(Unit)
+        }
+        // The mp4 muxer writes its index when the stream output closes.
+        withTimeoutOrNull(RECORDING_STOP_TIMEOUT_MS) { stopped.await() }
+        current.player.release()
+
+        val file = current.file
+        val sizeBytes = withContext(Dispatchers.IO) { if (file.exists()) file.length() else 0L }
+        if (sizeBytes > MIN_VIDEO_BYTES) {
+            withContext(Dispatchers.IO) {
+                saveVideoToGallery(appContext, file)
+                file.delete()
+            }
+            _events.tryEmit(SessionEvent.VideoSaved(sizeBytes / 1024))
+            AppLogger.log("Video saved (${sizeBytes / 1024} KB)", AppLogger.LogType.SUCCESS)
+        } else {
+            withContext(Dispatchers.IO) { if (file.exists()) file.delete() }
+            _events.tryEmit(SessionEvent.VideoTooSmall)
+        }
+    }
+
+    // ==================== Lifecycle ====================
+
+    /**
+     * Release native resources. A recording still running at this point is stopped without
+     * being saved; callers should [disconnect] first while the app is still in the foreground.
+     */
+    fun release() {
+        if (released) return
+        released = true
+        connectionJob?.cancel()
+        recording?.let {
+            try {
+                it.player.stop()
+                it.player.release()
+            } catch (_: Exception) {
+            }
+        }
+        recording = null
+        player.setEventListener(null)
+        player.release()
+        libVLC.release()
+        wifi.disconnect()
+    }
+
+    private companion object {
+        const val RECORDING_STOP_TIMEOUT_MS = 3_000L
+        const val MIN_VIDEO_BYTES = 1024L
+    }
+}

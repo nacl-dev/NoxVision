@@ -104,9 +104,16 @@ android {
     }
 }
 
+ksp {
+    // Export the Room schema so migrations can be reviewed and tested against earlier versions.
+    // Commit app/schemas/ after every schema change.
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.activity.compose)
     
     implementation(platform(libs.androidx.compose.bom))

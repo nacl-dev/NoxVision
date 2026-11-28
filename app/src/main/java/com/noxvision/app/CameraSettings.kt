@@ -2,6 +2,7 @@ package com.noxvision.app
 
 import android.content.Context
 import androidx.core.content.edit
+import com.noxvision.app.util.SecretCipher
 
 enum class CrosshairStyle(val displayNameRes: Int, val id: Int) {
     SIMPLE(R.string.crosshair_simple, 0),
@@ -160,15 +161,28 @@ object CameraSettings {
      */
     fun getWifiPassword(context: Context): String {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        return prefs.getString(KEY_WIFI_PASSWORD, DEFAULT_WIFI_PASSWORD) ?: DEFAULT_WIFI_PASSWORD
+        val stored = prefs.getString(KEY_WIFI_PASSWORD, null) ?: return DEFAULT_WIFI_PASSWORD
+
+        if (SecretCipher.isEncrypted(stored)) {
+            // Undecryptable (Keystore key lost, e.g. after a restore): fall back to the default.
+            return SecretCipher.decrypt(stored) ?: DEFAULT_WIFI_PASSWORD
+        }
+
+        // Migrate a plain-text password written by an earlier version.
+        SecretCipher.encrypt(stored)?.let { encrypted ->
+            prefs.edit { putString(KEY_WIFI_PASSWORD, encrypted) }
+        }
+        return stored
     }
     
     /**
-     * Set the Wi-Fi Password.
+     * Set the Wi-Fi Password. Stored encrypted with a Keystore key; if the Keystore is
+     * unavailable the value is kept in plain text (private app storage, excluded from backup).
      */
     fun setWifiPassword(context: Context, password: String) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit { putString(KEY_WIFI_PASSWORD, password) }
+        val value = SecretCipher.encrypt(password) ?: password
+        prefs.edit { putString(KEY_WIFI_PASSWORD, value) }
     }
     
     /**

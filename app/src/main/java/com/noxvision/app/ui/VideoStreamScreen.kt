@@ -4,10 +4,10 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.PixelCopy
 import android.view.SurfaceView
 import android.view.ViewGroup
@@ -51,6 +51,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -80,21 +81,20 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
-import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.noxvision.app.CameraApiClient
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.noxvision.app.CameraSettings
 import com.noxvision.app.CrosshairStyle
-import com.noxvision.app.DeviceReticleColor
-import com.noxvision.app.MainActivity
 import com.noxvision.app.getCapabilities
 import com.noxvision.app.isKnownReticleUnsupported
 import com.noxvision.app.R
+import com.noxvision.app.camera.SessionEvent
+import com.noxvision.app.camera.StreamError
+import com.noxvision.app.camera.StreamStatus
 import com.noxvision.app.detection.DetectedObject
 import com.noxvision.app.detection.KNOWN_OBJECTS
-import com.noxvision.app.detection.ThermalObjectDetector
 import com.noxvision.app.ui.components.DarkButton
 import com.noxvision.app.ui.components.PaletteButton
 import com.noxvision.app.ui.dialogs.GalleryDialog
@@ -102,27 +102,19 @@ import com.noxvision.app.ui.dialogs.WelcomeDialog
 import com.noxvision.app.ui.dialogs.WhatsNewDialog
 import com.noxvision.app.util.AppLogger
 import com.noxvision.app.util.captureScreenshot
-import com.noxvision.app.util.createVideoFile
+import com.noxvision.app.util.findActivity
 import com.noxvision.app.util.formatDuration
-import com.noxvision.app.util.saveVideoToGallery
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import org.videolan.libvlc.LibVLC
-import org.videolan.libvlc.Media
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
-import org.videolan.libvlc.MediaPlayer
-import java.io.File
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
-
-private const val DEVICE_RETICLE_TAG = "DeviceReticle"
 
 private val STREAM_PALETTES = listOf(
     Triple("whitehot", "White Hot", R.drawable.stream_palette_whitehot),
@@ -136,56 +128,63 @@ private val STREAM_PALETTES = listOf(
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
-fun VideoStreamScreen() {
+fun VideoStreamScreen(viewModel: LiveViewModel = viewModel()) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var isPlaying by remember { mutableStateOf(false) }
-    var isRecording by remember { mutableStateOf(false) }
-    var connectionJob by remember { mutableStateOf<Job?>(null) }
-    var statusText by remember { mutableStateOf("") }
-    var bufferPercent by remember { mutableFloatStateOf(0f) }
+    val stream by viewModel.stream.collectAsState()
+    val controls by viewModel.controls.collectAsState()
+
+    // Read-only views on ViewModel state, named like the former local variables.
+    val isPlaying = stream.isPlaying
+    val isConnecting = stream.isConnecting
+    val isRecording = stream.isRecording
+    val bufferPercent = stream.bufferPercent
+    val deviceInfo = stream.deviceInfo
+    val cameraCapabilities = remember(deviceInfo) { deviceInfo?.getCapabilities() }
+    val crosshairEnabled = controls.crosshairEnabled
+    val crosshairStyle = controls.crosshairStyle
+    val objectDetectionEnabled = controls.objectDetectionEnabled
+    val selectedPalette = controls.palette
+    val loadingPaletteId = controls.loadingPaletteId
+    val baseUrl = remember(controls.cameraIp) { viewModel.cameraBaseUrl() }
+
+    val statusText = when (stream.status) {
+        StreamStatus.OPENING, StreamStatus.CONNECTING_WIFI -> stringResource(R.string.connecting)
+        StreamStatus.LIVE -> stringResource(R.string.live)
+        StreamStatus.BUFFERING -> stringResource(R.string.buffering, bufferPercent.toInt())
+        StreamStatus.ERROR -> if (stream.error == StreamError.WIFI_FAILED) {
+            stringResource(R.string.wifi_connection_failed)
+        } else {
+            stringResource(R.string.error)
+        }
+        StreamStatus.IDLE -> ""
+    }
+
     var surfaceView by remember { mutableStateOf<SurfaceView?>(null) }
+    var detectedObjects by remember { mutableStateOf<List<DetectedObject>>(emptyList()) }
+
+    // Slider position while dragging; committed to the camera on release.
+    var zoomLevel by remember(controls.zoomLevel) { mutableFloatStateOf(controls.zoomLevel) }
+
     var recordingDuration by remember { mutableIntStateOf(0) }
-
-    var recordingPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
-    var recordingTempFile by remember { mutableStateOf<File?>(null) }
-    var hotspotEnabled by remember { mutableStateOf(CameraSettings.isHotspotEnabled(context)) }
-
-    var brightness by remember { mutableIntStateOf(CameraSettings.getBrightness(context)) }
-    var contrast by remember { mutableIntStateOf(CameraSettings.getContrast(context)) }
-    var crosshairEnabled by remember { mutableStateOf(CameraSettings.isCrosshairEnabled(context)) }
-    var crosshairStyle by remember { mutableStateOf(CameraSettings.getCrosshairStyle(context)) }
-    var deviceReticleType by remember { mutableIntStateOf(1) }
-    var deviceReticleColor by remember { mutableStateOf(DeviceReticleColor.WHITE) }
-    var deviceReticleBrightness by remember { mutableIntStateOf(3) }
-    var deviceReticleEnabled by remember {
-        mutableStateOf(CameraSettings.isDeviceReticleEnabled(context))
-    }
-    var enhancementEnabled by remember {
-        mutableStateOf(CameraSettings.isImageEnhancementEnabled(context))
+    LaunchedEffect(stream.recordingStartedAt) {
+        val startedAt = stream.recordingStartedAt
+        recordingDuration = 0
+        while (startedAt != null) {
+            recordingDuration = ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt()
+            delay(500.milliseconds)
+        }
     }
 
-    var isConnecting by remember { mutableStateOf(false) }
-    var zoomLevel by remember { mutableFloatStateOf(10f) }
-    var audioEnabled by rememberSaveable { mutableStateOf(true) }
-    var selectedPalette by rememberSaveable { mutableStateOf(CameraSettings.getPalette(context)) }
-    var loadingPaletteId by remember { mutableStateOf<String?>(null) }
     var showSettingsDialog by rememberSaveable { mutableStateOf(false) }
     var showGalleryDialog by rememberSaveable { mutableStateOf(false) }
+    var showThermalSettingsDialog by rememberSaveable { mutableStateOf(false) }
     var galleryRefreshKey by rememberSaveable { mutableIntStateOf(0) }
 
     // First Run / What's New
     var showWelcomeDialog by rememberSaveable { mutableStateOf(false) }
     var showWhatsNewDialog by rememberSaveable { mutableStateOf(false) }
-
-    // Hunting Assistant
-    var huntingAssistantEnabled by remember {
-        mutableStateOf(CameraSettings.isHuntingAssistantEnabled(context))
-    }
-    var huntingAssistantCountry by remember {
-        mutableStateOf(CameraSettings.getHuntingAssistantCountry(context))
-    }
 
     LaunchedEffect(Unit) {
         val currentVersionCode = try {
@@ -211,123 +210,20 @@ fun VideoStreamScreen() {
         }
     }
 
-    var objectDetectionEnabled by remember { mutableStateOf(false) }
-    var detectedObjects by remember { mutableStateOf<List<DetectedObject>>(emptyList()) }
-    val detector = remember { ThermalObjectDetector(context) }
-
-    // Camera IP settings
-    var cameraIp by remember { mutableStateOf(CameraSettings.getCameraIp(context)) }
-    val rtspUrl = remember(cameraIp) { CameraSettings.getRtspUrl(cameraIp) }
-    val baseUrl = remember(cameraIp) { CameraSettings.getBaseUrl(context, cameraIp) }
-
-    // Camera API Client
-    val apiClient = remember(baseUrl) { CameraApiClient(baseUrl) }
-
-    // Device info and capabilities
-    var deviceInfo by remember { mutableStateOf(CameraSettings.getCachedDeviceInfo(context)) }
-    var cameraCapabilities by remember { mutableStateOf(deviceInfo?.getCapabilities()) }
-
-    // Thermal measurement settings
-    var emissivity by remember { mutableFloatStateOf(CameraSettings.getEmissivity(context)) }
-    var measureDistance by remember { mutableFloatStateOf(CameraSettings.getDistance(context)) }
-    var humidity by remember { mutableFloatStateOf(CameraSettings.getHumidity(context)) }
-    var reflectTemperature by remember { mutableFloatStateOf(CameraSettings.getReflectTemperature(context)) }
-
-    // Thermal settings dialog
-    var showThermalSettingsDialog by rememberSaveable { mutableStateOf(false) }
-    var isShutterInProgress by remember { mutableStateOf(false) }
-
-    // Lifecycle state
-    var wasPlayingBeforeStop by remember { mutableStateOf(false) }
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    suspend fun applySavedImageControls() {
-        apiClient.setPalette(CameraSettings.getPalette(context))
-        apiClient.setHotspot(CameraSettings.isHotspotEnabled(context))
-        apiClient.setBrightness(CameraSettings.getBrightness(context))
-        apiClient.setContrast(CameraSettings.getContrast(context))
-        apiClient.setImageEnhancement(CameraSettings.isImageEnhancementEnabled(context))
-    }
-
-    val libVLC = remember {
-        LibVLC(
-            context,
-            arrayListOf(
-                "--rtsp-tcp",
-                "--network-caching=300",
-                "--rtsp-frame-buffer-size=500000",
-                "--live-caching=300",
-                "--file-caching=300"
-            )
-        )
-    }
-
-    fun startRecordingViaVlc() {
-        if (recordingPlayer != null) return
-
-        val file = createVideoFile(context)
-        recordingTempFile = file
-
-        val recPlayer = MediaPlayer(libVLC)
-
-        val sout = ":sout=#std{access=file,mux=mp4,dst='${file.absolutePath}'}"
-
-        val media = Media(libVLC, rtspUrl.toUri()).apply {
-            addOption(":rtsp-tcp")
-            addOption(":network-caching=300")
-            addOption(sout)
-            addOption(":sout-keep")
-        }
-
-        recPlayer.media = media
-        media.release()
-
-        recPlayer.play()
-
-        recordingPlayer = recPlayer
-        isRecording = true
-    }
-
-    suspend fun stopRecordingViaVlc() {
-        val rec = recordingPlayer
-        val file = recordingTempFile
-
-        recordingPlayer = null
-        recordingTempFile = null
-        isRecording = false
-
-        try {
-            rec?.stop()
-            rec?.release()
-        } catch (_: Exception) {
-        }
-
-        delay(800.milliseconds)
-
-        file?.let { videoFile ->
-            if (videoFile.exists() && videoFile.length() > 1024) {
-                saveVideoToGallery(context, videoFile)
-                galleryRefreshKey++
-                Toast.makeText(
-                    context,
-                    "Video saved (${videoFile.length() / 1024}KB)",
-                    Toast.LENGTH_SHORT
-                ).show()
-            } else {
-                if (videoFile.exists()) videoFile.delete()
-                Toast.makeText(context, context.getString(R.string.video_too_small), Toast.LENGTH_LONG).show()
+    // One-shot messages from the camera session.
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            val message = when (event) {
+                is SessionEvent.ConnectManually ->
+                    context.getString(R.string.wifi_connect_manually, event.ssid)
+                SessionEvent.WifiFailed -> context.getString(R.string.wifi_connection_failed)
+                is SessionEvent.VideoSaved -> {
+                    galleryRefreshKey++
+                    "Video saved (${event.sizeKb}KB)"
+                }
+                SessionEvent.VideoTooSmall -> context.getString(R.string.video_too_small)
             }
-        }
-    }
-
-    LaunchedEffect(isRecording) {
-        if (isRecording) {
-            while (isRecording) {
-                delay(1000.milliseconds)
-                recordingDuration++
-            }
-        } else {
-            recordingDuration = 0
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -370,225 +266,73 @@ fun VideoStreamScreen() {
             val mainHandler = Handler(Looper.getMainLooper())
 
             try {
-                while (isActive && objectDetectionEnabled && isPlaying) {
+                while (isActive) {
                     delay(1500.milliseconds)
 
-                    surfaceView?.let { view ->
-                        // Re-use cached bitmap or create new if size changed
-                        if ((cachedBitmap == null) || (cachedBitmap.width != view.width) || (cachedBitmap.height != view.height)) {
-                            cachedBitmap?.recycle()
-                            cachedBitmap = createBitmap(view.width, view.height)
-                        }
+                    val view = surfaceView ?: continue
+                    if (view.width <= 0 || view.height <= 0) continue
 
-                        val bitmap = cachedBitmap
+                    // Re-use cached bitmap or create new if size changed
+                    val reusable = cachedBitmap
+                    val bitmap = if (reusable != null && reusable.width == view.width && reusable.height == view.height) {
+                        reusable
+                    } else {
+                        reusable?.recycle()
+                        createBitmap(view.width, view.height).also { cachedBitmap = it }
+                    }
 
-                        try {
-                            // Use suspendCancellableCoroutine inside NonCancellable context to ensure copy completes
-                            // before detection logic proceeds or cleanup happens, preventing race conditions with recycle()
-                            val copyResult = withContext(NonCancellable) {
-                                suspendCancellableCoroutine { cont ->
-                                    try {
-                                        PixelCopy.request(
-                                            view.holder.surface,
-                                            bitmap,
-                                            { result ->
-                                                if (cont.isActive) {
-                                                    cont.resume(result)
-                                                }
-                                            },
-                                            mainHandler
-                                        )
-                                    } catch (e: Exception) {
-                                        if (cont.isActive) {
-                                            cont.resumeWithException(e)
-                                        }
+                    try {
+                        // NonCancellable: the copy must finish before the bitmap can be reused or recycled.
+                        val copyResult = withContext(NonCancellable) {
+                            suspendCancellableCoroutine { cont ->
+                                try {
+                                    PixelCopy.request(
+                                        view.holder.surface,
+                                        bitmap,
+                                        { result ->
+                                            if (cont.isActive) {
+                                                cont.resume(result)
+                                            }
+                                        },
+                                        mainHandler
+                                    )
+                                } catch (e: Exception) {
+                                    if (cont.isActive) {
+                                        cont.resumeWithException(e)
                                     }
                                 }
                             }
-
-                            if (copyResult == PixelCopy.SUCCESS) {
-                                val objects = withContext(Dispatchers.Default) {
-                                    detector.detectObjects(bitmap)
-                                }
-                                detectedObjects = objects
-                            }
-                        } catch (e: Exception) {
-                            AppLogger.log("Frame Capture Error: ${e.message}", AppLogger.LogType.ERROR)
                         }
+
+                        if (copyResult == PixelCopy.SUCCESS) {
+                            detectedObjects = viewModel.detect(bitmap)
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        AppLogger.log("Frame Capture Error: ${e.message}", AppLogger.LogType.ERROR)
                     }
                 }
             } finally {
-                // Ensure bitmap is recycled when detection stops
+                // detect() returns only after inference finished, so the bitmap is no longer in use.
                 cachedBitmap?.recycle()
+                detectedObjects = emptyList()
             }
         } else {
             detectedObjects = emptyList()
         }
     }
 
-    val mediaPlayer = remember {
-        MediaPlayer(libVLC).apply {
-            setEventListener { event ->
-                when (event.type) {
-                    MediaPlayer.Event.Opening -> {
-                        statusText = context.getString(R.string.connecting)
-                    }
-
-                    MediaPlayer.Event.Playing -> {
-                        statusText = context.getString(R.string.live)
-                        bufferPercent = 0f
-                        isConnecting = false
-                    }
-
-                    MediaPlayer.Event.Buffering -> {
-                        bufferPercent = event.buffering
-                        statusText = if (event.buffering < 100f) {
-                            context.getString(R.string.buffering, event.buffering.toInt())
-                        } else {
-                            context.getString(R.string.live)
-                        }
-                    }
-
-                    MediaPlayer.Event.EncounteredError -> {
-                        statusText = context.getString(R.string.error)
-                        isPlaying = false
-                        isConnecting = false
-                    }
-
-                    MediaPlayer.Event.Stopped -> {
-                        statusText = ""
-                        isConnecting = false
-                    }
-                }
-            }
-            this.videoScale = MediaPlayer.ScaleType.SURFACE_FILL
-        }
-    }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            recordingPlayer?.stop()
-            recordingPlayer?.release()
-            mediaPlayer.release()
-            libVLC.release()
-            detector.close()
-        }
-    }
-
-    // Connection Logic Helpers
-    val disconnectCamera: () -> Unit = {
-        connectionJob?.cancel()
-        connectionJob = null
-        isConnecting = false
-
-        scope.launch {
-            if (isRecording) {
-                stopRecordingViaVlc()
-            }
-            mediaPlayer.stop()
-            isPlaying = false
-            statusText = ""
-            withContext(Dispatchers.IO) {
-                (context as? MainActivity)?.wifiAutoConnect?.disconnect()
-            }
-            AppLogger.log("Camera disconnected", AppLogger.LogType.INFO)
-        }
-    }
-
-    val connectCamera: () -> Unit = {
-        isConnecting = true
-        connectionJob?.cancel()
-
-        connectionJob = scope.launch {
-            try {
-                val connected = withContext(Dispatchers.IO) {
-                    (context as? MainActivity)?.wifiAutoConnect?.connectToCamera()
-                        ?: false
-                }
-
-                if (connected || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                    statusText = context.getString(R.string.connecting)
-                    try {
-                        val media = Media(libVLC, rtspUrl.toUri())
-                        media.addOption(":network-caching=300")
-                        media.addOption(":rtsp-tcp")
-                        mediaPlayer.media = media
-                        media.release()
-                        mediaPlayer.play()
-                        isPlaying = true
-
-                        scope.launch {
-                            try {
-                                val info = apiClient.getDeviceInfo()
-                                if (info != null) {
-                                    val cached = CameraSettings.getCachedDeviceInfo(context)
-                                    val merged = if (cached != null &&
-                                        (info.deviceName == info.projectCode ||
-                                            info.deviceName == "Guide Camera" ||
-                                            info.deviceName == "Unknown")
-                                    ) {
-                                        info.copy(deviceName = cached.deviceName)
-                                    } else {
-                                        info
-                                    }
-                                    deviceInfo = merged
-                                    val capabilities = merged.getCapabilities()
-                                    cameraCapabilities = capabilities
-                                    CameraSettings.saveDeviceInfo(context, merged)
-                                    AppLogger.log("Kamera erkannt: ${merged.deviceName}", AppLogger.LogType.SUCCESS)
-                                    if (merged.isKnownReticleUnsupported() && deviceReticleEnabled) {
-                                        deviceReticleEnabled = false
-                                        CameraSettings.setDeviceReticleEnabled(context, false)
-                                    }
-                                    if (capabilities.reticle.hasDeviceReticle) {
-                                        apiClient.getReticleType()?.let { deviceReticleType = it }
-                                        apiClient.getReticleColor()?.let { deviceReticleColor = it }
-                                        apiClient.getReticleBrightness()?.let { deviceReticleBrightness = it }
-                                    }
-                                    applySavedImageControls()
-                                }
-                            } catch (_: Exception) {
-                                AppLogger.log("Device-Info nicht verfugbar", AppLogger.LogType.INFO)
-                            }
-                        }
-                    } catch (e: Exception) {
-                        statusText = context.getString(R.string.error)
-                        isConnecting = false
-                        AppLogger.log(
-                            "Stream Error: ${e.message}",
-                            AppLogger.LogType.ERROR
-                        )
-                    }
-                } else {
-                    statusText = context.getString(R.string.wifi_connection_failed)
-                    isConnecting = false
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.wifi_connection_failed),
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            } finally {
-                if (!isActive) {
-                    isConnecting = false
-                }
-            }
-        }
-    }
-
-    // Lifecycle Observer
+    // Stop the stream when the app goes to the background; keep it across rotation.
+    val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) {
-                if (isPlaying) {
-                    wasPlayingBeforeStop = true
-                    disconnectCamera()
-                }
-            } else if (event == Lifecycle.Event.ON_START) {
-                if (wasPlayingBeforeStop) {
-                    wasPlayingBeforeStop = false
-                    connectCamera()
-                }
+            when (event) {
+                Lifecycle.Event.ON_STOP -> viewModel.onStop(
+                    isChangingConfigurations = context.findActivity()?.isChangingConfigurations == true
+                )
+                Lifecycle.Event.ON_START -> viewModel.onStart()
+                else -> Unit
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -686,8 +430,7 @@ fun VideoStreamScreen() {
                                     holder.addCallback(object :
                                         android.view.SurfaceHolder.Callback {
                                         override fun surfaceCreated(holder: android.view.SurfaceHolder) {
-                                            mediaPlayer.vlcVout.setVideoView(this@apply)
-                                            mediaPlayer.vlcVout.attachViews()
+                                            viewModel.attachSurface(this@apply)
                                         }
 
                                         override fun surfaceChanged(
@@ -696,11 +439,11 @@ fun VideoStreamScreen() {
                                             width: Int,
                                             height: Int
                                         ) {
-                                            mediaPlayer.vlcVout.setWindowSize(width, height)
+                                            viewModel.setWindowSize(width, height)
                                         }
 
                                         override fun surfaceDestroyed(holder: android.view.SurfaceHolder) {
-                                            mediaPlayer.vlcVout.detachViews()
+                                            viewModel.detachSurface()
                                         }
                                     })
                                 }
@@ -851,11 +594,7 @@ fun VideoStreamScreen() {
                 Slider(
                     value = zoomLevel,
                     onValueChange = { zoomLevel = it },
-                    onValueChangeFinished = {
-                        scope.launch {
-                            apiClient.setZoom(zoomLevel.toInt())
-                        }
-                    },
+                    onValueChangeFinished = { viewModel.setZoom(zoomLevel) },
                     valueRange = 10f..40f,
                     steps = 29,
                     colors = SliderDefaults.colors(
@@ -911,22 +650,7 @@ fun VideoStreamScreen() {
                             name = name,
                             isSelected = selectedPalette == id,
                             isLoading = loadingPaletteId == id,
-                            onClick = {
-                                if (loadingPaletteId == null) {
-                                    scope.launch {
-                                        loadingPaletteId = id
-                                        try {
-                                            val success = apiClient.setPalette(id)
-                                            if (success) {
-                                                selectedPalette = id
-                                                CameraSettings.setPalette(context, id)
-                                            }
-                                        } finally {
-                                            loadingPaletteId = null
-                                        }
-                                    }
-                                }
-                            },
+                            onClick = { viewModel.selectPalette(id) },
                             modifier = Modifier.width(65.dp)
                         )
                     }
@@ -956,15 +680,7 @@ fun VideoStreamScreen() {
                             isPlaying -> Icons.Filled.Stop
                             else -> Icons.Filled.PlayArrow
                         },
-                        onClick = {
-                            if (isConnecting) {
-                                disconnectCamera()
-                            } else if (isPlaying) {
-                                disconnectCamera()
-                            } else {
-                                connectCamera()
-                            }
-                        },
+                        onClick = { viewModel.toggleConnection() },
                         enabled = true,
                         modifier = Modifier.weight(1f),
                         isRecording = isConnecting
@@ -990,15 +706,7 @@ fun VideoStreamScreen() {
                     DarkButton(
                         text = if (isRecording) stringResource(R.string.stop_rec) else stringResource(R.string.record),
                         icon = if (isRecording) Icons.Filled.Stop else Icons.Filled.FiberManualRecord,
-                        onClick = {
-                            scope.launch {
-                                if (isRecording) {
-                                    stopRecordingViaVlc()
-                                } else {
-                                    startRecordingViaVlc()
-                                }
-                            }
-                        },
+                        onClick = { viewModel.toggleRecording() },
                         enabled = isPlaying,
                         modifier = Modifier.weight(1f),
                         isRecording = isRecording
@@ -1029,208 +737,63 @@ fun VideoStreamScreen() {
             }
         }
 
+
         if (showSettingsDialog) {
             Dialog(
                 onDismissRequest = { showSettingsDialog = false },
                 properties = DialogProperties(usePlatformDefaultWidth = false)
             ) {
                 SettingsScreen(
-                    audioEnabled = audioEnabled,
-                    hotspotEnabled = hotspotEnabled,
-                    brightness = brightness,
-                    contrast = contrast,
-                    crosshairEnabled = crosshairEnabled,
-                    crosshairStyle = crosshairStyle,
-                    deviceReticleEnabled = deviceReticleEnabled,
+                    audioEnabled = controls.audioEnabled,
+                    hotspotEnabled = controls.hotspotEnabled,
+                    brightness = controls.brightness,
+                    contrast = controls.contrast,
+                    crosshairEnabled = controls.crosshairEnabled,
+                    crosshairStyle = controls.crosshairStyle,
+                    deviceReticleEnabled = controls.deviceReticleEnabled,
                     deviceReticleSupported = cameraCapabilities?.reticle?.hasDeviceReticle == true,
                     deviceReticleKnownUnsupported = deviceInfo?.isKnownReticleUnsupported() == true,
                     deviceReticleConnected = isPlaying,
-                    deviceReticleType = deviceReticleType,
-                    deviceReticleColor = deviceReticleColor,
-                    deviceReticleBrightness = deviceReticleBrightness,
-                    enhancementEnabled = enhancementEnabled,
-                    objectDetectionEnabled = objectDetectionEnabled,
-                    huntingAssistantEnabled = huntingAssistantEnabled,
-                    huntingAssistantCountry = huntingAssistantCountry,
-                    cameraIp = cameraIp,
+                    deviceReticleType = controls.deviceReticleType,
+                    deviceReticleColor = controls.deviceReticleColor,
+                    deviceReticleBrightness = controls.deviceReticleBrightness,
+                    enhancementEnabled = controls.enhancementEnabled,
+                    objectDetectionEnabled = controls.objectDetectionEnabled,
+                    huntingAssistantEnabled = controls.huntingAssistantEnabled,
+                    huntingAssistantCountry = controls.huntingAssistantCountry,
+                    cameraIp = controls.cameraIp,
                     onClose = { showSettingsDialog = false },
-                    onAudioChange = { enabled ->
-                        scope.launch {
-                            val success = apiClient.setAudio(if (enabled) "on" else "off")
-                            if (success) audioEnabled = enabled
-                        }
-                    },
-                    onHotspotChange = { enabled ->
-                        scope.launch {
-                            val success = apiClient.setHotspot(enabled)
-                            if (success) {
-                                hotspotEnabled = enabled
-                                CameraSettings.setHotspotEnabled(context, enabled)
-                            }
-                        }
-                    },
-                    onBrightnessChange = { level ->
-                        scope.launch {
-                            val success = apiClient.setBrightness(level)
-                            if (success) {
-                                brightness = level
-                                CameraSettings.setBrightness(context, level)
-                            }
-                        }
-                    },
-                    onContrastChange = { level ->
-                        scope.launch {
-                            val success = apiClient.setContrast(level)
-                            if (success) {
-                                contrast = level
-                                CameraSettings.setContrast(context, level)
-                            }
-                        }
-                    },
-                    onCrosshairEnabledChange = { enabled ->
-                        crosshairEnabled = enabled
-                        CameraSettings.setCrosshairEnabled(context, enabled)
-                    },
-                    onCrosshairStyleChange = { style ->
-                        crosshairStyle = style
-                        CameraSettings.setCrosshairStyle(context, style)
-                    },
-                    onDeviceReticleEnabledChange = { enabled ->
-                        if (deviceInfo?.isKnownReticleUnsupported() == true) {
-                            Log.d(DEVICE_RETICLE_TAG, "Toggle ignored — device reticle not supported on this model")
-                            return@SettingsScreen
-                        }
-                        if (cameraCapabilities?.reticle?.hasDeviceReticle != true) {
-                            Log.d(DEVICE_RETICLE_TAG, "Toggle ignored — device reticle not supported")
-                            return@SettingsScreen
-                        }
-                        if (!isPlaying) {
-                            Log.d(DEVICE_RETICLE_TAG, "Toggle ignored — camera not connected")
-                            return@SettingsScreen
-                        }
-                        val previous = deviceReticleEnabled
-                        deviceReticleEnabled = enabled
-                        scope.launch {
-                            Log.d(DEVICE_RETICLE_TAG, "Toggle requested: enabled=$enabled")
-                            val success = if (enabled) {
-                                apiClient.applyDeviceReticle(
-                                    deviceReticleType,
-                                    deviceReticleColor,
-                                    deviceReticleBrightness
-                                )
-                            } else {
-                                apiClient.setReticleEnabled(false)
-                            }
-                            if (success) {
-                                CameraSettings.setDeviceReticleEnabled(context, enabled)
-                                AppLogger.log(
-                                    "Geräte-Fadenkreuz: ${if (enabled) "EIN" else "AUS"}",
-                                    AppLogger.LogType.SUCCESS
-                                )
-                            } else {
-                                deviceReticleEnabled = previous
-                                Log.w(DEVICE_RETICLE_TAG, "Toggle failed, reverted to $previous")
-                                AppLogger.log(
-                                    "Geräte-Fadenkreuz ${if (enabled) "aktivieren" else "deaktivieren"} fehlgeschlagen",
-                                    AppLogger.LogType.ERROR
-                                )
-                            }
-                        }
-                    },
-                    onDeviceReticleTypeChange = { index ->
-                        if (cameraCapabilities?.reticle?.hasDeviceReticle != true || !isPlaying) return@SettingsScreen
-                        scope.launch {
-                            val success = apiClient.setReticleType(index)
-                            if (success) {
-                                deviceReticleType = index
-                                AppLogger.log("Geräte-Reticle Typ: $index", AppLogger.LogType.SUCCESS)
-                            } else {
-                                AppLogger.log("Geräte-Reticle Typ fehlgeschlagen", AppLogger.LogType.ERROR)
-                            }
-                        }
-                    },
-                    onDeviceReticleColorChange = { color ->
-                        if (cameraCapabilities?.reticle?.hasDeviceReticle != true || !isPlaying) return@SettingsScreen
-                        scope.launch {
-                            val success = apiClient.setReticleColor(color)
-                            if (success) {
-                                deviceReticleColor = color
-                                AppLogger.log("Geräte-Reticle Farbe: ${color.apiValue}", AppLogger.LogType.SUCCESS)
-                            } else {
-                                AppLogger.log("Geräte-Reticle Farbe fehlgeschlagen", AppLogger.LogType.ERROR)
-                            }
-                        }
-                    },
-                    onDeviceReticleBrightnessChange = { level ->
-                        if (cameraCapabilities?.reticle?.hasDeviceReticle != true || !isPlaying) return@SettingsScreen
-                        scope.launch {
-                            val success = apiClient.setReticleBrightness(level)
-                            if (success) {
-                                deviceReticleBrightness = level
-                                AppLogger.log("Geräte-Reticle Helligkeit: $level", AppLogger.LogType.SUCCESS)
-                            } else {
-                                AppLogger.log("Geräte-Reticle Helligkeit fehlgeschlagen", AppLogger.LogType.ERROR)
-                            }
-                        }
-                    },
-                    onEnhancementChange = { enabled ->
-                        scope.launch {
-                            val success = apiClient.setImageEnhancement(enabled)
-                            if (success) {
-                                enhancementEnabled = enabled
-                                CameraSettings.setImageEnhancementEnabled(context, enabled)
-                            }
-                        }
-                    },
-                    onObjectDetectionChange = { enabled ->
-                        objectDetectionEnabled = enabled
-                        AppLogger.log("AI Erkennung ${if (enabled) "EIN" else "AUS"}", AppLogger.LogType.INFO)
-                    },
-                    onHuntingAssistantEnabledChange = { enabled ->
-                        huntingAssistantEnabled = enabled
-                        CameraSettings.setHuntingAssistantEnabled(context, enabled)
-                    },
-                    onHuntingAssistantCountryChange = { country ->
-                        huntingAssistantCountry = country
-                        CameraSettings.setHuntingAssistantCountry(context, country)
-                    },
-                    onCameraIpChange = { newIp ->
-                        if (CameraSettings.setCameraIp(context, newIp)) {
-                            cameraIp = newIp
-                            AppLogger.log("Kamera IP geandert: $newIp", AppLogger.LogType.SUCCESS)
-                        } else {
-                            AppLogger.log("Ungültige IP-Adresse abgelehnt: $newIp", AppLogger.LogType.ERROR)
-                        }
-                    },
+                    onAudioChange = viewModel::setAudio,
+                    onHotspotChange = viewModel::setHotspot,
+                    onBrightnessChange = viewModel::setBrightness,
+                    onContrastChange = viewModel::setContrast,
+                    onCrosshairEnabledChange = viewModel::setCrosshairEnabled,
+                    onCrosshairStyleChange = viewModel::setCrosshairStyle,
+                    onDeviceReticleEnabledChange = viewModel::setDeviceReticleEnabled,
+                    onDeviceReticleTypeChange = viewModel::setDeviceReticleType,
+                    onDeviceReticleColorChange = viewModel::setDeviceReticleColor,
+                    onDeviceReticleBrightnessChange = viewModel::setDeviceReticleBrightness,
+                    onEnhancementChange = viewModel::setEnhancement,
+                    onObjectDetectionChange = viewModel::setObjectDetection,
+                    onHuntingAssistantEnabledChange = viewModel::setHuntingAssistantEnabled,
+                    onHuntingAssistantCountryChange = viewModel::setHuntingAssistantCountry,
+                    onCameraIpChange = viewModel::setCameraIp,
                     onShowThermalSettings = {
                         showSettingsDialog = false
                         showThermalSettingsDialog = true
                     },
-                    onWifiSsidChange = { newSsid ->
-                        CameraSettings.setWifiSsid(context, newSsid)
-                        (context as? MainActivity)?.updateWifiAutoConnect()
-                    },
-                    onWifiPasswordChange = { newPassword ->
-                        CameraSettings.setWifiPassword(context, newPassword)
-                        (context as? MainActivity)?.updateWifiAutoConnect()
-                    },
-                    onHttpPortChange = { newPort ->
-                        CameraSettings.setHttpPort(context, newPort)
-                    },
-                    onAutoConnectChange = { enabled ->
-                        CameraSettings.setAutoConnectEnabled(context, enabled)
-                    }
+                    onWifiSsidChange = viewModel::setWifiSsid,
+                    onWifiPasswordChange = viewModel::setWifiPassword,
+                    onHttpPortChange = viewModel::setHttpPort,
+                    onAutoConnectChange = viewModel::setAutoConnect
                 )
             }
         }
 
         if (showWelcomeDialog) {
             WelcomeDialog(
-                huntingAssistantEnabled = huntingAssistantEnabled,
-                onHuntingAssistantEnabledChange = { enabled ->
-                    huntingAssistantEnabled = enabled
-                    CameraSettings.setHuntingAssistantEnabled(context, enabled)
-                },
+                huntingAssistantEnabled = controls.huntingAssistantEnabled,
+                onHuntingAssistantEnabledChange = viewModel::setHuntingAssistantEnabled,
                 onDismiss = {
                     val currentVersionCode = try {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -1285,62 +848,18 @@ fun VideoStreamScreen() {
                 ThermalSettingsScreen(
                     deviceInfo = deviceInfo,
                     capabilities = cameraCapabilities,
-                    emissivity = emissivity,
-                    measureDistance = measureDistance,
-                    humidity = humidity,
-                    reflectTemperature = reflectTemperature,
-                    isShutterInProgress = isShutterInProgress,
+                    emissivity = controls.emissivity,
+                    measureDistance = controls.measureDistance,
+                    humidity = controls.humidity,
+                    reflectTemperature = controls.reflectTemperature,
+                    isShutterInProgress = controls.isShutterInProgress,
                     onClose = { showThermalSettingsDialog = false },
-                    onEmissivityChange = { value ->
-                        emissivity = value
-                        CameraSettings.setEmissivity(context, value)
-                        AppLogger.log("Emissivitat: ${"%.2f".format(value)}", AppLogger.LogType.INFO)
-                    },
-                    onDistanceChange = { value ->
-                        measureDistance = value
-                        CameraSettings.setDistance(context, value)
-                        AppLogger.log("Entfernung: ${"%.1f".format(value)} m", AppLogger.LogType.INFO)
-                    },
-                    onHumidityChange = { value ->
-                        humidity = value
-                        CameraSettings.setHumidity(context, value)
-                        AppLogger.log("Luftfeuchtigkeit: ${"%.0f".format(value)} %", AppLogger.LogType.INFO)
-                    },
-                    onReflectTempChange = { value ->
-                        reflectTemperature = value
-                        CameraSettings.setReflectTemperature(context, value)
-                        AppLogger.log("Reflexionstemperatur: ${"%.1f".format(value)} C", AppLogger.LogType.INFO)
-                    },
-                    onShutterClick = {
-                        scope.launch {
-                            isShutterInProgress = true
-                            AppLogger.log("Starte Shutter/NUC Kalibrierung...", AppLogger.LogType.INFO)
-                            val success = apiClient.triggerShutter()
-                            if (success) {
-                                AppLogger.log("Shutter/NUC erfolgreich", AppLogger.LogType.SUCCESS)
-                            } else {
-                                AppLogger.log("Shutter/NUC Fehler", AppLogger.LogType.ERROR)
-                            }
-                            isShutterInProgress = false
-                        }
-                    },
-                    onApplySettings = {
-                        scope.launch {
-                            AppLogger.log("Sende Einstellungen an Kamera...", AppLogger.LogType.INFO)
-                            var successCount = 0
-
-                            if (apiClient.setEmission(emissivity)) successCount++
-                            if (apiClient.setDistance(measureDistance)) successCount++
-                            if (apiClient.setHumidity(humidity)) successCount++
-                            if (apiClient.setReflectTemperature(reflectTemperature)) successCount++
-
-                            if (successCount > 0) {
-                                AppLogger.log("$successCount/4 Einstellungen ubertragen", AppLogger.LogType.SUCCESS)
-                            } else {
-                                AppLogger.log("Einstellungen konnten nicht ubertragen werden", AppLogger.LogType.ERROR)
-                            }
-                        }
-                    }
+                    onEmissivityChange = viewModel::setEmissivity,
+                    onDistanceChange = viewModel::setMeasureDistance,
+                    onHumidityChange = viewModel::setHumidity,
+                    onReflectTempChange = viewModel::setReflectTemperature,
+                    onShutterClick = viewModel::triggerShutter,
+                    onApplySettings = viewModel::applyThermalSettings
                 )
             }
         }

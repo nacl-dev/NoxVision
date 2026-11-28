@@ -39,7 +39,7 @@ class Converters {
         CachedWeather::class
     ],
     version = 1,
-    exportSchema = false
+    exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class HuntingDatabase : RoomDatabase() {
@@ -59,7 +59,9 @@ abstract class HuntingDatabase : RoomDatabase() {
                     HuntingDatabase::class.java,
                     "hunting_database"
                 )
-                    .fallbackToDestructiveMigration(false)
+                    // No destructive fallback: a missing migration must fail in testing instead
+                    // of silently deleting the user's shot log. Add a Migration for every
+                    // version bump and test it against the exported schema in app/schemas/.
                     .build()
                 INSTANCE = instance
                 instance

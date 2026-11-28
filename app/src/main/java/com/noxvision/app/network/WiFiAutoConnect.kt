@@ -7,18 +7,14 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.wifi.WifiNetworkSpecifier
 import android.os.Build
-import android.widget.Toast
 import androidx.annotation.RequiresApi
-import com.noxvision.app.R
 import com.noxvision.app.util.AppLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -30,12 +26,12 @@ import kotlin.time.Duration.Companion.milliseconds
  * [CompletableDeferred], so no shared mutable flag is polled across threads.
  */
 class WiFiAutoConnect(
-    private val context: Context,
+    context: Context,
     cameraSSID: String,
     cameraPassword: String
 ) {
     private val connectivityManager =
-        context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
     @Volatile
     private var cameraSSID: String = cameraSSID
@@ -60,24 +56,22 @@ class WiFiAutoConnect(
         cameraPassword = password
     }
 
+    /**
+     * Request the camera network and bind the process to it. Returns false on Android 9 and
+     * older, where apps cannot connect to a Wi-Fi network themselves; callers then ask the user
+     * to connect manually.
+     */
     suspend fun connectToCamera(): Boolean {
         val ssid = cameraSSID
-        AppLogger.log("Connecting to $ssid...", AppLogger.LogType.INFO)
-
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             AppLogger.log("Android 9: Please connect manually to $ssid", AppLogger.LogType.INFO)
-            withContext(Dispatchers.Main) {
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.wifi_connect_manually, ssid),
-                    Toast.LENGTH_LONG
-                ).show()
-            }
             return false
         }
-
+        AppLogger.log("Connecting to $ssid...", AppLogger.LogType.INFO)
         return connectModern(ssid, cameraPassword)
     }
+
+    val currentSsid: String get() = cameraSSID
 
     @RequiresApi(Build.VERSION_CODES.Q)
     private suspend fun connectModern(ssid: String, password: String): Boolean {

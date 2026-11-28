@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Custom color palette support
 
 ### Changed
+- Camera connection, stream, recording and camera controls moved out of the stream screen into `CameraSession` and `LiveViewModel`. Rotating the device, switching dark mode or changing the window size no longer stops the stream or a running recording.
+- The camera REST client uses one shared OkHttp client (connection reuse, transparent gzip) instead of `HttpURLConnection`.
+- The object-detection model is loaded on first use in the background instead of at app start; inference uses up to four threads depending on the CPU.
+- The camera Wi-Fi password is stored encrypted with an Android Keystore key. Existing plain-text passwords are migrated on first read.
+- Room exports its schema to `app/schemas/`; the destructive migration fallback was removed so a missing migration can no longer wipe the shot log.
 - Palette, hotspot, brightness, contrast, zoom, audio, and image enhancement now go through `CameraApiClient`. Saved image controls are applied once after the camera is identified.
 - Documentation updated for Google Play rollout and closed-alpha testing links.
 - Contribution guide updated to Play-first release/testing workflow.
@@ -23,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wi-Fi auto-connect releases the previous network request before a new attempt, stops waiting as soon as Android reports the network unavailable, handles a lost connection, and accepts open hotspots without a password.
 - The in-app log is thread-safe; entries written from background threads can no longer crash the log dialog.
 - A custom camera IP now works for camera controls: cleartext HTTP is allowed for the camera, and the IP field only accepts private (local) addresses.
+- Recordings are copied to the gallery only after the player reports that the file is finished, instead of after a fixed delay, and the temporary copy in app storage is deleted afterwards.
 - Billing reconciles open purchases on every connection, so purchases finished outside the app or paid later are consumed and credited instead of being refunded by Play.
 
 ### Removed

@@ -29,18 +29,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.noxvision.app.ui.NightColors
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
+import com.noxvision.app.util.findActivity
 import java.util.Date
 import java.text.SimpleDateFormat
 import java.util.Locale
-
-fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
-}
 
 @Composable
 fun FeatureBountyScreen(
