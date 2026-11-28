@@ -361,4 +361,5 @@
     <string name="device_reticle_color_green">Vert</string>
     <string name="device_reticle_color_blue">Bleu</string>
     <string name="device_reticle_color_red">Rouge</string>
+    <string name="ambient_backdrop">Remplir les bords (arrière-plan flou)</string>
 </resources>

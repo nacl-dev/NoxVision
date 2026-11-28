@@ -57,6 +57,7 @@ enum class NightMode(val key: String) {
 object CameraSettings {
     private const val PREFS_NAME = "noxvision_settings"
     private const val KEY_NIGHT_MODE = "night_mode"
+    private const val KEY_AMBIENT_BACKDROP = "ambient_backdrop"
 
     // Crosshair settings
     private const val KEY_CROSSHAIR_ENABLED = "crosshair_enabled"
@@ -517,5 +518,16 @@ object CameraSettings {
     fun setNightMode(context: Context, mode: NightMode) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit { putString(KEY_NIGHT_MODE, mode.key) }
+    }
+
+    /** Blurred copy of the stream behind the letterboxed video. On by default. */
+    fun isAmbientBackdropEnabled(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getBoolean(KEY_AMBIENT_BACKDROP, true)
+    }
+
+    fun setAmbientBackdropEnabled(context: Context, enabled: Boolean) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit { putBoolean(KEY_AMBIENT_BACKDROP, enabled) }
     }
 }

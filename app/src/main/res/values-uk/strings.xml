@@ -360,4 +360,5 @@
     <string name="device_reticle_color_green">Зелений</string>
     <string name="device_reticle_color_blue">Синій</string>
     <string name="device_reticle_color_red">Червоний</string>
+    <string name="ambient_backdrop">Заповнити краї (розмитий фон)</string>
 </resources>

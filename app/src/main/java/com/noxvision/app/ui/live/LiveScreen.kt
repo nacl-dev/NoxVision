@@ -196,7 +196,12 @@ fun LiveScreen(
                 onClickLabel = stringResource(R.string.show_controls)
             ) { touch { hudVisible = !hudVisible } }
     ) {
-        // Video keeps its aspect ratio; letterboxed on black.
+        // Image bleed: blurred copy of the stream fills the bars around the video.
+        if (controls.ambientBackdrop) {
+            AmbientBackdrop(surfaceView = surfaceView)
+        }
+
+        // Video keeps its aspect ratio; letterboxed on black or on the backdrop.
         Box(
             Modifier
                 .align(Alignment.Center)
@@ -209,6 +214,7 @@ fun LiveScreen(
                 )
         ) {
             VideoSurface(viewModel = viewModel, onSurfaceView = { surfaceView = it })
+            if (controls.ambientBackdrop) VideoEdgeFeather(isLandscape)
             if (controls.crosshairEnabled) CrosshairOverlay(controls.crosshairStyle)
             if (controls.objectDetectionEnabled && detectedObjects.isNotEmpty()) {
                 DetectionOverlay(detectedObjects)
@@ -271,6 +277,7 @@ fun LiveScreen(
             onContrast = viewModel::setContrast,
             onHotspot = viewModel::setHotspot,
             onEnhancement = viewModel::setEnhancement,
+            onAmbientBackdrop = viewModel::setAmbientBackdrop,
             onDismiss = { showImageSheet = false }
         )
     }

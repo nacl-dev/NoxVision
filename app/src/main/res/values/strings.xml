@@ -360,4 +360,5 @@
     <string name="system_picker">Mit System-Auswahl öffnen</string>
     <string name="video_saved_size">Video gespeichert (%1$d KB)</string>
     <string name="video">Video</string>
+    <string name="ambient_backdrop">Bildrand füllen (unscharfer Hintergrund)</string>
 </resources>

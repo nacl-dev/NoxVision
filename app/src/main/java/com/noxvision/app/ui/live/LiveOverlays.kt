@@ -173,6 +173,7 @@ internal fun ImageSheet(
     onContrast: (Int) -> Unit,
     onHotspot: (Boolean) -> Unit,
     onEnhancement: (Boolean) -> Unit,
+    onAmbientBackdrop: (Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
     val colors = NoxTheme.colors
@@ -244,6 +245,7 @@ internal fun ImageSheet(
 
         SheetToggle(stringResource(R.string.show_hotspot), controls.hotspotEnabled, onHotspot)
         SheetToggle(stringResource(R.string.enable_image_enhancement), controls.enhancementEnabled, onEnhancement)
+        SheetToggle(stringResource(R.string.ambient_backdrop), controls.ambientBackdrop, onAmbientBackdrop)
     }
 }
 

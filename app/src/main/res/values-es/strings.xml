@@ -361,4 +361,5 @@
     <string name="device_reticle_color_green">Verde</string>
     <string name="device_reticle_color_blue">Azul</string>
     <string name="device_reticle_color_red">Rojo</string>
+    <string name="ambient_backdrop">Rellenar bordes (fondo difuminado)</string>
 </resources>

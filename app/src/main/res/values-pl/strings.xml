@@ -360,4 +360,5 @@
     <string name="device_reticle_color_green">Zielony</string>
     <string name="device_reticle_color_blue">Niebieski</string>
     <string name="device_reticle_color_red">Czerwony</string>
+    <string name="ambient_backdrop">Wypełnij krawędzie (rozmyte tło)</string>
 </resources>

@@ -19,6 +19,10 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -36,6 +40,8 @@ import com.noxvision.app.HuntingAssistantCountry
 import com.noxvision.app.camera.StreamError
 import com.noxvision.app.camera.StreamState
 import com.noxvision.app.camera.StreamStatus
+import com.noxvision.app.ui.live.AmbientBackdropImage
+import com.noxvision.app.ui.live.VideoEdgeFeather
 import com.noxvision.app.ui.live.ConnectPanel
 import com.noxvision.app.ui.live.CrosshairOverlay
 import com.noxvision.app.ui.live.HudActions
@@ -149,6 +155,89 @@ class LiveScreenshotTest {
                 config.getOrNull(SemanticsProperties.Text)?.any { it.isNotBlank() } == true
             assertTrue("unlabeled control: $config", hasLabel)
         }
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h860dp-xhdpi")
+    fun livePortraitAmbientDark() = capture("live_portrait_ambient_dark") { LivePortraitAmbient(redLight = false) }
+
+    @Test
+    @Config(qualifiers = "w400dp-h860dp-xhdpi")
+    fun livePortraitAmbientRedLight() = capture("live_portrait_ambient_redlight") { LivePortraitAmbient(redLight = true) }
+
+    @Test
+    @Config(qualifiers = "w860dp-h400dp-xhdpi")
+    fun liveLandscapeAmbient() = capture("live_landscape_ambient") {
+        val frame = remember { fakeThermalFrame(640, 480) }
+        val sample = remember { Bitmap.createScaledBitmap(frame, 32, 24, true).asImageBitmap() }
+        NoxTheme {
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                AmbientBackdropImage(sample)
+                Box(Modifier.align(Alignment.Center).fillMaxHeight().aspectRatio(4f / 3f, matchHeightConstraintsFirst = true)) {
+                    Image(frame.asImageBitmap(), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+                    VideoEdgeFeather(isLandscape = true)
+                    CrosshairOverlay(CrosshairStyle.GAP)
+                }
+                LandscapeHud(StreamState(status = StreamStatus.LIVE, deviceInfo = device), controls, noop)
+            }
+        }
+    }
+
+    /** Same as the live view: blurred backdrop sampled at 32×24, sharp 4:3 video on top. */
+    @Composable
+    private fun LivePortraitAmbient(redLight: Boolean) {
+        val frame = remember { fakeThermalFrame(640, 480) }
+        val sample = remember { Bitmap.createScaledBitmap(frame, 32, 24, true).asImageBitmap() }
+        NoxTheme(redLight = redLight) {
+            Column(Modifier.fillMaxSize().background(Color.Black)) {
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    AmbientBackdropImage(sample)
+                    Box(Modifier.align(Alignment.Center).fillMaxWidth().aspectRatio(4f / 3f)) {
+                        Image(frame.asImageBitmap(), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+                        VideoEdgeFeather(isLandscape = false)
+                        CrosshairOverlay(CrosshairStyle.GAP)
+                    }
+                    PortraitHud(StreamState(status = StreamStatus.LIVE, deviceInfo = device), controls, noop)
+                }
+                FakeNavigationBar(selected = 0)
+            }
+        }
+    }
+
+    /** White-hot style test scene: cool sky, warmer ground, two warm animals and a tree line. */
+    private fun fakeThermalFrame(w: Int, h: Int): Bitmap {
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        p.shader = android.graphics.LinearGradient(
+            0f, 0f, 0f, h.toFloat(),
+            intArrayOf(0xFF1A1A1A.toInt(), 0xFF2E2E2E.toInt(), 0xFF6B6B6B.toInt(), 0xFF8C8C8C.toInt()),
+            floatArrayOf(0f, 0.45f, 0.75f, 1f),
+            android.graphics.Shader.TileMode.CLAMP
+        )
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
+        p.shader = null
+        // tree line
+        p.color = 0xFF4A4A4A.toInt()
+        for (i in 0 until 14) {
+            val x = i * w / 13f
+            c.drawCircle(x, h * 0.42f, w * 0.06f, p)
+        }
+        c.drawRect(0f, h * 0.42f, w.toFloat(), h * 0.5f, p)
+        // two deer-like warm bodies
+        fun animal(cx: Float, cy: Float, s: Float) {
+            p.shader = android.graphics.RadialGradient(cx, cy, s * 1.4f, 0xFFFFFFFF.toInt(), 0xFFB0B0B0.toInt(), android.graphics.Shader.TileMode.CLAMP)
+            c.drawOval(cx - s, cy - s * 0.45f, cx + s, cy + s * 0.45f, p)
+            c.drawCircle(cx + s * 0.95f, cy - s * 0.55f, s * 0.28f, p)
+            p.shader = null
+            p.color = 0xFFDDDDDD.toInt()
+            p.strokeWidth = s * 0.12f
+            c.drawLine(cx - s * 0.6f, cy + s * 0.3f, cx - s * 0.6f, cy + s * 1.0f, p)
+            c.drawLine(cx + s * 0.6f, cy + s * 0.3f, cx + s * 0.6f, cy + s * 1.0f, p)
+        }
+        animal(w * 0.38f, h * 0.62f, w * 0.09f)
+        animal(w * 0.68f, h * 0.68f, w * 0.07f)
+        return bmp
     }
 
     @Composable

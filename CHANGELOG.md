@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - New app layout with bottom navigation: Live, Gallery, Hunt (when the hunting assistant is on) and More. Back navigation and predictive back work through Navigation Compose instead of stacked full-screen dialogs.
 - Live view redesign: full-screen video with a HUD (status, zoom steps, tool chips for palette, reticle, AI and NUC, large shutter and record buttons) that hides after a few seconds and returns on tap. Landscape layout with side rails; the navigation bar is hidden there.
+- Image bleed on the live view: a blurred, dimmed copy of the stream (sampled at 32×24 about eight times per second) fills the letterbox areas and the video edges are feathered, so the 4:3 picture appears to cover the screen without being stretched or cropped. Tinted red and dimmer in red-light mode; can be turned off in the image sheet.
 - Connection screen with steps (Wi-Fi, video stream), a specific error message per step and a retry button.
 - Image sheet over the live view for palette, brightness, contrast, hotspot and image enhancement.
 - "Today" card in the Hunt tab with sunrise, sunset and wind from the last weather lookup.

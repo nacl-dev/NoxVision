@@ -65,6 +65,8 @@ data class CameraControls(
     val zoomLevel: Float = 10f,
     val crosshairEnabled: Boolean,
     val crosshairStyle: CrosshairStyle,
+    /** Blurred stream copy filling the letterbox areas around the video. */
+    val ambientBackdrop: Boolean = true,
     val deviceReticleEnabled: Boolean,
     val deviceReticleType: Int = 1,
     val deviceReticleColor: DeviceReticleColor = DeviceReticleColor.WHITE,
@@ -168,6 +170,7 @@ class LiveViewModel @JvmOverloads constructor(
         enhancementEnabled = CameraSettings.isImageEnhancementEnabled(app),
         crosshairEnabled = CameraSettings.isCrosshairEnabled(app),
         crosshairStyle = CameraSettings.getCrosshairStyle(app),
+        ambientBackdrop = CameraSettings.isAmbientBackdropEnabled(app),
         deviceReticleEnabled = CameraSettings.isDeviceReticleEnabled(app),
         emissivity = CameraSettings.getEmissivity(app),
         measureDistance = CameraSettings.getDistance(app),
@@ -312,6 +315,11 @@ class LiveViewModel @JvmOverloads constructor(
     fun setCrosshairEnabled(enabled: Boolean) {
         _controls.update { it.copy(crosshairEnabled = enabled) }
         CameraSettings.setCrosshairEnabled(app, enabled)
+    }
+
+    fun setAmbientBackdrop(enabled: Boolean) {
+        _controls.update { it.copy(ambientBackdrop = enabled) }
+        CameraSettings.setAmbientBackdropEnabled(app, enabled)
     }
 
     fun setCrosshairStyle(style: CrosshairStyle) {
