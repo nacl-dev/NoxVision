@@ -27,7 +27,7 @@ The app does not sell personal data.
 
 Depending on the feature you use, data may be sent to:
 
-- OpenWeather (weather requests; e.g., coordinates and request metadata)
+- Open-Meteo (weather requests; coordinates rounded to about 1 km and request metadata such as your IP address). See https://open-meteo.com/en/terms
 - Google Play Billing (purchase handling and purchase status)
 - Guide camera devices on your local network (RTSP/HTTP control)
 

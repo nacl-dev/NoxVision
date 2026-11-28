@@ -6,6 +6,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.noxvision.app.hunting.database.dao.HuntRecordDao
 import com.noxvision.app.hunting.database.dao.HuntingStandDao
 import com.noxvision.app.hunting.database.dao.WaypointDao
@@ -38,7 +40,7 @@ class Converters {
         HuntingStand::class,
         CachedWeather::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -62,10 +64,28 @@ abstract class HuntingDatabase : RoomDatabase() {
                     // No destructive fallback: a missing migration must fail in testing instead
                     // of silently deleting the user's shot log. Add a Migration for every
                     // version bump and test it against the exported schema in app/schemas/.
+                    .addMigrations(MIGRATION_1_2)
                     .build()
                 INSTANCE = instance
                 instance
             }
         }
+    }
+}
+
+/**
+ * v1 → v2: wind directions per stand, Streckenliste fields per kill, hourly forecast cache.
+ * Only adds columns, so existing entries are kept unchanged.
+ */
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE hunting_stands ADD COLUMN goodWindMask INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE hunt_records ADD COLUMN standId INTEGER")
+        db.execSQL("ALTER TABLE hunt_records ADD COLUMN shotDistance INTEGER")
+        db.execSQL("ALTER TABLE hunt_records ADD COLUMN caliber TEXT")
+        db.execSQL("ALTER TABLE hunt_records ADD COLUMN gameTagNumber TEXT")
+        db.execSQL("ALTER TABLE hunt_records ADD COLUMN trichinaSampleNumber TEXT")
+        db.execSQL("ALTER TABLE hunt_records ADD COLUMN trackingRequired INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE cached_weather ADD COLUMN hourlyJson TEXT NOT NULL DEFAULT ''")
     }
 }

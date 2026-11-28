@@ -12,18 +12,20 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStreamWriter
 import java.text.SimpleDateFormat
+import com.noxvision.app.hunting.HuntingYear
 import java.util.Date
 import java.util.Locale
 
 class CsvExporter(private val context: Context) {
 
-    suspend fun exportRecords(records: List<HuntRecord>): Result<String> {
+    /** @param standNames stand id → name, to write the stand instead of its id. */
+    suspend fun exportRecords(records: List<HuntRecord>, standNames: Map<Long, String> = emptyMap()): Result<String> {
         return withContext(Dispatchers.IO) {
             try {
                 val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
                 val filename = "jagdtagebuch_$timestamp.csv"
 
-                val csvContent = buildCsvContent(records)
+                val csvContent = buildCsvContent(records, standNames)
 
                 val savedPath = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     saveToMediaStore(filename, csvContent)
@@ -38,11 +40,15 @@ class CsvExporter(private val context: Context) {
         }
     }
 
-    private fun buildCsvContent(records: List<HuntRecord>): String {
+    internal fun buildCsvContent(records: List<HuntRecord>, standNames: Map<Long, String> = emptyMap()): String {
         val sb = StringBuilder()
 
         // Header
-        sb.appendLine("ID;Datum;Uhrzeit;Wildart;Geschlecht;Gewicht (kg);Breitengrad;Laengengrad;Bundesland;Mondphase;Notizen")
+        sb.appendLine(
+            "ID;Datum;Uhrzeit;Jagdjahr;Wildart;Geschlecht;Gewicht (kg);Breitengrad;Laengengrad;Bundesland;" +
+                "Stand;Schussentfernung (m);Kaliber;Wildmarke;Trichinenprobe;Nachsuche;Wetter;Mondphase;Notizen"
+        )
+        val zone = java.util.TimeZone.getDefault()
 
         // Data rows
         val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.GERMANY)
@@ -53,12 +59,20 @@ class CsvExporter(private val context: Context) {
             sb.append(record.id).append(";")
             sb.append(dateFormat.format(date)).append(";")
             sb.append(timeFormat.format(date)).append(";")
+            sb.append(HuntingYear.of(record.timestamp, zone).label).append(";")
             sb.append(escapeCsv(record.wildlifeType)).append(";")
             sb.append(escapeCsv(record.gender ?: "")).append(";")
             sb.append(record.estimatedWeight ?: "").append(";")
             sb.append(record.latitude?.toString() ?: "").append(";")
             sb.append(record.longitude?.toString() ?: "").append(";")
             sb.append(escapeCsv(record.bundesland ?: "")).append(";")
+            sb.append(escapeCsv(record.standId?.let { standNames[it] } ?: "")).append(";")
+            sb.append(record.shotDistance ?: "").append(";")
+            sb.append(escapeCsv(record.caliber ?: "")).append(";")
+            sb.append(escapeCsv(record.gameTagNumber ?: "")).append(";")
+            sb.append(escapeCsv(record.trichinaSampleNumber ?: "")).append(";")
+            sb.append(if (record.trackingRequired) "ja" else "nein").append(";")
+            sb.append(escapeCsv(record.weatherSnapshot ?: "")).append(";")
             sb.append(escapeCsv(record.moonPhase ?: "")).append(";")
             sb.append(escapeCsv(record.notes ?: ""))
             sb.appendLine()

@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Hunt tab reworked around what matters on a sit:
+  - **Legal daytime** for hoofed game (§ 19 BJagdG: 1.5 h before sunrise to 1.5 h after sunset; wild boar excepted), with sunrise, sunset and moon.
+  - **Wind now and over the next hours** (direction arrows, speed, compass sector) from the hourly forecast.
+  - **Stands for this wind**: each stand stores the wind directions it can be hunted with; the overview marks stands as good, unfavourable or calm for the current wind. Directions can be set when adding a stand on the map or edited in the overview.
+  - **Bag of the current hunting year** (1 April – 31 March) per game type and sex/age class.
+- Kill records: date and time can be set (entries made later keep the real time), plus stand, shot distance, calibre (prefilled from the last entry), game tag / certificate number, Trichinella sample number (wild boar, badger) and "tracking required". A short weather note is stored when the cached weather matches the kill time.
+- Bag list grouped by hunting year with a year selector; CSV and PDF exports include the new fields and a per-year summary.
 - New app layout with bottom navigation: Live, Gallery, Hunt (when the hunting assistant is on) and More. Back navigation and predictive back work through Navigation Compose instead of stacked full-screen dialogs.
 - Live view redesign: full-screen video with a HUD (status, zoom steps, tool chips for palette, reticle, AI and NUC, large shutter and record buttons) that hides after a few seconds and returns on tap. Landscape layout with side rails; the navigation bar is hidden there.
 - Image bleed on the live view: a blurred, dimmed copy of the stream (sampled at 32×24 about eight times per second) fills the letterbox areas and the video edges are feathered, so the 4:3 picture appears to cover the screen without being stretched or cropped. Tinted red and dimmer in red-light mode; can be turned off in the image sheet.
@@ -28,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Custom color palette support
 
 ### Changed
+- Weather now comes from Open-Meteo (public API, no key; data CC BY 4.0, attributed in the app). The OpenWeather API key and its build setting were removed. Coordinates are rounded to about 1 km before the request. Weather descriptions are shown in the app language.
+- Database schema v2 with a tested migration from v1 (existing kill records and stands are kept).
 - Release builds are shrunk with R8 (code 60 MB → 6 MB dex); unused BouncyCastle post-quantum tables are excluded. Keep rules cover LibVLC, LiteRT and PDFBox.
 - APK signing uses scheme v2 only (v1 is not needed for minSdk 24).
 - Credit balances are trusted only with a valid Keystore HMAC; the old salted SHA-256 checksum and the "trust first use" path were removed.
@@ -45,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Contribution guide updated to Play-first release/testing workflow.
 
 ### Fixed
+- Editing a kill record no longer resets its date to the time of editing or recomputes the moon phase for today.
 - Object detection treats `person` and `Person` as the same class, so distance estimation works with the lowercase label map.
 - Detection results are logged only when the set of detected classes changes.
 - Wi-Fi auto-connect releases the previous network request before a new attempt, stops waiting as soon as Android reports the network unavailable, handles a lost connection, and accepts open hotspots without a password.

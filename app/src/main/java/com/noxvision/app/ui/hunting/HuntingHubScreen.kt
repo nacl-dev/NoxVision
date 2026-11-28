@@ -159,32 +159,10 @@ private fun HuntingHubContent(
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
-            RevierTodayCard(onOpenWeather = { onNavigate(HuntingScreen.WEATHER) })
-
-            // Quick Info Cards
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Moon Phase Card
-                QuickInfoCard(
-                    modifier = Modifier.weight(1f),
-                    icon = moonInfo.phase.icon,
-                    title = stringResource(R.string.moon_phase),
-                    subtitle = stringResource(
-                        R.string.illumination,
-                        moonInfo.illuminationPercent.toInt().coerceIn(0, 100)
-                    )
-                )
-
-                // Records Count Card
-                QuickInfoCard(
-                    modifier = Modifier.weight(1f),
-                    icon = "\uD83D\uDCDD",
-                    title = stringResource(R.string.entries, recordCount),
-                    subtitle = stringResource(R.string.hunting_diary)
-                )
-            }
+            RevierOverview(
+                onOpenWeather = { onNavigate(HuntingScreen.WEATHER) },
+                onOpenBagList = { onNavigate(HuntingScreen.ABSCHUSS_LIST) }
+            )
 
             HorizontalDivider(color = NightColors.surface, modifier = Modifier.padding(vertical = 8.dp))
 

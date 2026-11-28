@@ -1,5 +1,16 @@
 package com.noxvision.app.ui.hunting
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.noxvision.app.hunting.BagLine
+import com.noxvision.app.hunting.BagList
+import com.noxvision.app.hunting.HuntingYear
+import com.noxvision.app.ui.components.NoxCard
+import com.noxvision.app.ui.components.SectionLabel
+import com.noxvision.app.ui.theme.NoxTheme
+import java.util.TimeZone
 import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -42,7 +53,20 @@ fun AbschussListScreen(
     val scope = rememberCoroutineScope()
     val db = remember { HuntingDatabase.getDatabase(context) }
 
-    val records by db.huntRecordDao().getAllRecords().collectAsState(initial = emptyList())
+    val allRecords by db.huntRecordDao().getAllRecords().collectAsState(initial = emptyList())
+
+    // The bag list is kept per hunting year (1 April – 31 March), as authorities expect it.
+    val zone = remember { TimeZone.getDefault() }
+    val now = remember { System.currentTimeMillis() }
+    val years = remember(allRecords) { BagList.years(allRecords, now, zone) }
+    var selectedYearStart by rememberSaveable { mutableIntStateOf(HuntingYear.of(now, zone).startYear) }
+    val selectedYear = HuntingYear(selectedYearStart)
+    val records = remember(allRecords, selectedYearStart) {
+        allRecords.filter { selectedYear.contains(it.timestamp, zone) }
+    }
+    val bagLines = remember(allRecords, selectedYearStart) { BagList.summarize(allRecords, selectedYear, zone) }
+    val stands by db.huntingStandDao().getAllStands().collectAsState(initial = emptyList())
+    val standNames = remember(stands) { stands.associate { it.id to it.name } }
 
     var showExportMenu by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf<Long?>(null) }
@@ -87,7 +111,7 @@ fun AbschussListScreen(
                                         showExportMenu = false
                                         scope.launch {
                                             val exporter = CsvExporter(context)
-                                            val result = exporter.exportRecords(records)
+                                            val result = exporter.exportRecords(records, standNames)
                                             exportMessage = if (result.isSuccess) {
                                                 context.getString(R.string.csv_saved, result.getOrNull().orEmpty())
                                             } else {
@@ -105,7 +129,7 @@ fun AbschussListScreen(
                                         showExportMenu = false
                                         scope.launch {
                                             val exporter = PdfExporter(context)
-                                            val result = exporter.exportRecords(records)
+                                            val result = exporter.exportRecords(records, title = "Streckenliste ${selectedYear.label}", standNames = standNames)
                                             exportMessage = if (result.isSuccess) {
                                                 context.getString(R.string.pdf_saved, result.getOrNull().orEmpty())
                                             } else {
@@ -137,7 +161,7 @@ fun AbschussListScreen(
         },
         containerColor = NightColors.background
     ) { paddingValues ->
-        if (records.isEmpty()) {
+        if (allRecords.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -176,6 +200,14 @@ fun AbschussListScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(vertical = 8.dp)
             ) {
+                item(key = "bag-header") {
+                    BagHeader(
+                        years = years,
+                        selectedYear = selectedYear,
+                        onSelectYear = { selectedYearStart = it.startYear },
+                        lines = bagLines
+                    )
+                }
                 items(records, key = { it.id }) { record ->
                     HuntRecordCard(
                         record = record,
@@ -281,6 +313,19 @@ private fun HuntRecordCard(
                         fontSize = 11.sp
                     )
                 }
+                val details = listOfNotNull(
+                    record.shotDistance?.let { "$it m" },
+                    record.caliber,
+                    record.gameTagNumber?.let { "# $it" },
+                    stringResource(R.string.tracking).takeIf { record.trackingRequired }
+                )
+                if (details.isNotEmpty()) {
+                    Text(
+                        text = details.joinToString(" · "),
+                        color = NightColors.onBackground,
+                        fontSize = 11.sp
+                    )
+                }
             }
 
             IconButton(onClick = onDelete) {
@@ -289,6 +334,59 @@ private fun HuntRecordCard(
                     contentDescription = stringResource(R.string.delete),
                     tint = NightColors.error
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BagHeader(
+    years: List<HuntingYear>,
+    selectedYear: HuntingYear,
+    onSelectYear: (HuntingYear) -> Unit,
+    lines: List<BagLine>
+) {
+    val colors = NoxTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            years.forEach { year ->
+                FilterChip(
+                    selected = year == selectedYear,
+                    onClick = { onSelectYear(year) },
+                    label = { Text(year.label) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = colors.primary,
+                        selectedLabelColor = colors.onPrimary
+                    )
+                )
+            }
+        }
+        NoxCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                SectionLabel(stringResource(R.string.bag_title, selectedYear.label))
+                if (lines.isEmpty()) {
+                    Text(stringResource(R.string.bag_empty), style = NoxTheme.type.bodySmall, color = colors.onSurfaceMuted)
+                } else {
+                    lines.forEach { line ->
+                        Row(Modifier.fillMaxWidth()) {
+                            Text(
+                                listOfNotNull(line.wildlifeType, line.gender).joinToString(" · "),
+                                style = NoxTheme.type.body,
+                                color = colors.onBackground,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text("${line.count}", style = NoxTheme.type.data, color = colors.onBackground)
+                        }
+                    }
+                    Text(
+                        stringResource(R.string.bag_total, lines.sumOf { it.count }),
+                        style = NoxTheme.type.bodySmall,
+                        color = colors.onSurfaceMuted
+                    )
+                }
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.noxvision.app.ui.hunting
 
+import com.noxvision.app.hunting.WindSector
+import androidx.compose.runtime.mutableIntStateOf
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
@@ -273,6 +275,7 @@ fun MapScreen(
     if (showAddStandDialog && longPressLocation != null) {
         var standName by remember { mutableStateOf("") }
         var standType by remember { mutableStateOf(HuntingStandType.HOCHSITZ) }
+        var standWindMask by remember { mutableIntStateOf(0) }
         var standTypeExpanded by remember { mutableStateOf(false) }
 
         AlertDialog(
@@ -321,6 +324,20 @@ fun MapScreen(
                         }
                     }
 
+                    // Which wind (where it comes from) keeps the scent away from the game.
+                    Text(stringResource(R.string.stand_good_winds), fontSize = 12.sp)
+                    androidx.compose.foundation.layout.FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        WindSector.entries.forEach { sector ->
+                            FilterChip(
+                                selected = standWindMask and sector.bit != 0,
+                                onClick = { standWindMask = standWindMask xor sector.bit },
+                                label = { Text(stringResource(sector.labelRes)) }
+                            )
+                        }
+                    }
+
                     Text(
                         text = stringResource(
                             R.string.stand_position,
@@ -340,7 +357,8 @@ fun MapScreen(
                                     latitude = longPressLocation!!.latitude,
                                     longitude = longPressLocation!!.longitude,
                                     type = standType,
-                                    notes = null
+                                    notes = null,
+                                    goodWindMask = standWindMask
                                 )
                                 db.huntingStandDao().insert(stand)
                             }

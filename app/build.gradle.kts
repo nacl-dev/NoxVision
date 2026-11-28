@@ -63,12 +63,6 @@ android {
 
         // Set APK name
         base.archivesName.set("NoxVision-v${versionName}")
-
-        val apiKey = readSecret("OPENWEATHER_API_KEY")
-            ?.trim()
-            ?.removeSurrounding("\"")
-            ?: ""
-        buildConfigField("String", "OPENWEATHER_API_KEY", "\"$apiKey\"")
     }
 
     signingConfigs {

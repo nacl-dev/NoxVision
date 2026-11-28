@@ -30,6 +30,8 @@ import com.noxvision.app.hunting.database.entities.CachedWeather
 import com.noxvision.app.hunting.location.HuntingLocationManager
 import com.noxvision.app.hunting.moon.MoonPhaseCalculator
 import com.noxvision.app.hunting.weather.WeatherCache
+import com.noxvision.app.hunting.weather.HuntingWeather
+import com.noxvision.app.hunting.weather.WeatherCodes
 import com.noxvision.app.hunting.weather.WeatherIconHelper
 import com.noxvision.app.ui.NightColors
 import com.noxvision.app.ui.SettingsSectionHeader
@@ -233,7 +235,7 @@ fun WeatherScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = WeatherIconHelper.getWeatherEmoji(w.icon),
+                            text = WeatherCodes.emoji(w.icon),
                             fontSize = 64.sp
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -253,13 +255,21 @@ fun WeatherScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = w.description.replaceFirstChar { it.uppercase() },
+                            // Open-Meteo: localised from the WMO code; old OpenWeather cache: stored text.
+                            text = WeatherCodes.codeOf(w.icon)?.let { stringResource(WeatherCodes.descriptionRes(it)) }
+                                ?: w.description.replaceFirstChar { it.uppercase() },
                             color = NightColors.onSurface,
                             fontSize = 16.sp
                         )
 
                         // Hunting conditions
-                        val (isGood, conditionText) = WeatherIconHelper.isGoodHuntingWeather(w)
+                        val issues = HuntingWeather.issues(w)
+                        val isGood = issues.isEmpty()
+                        val conditionText = if (isGood) {
+                            stringResource(R.string.hunting_conditions_good)
+                        } else {
+                            issues.map { stringResource(it.labelRes) }.joinToString(", ")
+                        }
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = conditionText,
@@ -442,6 +452,14 @@ fun WeatherScreen(
                     }
                 }
             }
+
+            // Required by the Open-Meteo licence (CC BY 4.0).
+            Text(
+                text = stringResource(R.string.weather_attribution),
+                color = NightColors.onBackground.copy(alpha = 0.6f),
+                fontSize = 11.sp,
+                modifier = Modifier.padding(top = 8.dp)
+            )
 
             Spacer(modifier = Modifier.height(32.dp))
         }

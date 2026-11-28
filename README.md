@@ -41,7 +41,7 @@ The app is available on Google Play. End users should install from the store; Gi
 **Hunting assistant**
 
 - Shot documentation and journal entries
-- Weather via OpenWeather API
+- Weather and hourly wind forecast via [Open-Meteo](https://open-meteo.com) (no API key; data CC BY 4.0)
 - Hunting calendar and season tracking
 - Offline maps, waypoints, and compass navigation
 

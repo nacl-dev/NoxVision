@@ -41,7 +41,11 @@ import com.noxvision.app.R
 import com.noxvision.app.HuntingAssistantCountry
 import com.noxvision.app.hunting.calendar.HuntingSeasonData
 import com.noxvision.app.hunting.database.HuntingDatabase
+import com.noxvision.app.hunting.database.entities.CachedWeather
 import com.noxvision.app.hunting.database.entities.HuntRecord
+import com.noxvision.app.hunting.database.entities.HuntingStand
+import com.noxvision.app.hunting.WindSector
+import com.noxvision.app.hunting.needsTrichinaSample
 import com.noxvision.app.hunting.database.entities.WildlifeTypes
 import com.noxvision.app.hunting.location.HuntingLocationManager
 import com.noxvision.app.hunting.maps.OfflineMapManager
@@ -77,6 +81,19 @@ fun AbschussFormScreen(
     var isLoading by remember { mutableStateOf(false) }
     var photoUri by remember { mutableStateOf<Uri?>(null) }
 
+    // Streckenliste / game-meat records (schema v2)
+    var killTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var standId by remember { mutableStateOf<Long?>(null) }
+    var shotDistance by remember { mutableStateOf("") }
+    var caliber by remember { mutableStateOf("") }
+    var gameTagNumber by remember { mutableStateOf("") }
+    var trichinaSampleNumber by remember { mutableStateOf("") }
+    var trackingRequired by remember { mutableStateOf(false) }
+    // Kept from the stored record so editing does not overwrite them with today's values.
+    var storedMoonPhase by remember { mutableStateOf<String?>(null) }
+    var storedWeatherSnapshot by remember { mutableStateOf<String?>(null) }
+    val stands by db.huntingStandDao().getAllStands().collectAsState(initial = emptyList())
+
     // Load existing record if editing
     LaunchedEffect(recordId) {
         if (recordId != null) {
@@ -99,7 +116,19 @@ fun AbschussFormScreen(
                 it.thermalImagePath?.let { path ->
                     photoUri = path.toUri()
                 }
+                killTime = it.timestamp
+                standId = it.standId
+                shotDistance = it.shotDistance?.toString() ?: ""
+                caliber = it.caliber ?: ""
+                gameTagNumber = it.gameTagNumber ?: ""
+                trichinaSampleNumber = it.trichinaSampleNumber ?: ""
+                trackingRequired = it.trackingRequired
+                storedMoonPhase = it.moonPhase
+                storedWeatherSnapshot = it.weatherSnapshot
             }
+        } else {
+            // Most hunters shoot the same rifle: prefill the calibre of the last entry.
+            db.huntRecordDao().getLatestCaliber()?.let { caliber = it }
         }
     }
 
@@ -151,6 +180,28 @@ fun AbschussFormScreen(
                 onEstimatedWeightChange = { estimatedWeight = it }
             )
 
+            KillTimeSection(killTime = killTime, onKillTimeChange = { killTime = it })
+
+            HorizontalDivider(color = NightColors.surface, modifier = Modifier.padding(vertical = 4.dp))
+
+            ProofSection(
+                wildlifeType = wildlifeType,
+                gender = gender,
+                stands = stands,
+                standId = standId,
+                onStandIdChange = { standId = it },
+                shotDistance = shotDistance,
+                onShotDistanceChange = { shotDistance = it },
+                caliber = caliber,
+                onCaliberChange = { caliber = it },
+                gameTagNumber = gameTagNumber,
+                onGameTagNumberChange = { gameTagNumber = it },
+                trichinaSampleNumber = trichinaSampleNumber,
+                onTrichinaSampleNumberChange = { trichinaSampleNumber = it },
+                trackingRequired = trackingRequired,
+                onTrackingRequiredChange = { trackingRequired = it }
+            )
+
             HorizontalDivider(color = NightColors.surface, modifier = Modifier.padding(vertical = 4.dp))
 
             LocationSection(
@@ -186,11 +237,14 @@ fun AbschussFormScreen(
                 onClick = {
                     isLoading = true
                     scope.launch {
-                        val moonInfo = MoonPhaseCalculator.calculateMoonPhase()
+                        val moonPhase = storedMoonPhase
+                            ?: MoonPhaseCalculator.calculateMoonPhase(killTime).phase.germanName
+                        val weatherSnapshot = storedWeatherSnapshot
+                            ?: weatherSnapshotFor(db.weatherDao().getCachedWeather(), killTime)
 
                         val record = HuntRecord(
                             id = recordId ?: 0,
-                            timestamp = System.currentTimeMillis(),
+                            timestamp = killTime,
                             latitude = latitude,
                             longitude = longitude,
                             wildlifeType = wildlifeType,
@@ -198,9 +252,17 @@ fun AbschussFormScreen(
                             estimatedWeight = estimatedWeight.toIntOrNull(),
                             notes = notes.ifBlank { null },
                             thermalImagePath = photoUri?.toString(),
-                            moonPhase = moonInfo.phase.germanName,
-                            weatherSnapshot = null,
-                            bundesland = if (showGermanStateSelector) bundesland.displayName else existingRegion
+                            moonPhase = moonPhase,
+                            weatherSnapshot = weatherSnapshot,
+                            bundesland = if (showGermanStateSelector) bundesland.displayName else existingRegion,
+                            standId = standId,
+                            shotDistance = shotDistance.toIntOrNull(),
+                            caliber = caliber.trim().ifBlank { null },
+                            gameTagNumber = gameTagNumber.trim().ifBlank { null },
+                            trichinaSampleNumber = trichinaSampleNumber.trim()
+                                .ifBlank { null }
+                                ?.takeIf { needsTrichinaSample(wildlifeType, gender) },
+                            trackingRequired = trackingRequired
                         )
 
                         if (recordId != null) {
@@ -697,3 +759,208 @@ private fun huntingTextFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = NightColors.onSurface,
     unfocusedTextColor = NightColors.onSurface
 )
+
+/**
+ * Short weather note for the record, taken from the cache only if it is close to the kill time
+ * (within 3 hours). Format is language-neutral: "12 °C · 3 m/s 225°".
+ */
+private fun weatherSnapshotFor(weather: CachedWeather?, killTime: Long): String? {
+    if (weather == null || kotlin.math.abs(weather.timestamp - killTime) > 3 * 3_600_000L) return null
+    return String.format(
+        java.util.Locale.ROOT,
+        "%.0f °C · %.0f m/s %d° (%s)",
+        weather.temperature,
+        weather.windSpeed,
+        weather.windDirection,
+        WindSector.fromDegrees(weather.windDirection).name
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun KillTimeSection(killTime: Long, onKillTimeChange: (Long) -> Unit) {
+    val context = LocalContext.current
+    var showDatePicker by remember { mutableStateOf(false) }
+    var showTimePicker by remember { mutableStateOf(false) }
+    val calendar = remember(killTime) { java.util.Calendar.getInstance().apply { timeInMillis = killTime } }
+    val dateText = remember(killTime) { android.text.format.DateFormat.getMediumDateFormat(context).format(java.util.Date(killTime)) }
+    val timeText = remember(killTime) { android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(killTime)) }
+
+    SettingsSectionHeader(
+        icon = { Icon(Icons.Filled.Event, contentDescription = null, tint = NightColors.primary, modifier = Modifier.size(18.dp)) },
+        title = stringResource(R.string.kill_time)
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = { showDatePicker = true }, modifier = Modifier.weight(1f)) {
+            Text(dateText, color = NightColors.onSurface)
+        }
+        OutlinedButton(onClick = { showTimePicker = true }, modifier = Modifier.weight(1f)) {
+            Text(timeText, color = NightColors.onSurface)
+        }
+    }
+
+    if (showDatePicker) {
+        // DatePicker works in UTC midnight millis; keep the local time of day.
+        val utcMidnight = remember(killTime) {
+            java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
+                clear()
+                set(calendar.get(java.util.Calendar.YEAR), calendar.get(java.util.Calendar.MONTH), calendar.get(java.util.Calendar.DAY_OF_MONTH))
+            }.timeInMillis
+        }
+        val state = rememberDatePickerState(
+            initialSelectedDateMillis = utcMidnight,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= System.currentTimeMillis()
+            }
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let { selected ->
+                        val picked = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = selected }
+                        val updated = java.util.Calendar.getInstance().apply {
+                            timeInMillis = killTime
+                            set(picked.get(java.util.Calendar.YEAR), picked.get(java.util.Calendar.MONTH), picked.get(java.util.Calendar.DAY_OF_MONTH))
+                        }
+                        onKillTimeChange(updated.timeInMillis)
+                    }
+                    showDatePicker = false
+                }) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.cancel)) } }
+        ) { DatePicker(state = state) }
+    }
+
+    if (showTimePicker) {
+        val state = rememberTimePickerState(
+            initialHour = calendar.get(java.util.Calendar.HOUR_OF_DAY),
+            initialMinute = calendar.get(java.util.Calendar.MINUTE),
+            is24Hour = android.text.format.DateFormat.is24HourFormat(context)
+        )
+        AlertDialog(
+            onDismissRequest = { showTimePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    val updated = java.util.Calendar.getInstance().apply {
+                        timeInMillis = killTime
+                        set(java.util.Calendar.HOUR_OF_DAY, state.hour)
+                        set(java.util.Calendar.MINUTE, state.minute)
+                    }
+                    onKillTimeChange(updated.timeInMillis)
+                    showTimePicker = false
+                }) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = { TextButton(onClick = { showTimePicker = false }) { Text(stringResource(R.string.cancel)) } },
+            text = { TimePicker(state = state) }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProofSection(
+    wildlifeType: String,
+    gender: String?,
+    stands: List<HuntingStand>,
+    standId: Long?,
+    onStandIdChange: (Long?) -> Unit,
+    shotDistance: String,
+    onShotDistanceChange: (String) -> Unit,
+    caliber: String,
+    onCaliberChange: (String) -> Unit,
+    gameTagNumber: String,
+    onGameTagNumberChange: (String) -> Unit,
+    trichinaSampleNumber: String,
+    onTrichinaSampleNumberChange: (String) -> Unit,
+    trackingRequired: Boolean,
+    onTrackingRequiredChange: (Boolean) -> Unit
+) {
+    SettingsSectionHeader(
+        icon = { Icon(Icons.Filled.Assignment, contentDescription = null, tint = NightColors.primary, modifier = Modifier.size(18.dp)) },
+        title = stringResource(R.string.proof_section)
+    )
+
+    if (stands.isNotEmpty()) {
+        var expanded by remember { mutableStateOf(false) }
+        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+            OutlinedTextField(
+                value = stands.firstOrNull { it.id == standId }?.name ?: stringResource(R.string.no_stand),
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.stand_used)) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true),
+                colors = huntingTextFieldColors()
+            )
+            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                DropdownMenuItem(text = { Text(stringResource(R.string.no_stand)) }, onClick = {
+                    onStandIdChange(null)
+                    expanded = false
+                })
+                stands.forEach { stand ->
+                    DropdownMenuItem(text = { Text(stand.name) }, onClick = {
+                        onStandIdChange(stand.id)
+                        expanded = false
+                    })
+                }
+            }
+        }
+    }
+
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = shotDistance,
+            onValueChange = { if (it.length <= 4 && it.all { c -> c.isDigit() }) onShotDistanceChange(it) },
+            label = { Text(stringResource(R.string.shot_distance)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.weight(1f),
+            colors = huntingTextFieldColors()
+        )
+        OutlinedTextField(
+            value = caliber,
+            onValueChange = onCaliberChange,
+            label = { Text(stringResource(R.string.caliber)) },
+            singleLine = true,
+            modifier = Modifier.weight(1.4f),
+            colors = huntingTextFieldColors()
+        )
+    }
+
+    OutlinedTextField(
+        value = gameTagNumber,
+        onValueChange = onGameTagNumberChange,
+        label = { Text(stringResource(R.string.game_tag_number)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+        colors = huntingTextFieldColors()
+    )
+
+    if (needsTrichinaSample(wildlifeType, gender)) {
+        OutlinedTextField(
+            value = trichinaSampleNumber,
+            onValueChange = onTrichinaSampleNumberChange,
+            label = { Text(stringResource(R.string.trichina_sample)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            colors = huntingTextFieldColors()
+        )
+    }
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onTrackingRequiredChange(!trackingRequired) }
+    ) {
+        Checkbox(
+            checked = trackingRequired,
+            onCheckedChange = onTrackingRequiredChange,
+            colors = CheckboxDefaults.colors(checkedColor = NightColors.primary)
+        )
+        Text(stringResource(R.string.tracking_required), color = NightColors.onSurface)
+    }
+}
