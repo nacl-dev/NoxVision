@@ -26,6 +26,7 @@ import com.noxvision.app.hunting.database.HuntingDatabase
 import com.noxvision.app.hunting.moon.MoonPhaseCalculator
 import com.noxvision.app.ui.NightColors
 import com.noxvision.app.ui.SettingsSectionHeader
+import com.noxvision.app.ui.components.LocalDockPadding
 
 enum class HuntingScreen {
     HUB,
@@ -58,8 +59,13 @@ fun HuntingHubScreen(
         }
     }
 
+    // The hub scrolls behind the translucent dock. Sub-screens (forms with bottom buttons,
+    // FABs, the map) keep a fixed gap above it instead.
+    val dockPadding = LocalDockPadding.current
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = if (currentScreen == HuntingScreen.HUB) 0.dp else dockPadding),
         color = NightColors.background
     ) {
         when (currentScreen) {
@@ -154,7 +160,8 @@ private fun HuntingHubContent(
                 .fillMaxSize()
                 .padding(paddingValues)
                 .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = LocalDockPadding.current),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Spacer(modifier = Modifier.height(8.dp))

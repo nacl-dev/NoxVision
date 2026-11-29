@@ -268,7 +268,9 @@ private fun MainSettingsPage(
             .fillMaxSize()
             .padding(paddingValues)
             .padding(horizontal = 16.dp)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            // Inside the scroll: content passes behind the dock but can scroll clear of it.
+            .padding(bottom = com.noxvision.app.ui.components.LocalDockPadding.current),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Spacer(modifier = Modifier.height(8.dp))
@@ -490,7 +492,9 @@ private fun ConnectionSettingsPage(
             .fillMaxSize()
             .padding(paddingValues)
             .padding(horizontal = 16.dp)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            // Inside the scroll: content passes behind the dock but can scroll clear of it.
+            .padding(bottom = com.noxvision.app.ui.components.LocalDockPadding.current),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(modifier = Modifier.height(8.dp))
@@ -658,7 +662,9 @@ private fun CameraSettingsPage(
             .fillMaxSize()
             .padding(paddingValues)
             .padding(horizontal = 16.dp)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            // Inside the scroll: content passes behind the dock but can scroll clear of it.
+            .padding(bottom = com.noxvision.app.ui.components.LocalDockPadding.current),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(modifier = Modifier.height(8.dp))
@@ -1074,7 +1080,9 @@ private fun AppFeaturesPage(
             .fillMaxSize()
             .padding(paddingValues)
             .padding(horizontal = 16.dp)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            // Inside the scroll: content passes behind the dock but can scroll clear of it.
+            .padding(bottom = com.noxvision.app.ui.components.LocalDockPadding.current),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(modifier = Modifier.height(8.dp))

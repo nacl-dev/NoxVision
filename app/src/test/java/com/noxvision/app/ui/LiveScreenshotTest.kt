@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.Forest
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asImageBitmap
@@ -119,6 +120,33 @@ class LiveScreenshotTest {
                     )
                 }
                 FakeNavigationBar(selected = 0, connectState = DockConnectState.ERROR)
+            }
+        }
+    }
+
+    /** Gallery-like grid scrolled under the translucent dock: tiles must show through it. */
+    @Test
+    @Config(qualifiers = "w400dp-h860dp-xhdpi")
+    fun dockOverContent() = capture("dock_over_content") {
+        val frame = remember { fakeThermalFrame(160, 120).asImageBitmap() }
+        NoxTheme {
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                    columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(30) {
+                        Image(
+                            frame,
+                            null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.aspectRatio(1f)
+                        )
+                    }
+                }
+                Box(Modifier.align(Alignment.BottomCenter)) { FakeNavigationBar(selected = 1) }
             }
         }
     }

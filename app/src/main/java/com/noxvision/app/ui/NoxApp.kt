@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -51,6 +52,7 @@ import com.noxvision.app.isKnownReticleUnsupported
 import com.noxvision.app.getCapabilities
 import com.noxvision.app.ui.components.DockConnectState
 import com.noxvision.app.ui.components.DockItem
+import com.noxvision.app.ui.components.LocalDockPadding
 import com.noxvision.app.ui.components.NoxBottomDock
 import com.noxvision.app.ui.dialogs.GalleryScreen
 import com.noxvision.app.ui.onboarding.OnboardingScreen
@@ -172,11 +174,14 @@ fun NoxApp(viewModel: LiveViewModel) {
             }
         }
     ) { padding ->
+        // Content runs behind the translucent dock; screens pad their scroll content by
+        // LocalDockPadding instead, so it shows through the dock while scrolling.
+        CompositionLocalProvider(LocalDockPadding provides padding.calculateBottomPadding()) {
         NavHost(
             navController = navController,
             startDestination = LiveRoute,
             modifier = Modifier
-                .padding(padding)
+                .padding(top = padding.calculateTopPadding())
                 .consumeWindowInsets(padding)
         ) {
             composable<LiveRoute> {
@@ -279,6 +284,7 @@ fun NoxApp(viewModel: LiveViewModel) {
                     onApplySettings = viewModel::applyThermalSettings
                 )
             }
+        }
         }
     }
 

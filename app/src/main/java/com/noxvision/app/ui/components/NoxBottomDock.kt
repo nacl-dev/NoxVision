@@ -50,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -72,6 +73,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.noxvision.app.ui.theme.NoxTheme
 
@@ -83,6 +85,13 @@ data class DockItem(
     val selected: Boolean,
     val onClick: () -> Unit
 )
+
+/**
+ * Height the floating dock covers at the bottom of the screen (0 when it is hidden). Screens
+ * draw behind the translucent dock and add this as bottom padding *inside* their scrollable
+ * content, so the last item can still be scrolled above the dock.
+ */
+val LocalDockPadding = compositionLocalOf<Dp> { 0.dp }
 
 /** State of the round connect button in the middle of the dock. */
 enum class DockConnectState { IDLE, CONNECTING, ERROR }
@@ -115,6 +124,15 @@ fun NoxBottomDock(
     Box(
         modifier
             .fillMaxWidth()
+            // Content scrolls behind the dock: fade it towards the background at the bottom
+            // edge so the dock stays legible over bright thumbnails (invisible on black).
+            .background(
+                Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.55f to colors.background.copy(alpha = 0.6f),
+                    1f to colors.background.copy(alpha = 0.9f)
+                )
+            )
             .navigationBarsPadding()
             .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)
     ) {
@@ -122,10 +140,26 @@ fun NoxBottomDock(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(DockHeight)
-                .shadow(elevation = 16.dp, shape = DockShape, ambientColor = Color.Black, spotColor = Color.Black)
                 .clip(DockShape)
-                .background(Brush.verticalGradient(listOf(colors.surfaceRaised, colors.surface)))
-                .border(1.dp, colors.primary.copy(alpha = 0.16f), DockShape)
+                // Glass: a translucent tint instead of an opaque slab, so the dock blends into
+                // whatever is behind it rather than sitting on top as a grey block.
+                .background(
+                    Brush.verticalGradient(
+                        listOf(colors.surfaceRaised.copy(alpha = 0.72f), colors.surface.copy(alpha = 0.6f))
+                    )
+                )
+                // Light catches the upper edge only, the lower edge fades out.
+                .border(
+                    width = 1.dp,
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            (if (colors.isRedLight) colors.primary else colors.onSurface).copy(alpha = 0.18f),
+                            colors.primary.copy(alpha = 0.06f),
+                            Color.Transparent
+                        )
+                    ),
+                    shape = DockShape
+                )
                 .padding(horizontal = 6.dp)
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically
