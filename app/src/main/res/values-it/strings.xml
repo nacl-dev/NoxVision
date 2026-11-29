@@ -341,6 +341,11 @@
     <string name="video_loading">Caricamento video…</string>
     <string name="video_ready">Video pronto</string>
     <string name="download">Scarica</string>
+    <string name="preview_play">Riproduci</string>
+    <string name="preview_stop">Stop</string>
+    <string name="preview_video_load_failed">Impossibile caricare il video</string>
+    <string name="download_saved">Salvato nella galleria</string>
+    <string name="download_failed">Download non riuscito</string>
     <string name="system_picker">Apri con il selettore di sistema</string>
     <string name="video_saved_size">Video salvato (%1$d KB)</string>
     <string name="video">Video</string>

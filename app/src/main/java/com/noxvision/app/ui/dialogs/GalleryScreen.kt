@@ -202,7 +202,7 @@ fun GalleryScreen(
                                 CircularProgressIndicator(color = NightColors.primary)
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
-                                    "Lade...",
+                                    stringResource(R.string.loading),
                                     color = NightColors.onBackground,
                                     fontSize = 13.sp
                                 )
@@ -312,7 +312,7 @@ fun GalleryScreen(
                                             } catch (_: Exception) {
                                                 Toast.makeText(
                                                     context,
-                                                    "Kein Viewer gefunden",
+                                                    resources.getString(R.string.no_viewer_found),
                                                     Toast.LENGTH_SHORT
                                                 ).show()
                                             }

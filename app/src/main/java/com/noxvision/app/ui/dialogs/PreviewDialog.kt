@@ -77,6 +77,8 @@ fun PreviewDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    // Configuration-aware resources for toasts shown from coroutines (language changes).
+    val res = androidx.compose.ui.platform.LocalResources.current
     val scope = rememberCoroutineScope()
 
     var isDownloading by remember { mutableStateOf(false) }
@@ -272,7 +274,13 @@ fun PreviewDialog(
                 ) {
                     if (file.type == "video") {
                         com.noxvision.app.ui.components.NoxButton(
-                            text = if (isPlaying) "Stop" else if (isLoadingVideo) "Lädt..." else "Abspielen",
+                            text = stringResource(
+                                when {
+                                    isPlaying -> R.string.preview_stop
+                                    isLoadingVideo -> R.string.loading
+                                    else -> R.string.preview_play
+                                }
+                            ),
                             icon = if (isPlaying) Icons.Filled.Stop else Icons.Filled.PlayArrow,
                             loading = isLoadingVideo,
                             secondary = true,
@@ -292,7 +300,7 @@ fun PreviewDialog(
                                                 withContext(Dispatchers.Main) {
                                                     Toast.makeText(
                                                         context,
-                                                        "Video konnte nicht geladen werden",
+                                                        res.getString(R.string.preview_video_load_failed),
                                                         Toast.LENGTH_LONG
                                                     ).show()
                                                 }
@@ -305,7 +313,7 @@ fun PreviewDialog(
                                             withContext(Dispatchers.Main) {
                                                 Toast.makeText(
                                                     context,
-                                                    "Fehler beim Laden: ${e.message}",
+                                                    "${res.getString(R.string.error_loading)}: ${e.message}",
                                                     Toast.LENGTH_LONG
                                                 ).show()
                                             }
@@ -336,7 +344,7 @@ fun PreviewDialog(
                                     withContext(Dispatchers.Main) {
                                         Toast.makeText(
                                             context,
-                                            "Saved to gallery",
+                                            res.getString(R.string.download_saved),
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }
@@ -348,7 +356,7 @@ fun PreviewDialog(
                                     withContext(Dispatchers.Main) {
                                         Toast.makeText(
                                             context,
-                                            "Download fehlgeschlagen",
+                                            res.getString(R.string.download_failed),
                                             Toast.LENGTH_LONG
                                         ).show()
                                     }

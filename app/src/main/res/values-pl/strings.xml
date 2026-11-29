@@ -341,6 +341,11 @@
     <string name="video_loading">Ładowanie wideo…</string>
     <string name="video_ready">Wideo gotowe</string>
     <string name="download">Pobierz</string>
+    <string name="preview_play">Odtwórz</string>
+    <string name="preview_stop">Zatrzymaj</string>
+    <string name="preview_video_load_failed">Nie udało się wczytać wideo</string>
+    <string name="download_saved">Zapisano w galerii</string>
+    <string name="download_failed">Pobieranie nie powiodło się</string>
     <string name="system_picker">Otwórz w selektorze systemowym</string>
     <string name="video_saved_size">Zapisano wideo (%1$d KB)</string>
     <string name="video">Wideo</string>
