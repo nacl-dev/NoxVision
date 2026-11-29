@@ -271,7 +271,8 @@ fun MapScreen(
     }
 
     // Add hunting stand dialog
-    if (showAddStandDialog && longPressLocation != null) {
+    val standLocation = longPressLocation
+    if (showAddStandDialog && standLocation != null) {
         var standName by remember { mutableStateOf("") }
         var standType by remember { mutableStateOf(HuntingStandType.HOCHSITZ) }
         var standWindMask by remember { mutableIntStateOf(0) }
@@ -340,7 +341,7 @@ fun MapScreen(
                     Text(
                         text = stringResource(
                             R.string.stand_position,
-                            "${String.format(Locale.US, "%.5f", longPressLocation!!.latitude)}, ${String.format(Locale.US, "%.5f", longPressLocation!!.longitude)}"
+                            "${String.format(Locale.US, "%.5f", standLocation.latitude)}, ${String.format(Locale.US, "%.5f", standLocation.longitude)}"
                         ),
                         fontSize = 12.sp
                     )
@@ -350,15 +351,17 @@ fun MapScreen(
                 TextButton(
                     onClick = {
                         if (standName.isNotBlank()) {
+                            // Build the stand before launching: longPressLocation is reset
+                            // below, before the coroutine runs.
+                            val stand = HuntingStand(
+                                name = standName,
+                                latitude = standLocation.latitude,
+                                longitude = standLocation.longitude,
+                                type = standType,
+                                notes = null,
+                                goodWindMask = standWindMask
+                            )
                             scope.launch {
-                                val stand = HuntingStand(
-                                    name = standName,
-                                    latitude = longPressLocation!!.latitude,
-                                    longitude = longPressLocation!!.longitude,
-                                    type = standType,
-                                    notes = null,
-                                    goodWindMask = standWindMask
-                                )
                                 db.huntingStandDao().insert(stand)
                             }
                         }
