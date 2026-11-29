@@ -13,11 +13,6 @@ import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.Forest
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.Image
@@ -40,6 +35,9 @@ import com.noxvision.app.HuntingAssistantCountry
 import com.noxvision.app.camera.StreamError
 import com.noxvision.app.camera.StreamState
 import com.noxvision.app.camera.StreamStatus
+import com.noxvision.app.ui.components.DockConnectState
+import com.noxvision.app.ui.components.DockItem
+import com.noxvision.app.ui.components.NoxBottomDock
 import com.noxvision.app.ui.live.AmbientBackdropImage
 import com.noxvision.app.ui.live.VideoEdgeFeather
 import com.noxvision.app.ui.live.ConnectPanel
@@ -110,7 +108,7 @@ class LiveScreenshotTest {
     @Config(qualifiers = "w400dp-h860dp-xhdpi")
     fun connectError() = capture("connect_error") {
         NoxTheme {
-            Column(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().background(Color.Black)) {
                 Box(Modifier.weight(1f)) {
                     ConnectPanel(
                         stream = StreamState(status = StreamStatus.ERROR, error = StreamError.WIFI_FAILED, deviceInfo = device),
@@ -120,7 +118,7 @@ class LiveScreenshotTest {
                         onCancel = {}
                     )
                 }
-                FakeNavigationBar(selected = 0)
+                FakeNavigationBar(selected = 0, connectState = DockConnectState.ERROR)
             }
         }
     }
@@ -282,30 +280,19 @@ class LiveScreenshotTest {
     }
 
     @Composable
-    private fun FakeNavigationBar(selected: Int) {
-        val colors = NoxTheme.colors
-        NavigationBar(containerColor = colors.surface) {
-            listOf(
+    private fun FakeNavigationBar(selected: Int, connectState: DockConnectState = DockConnectState.IDLE) {
+        NoxBottomDock(
+            items = listOf(
                 Icons.Filled.Videocam to "Live",
                 Icons.Filled.PhotoLibrary to "Galerie",
                 Icons.Filled.Forest to "Revier",
                 Icons.Filled.MoreHoriz to "Mehr"
-            ).forEachIndexed { index, (icon, label) ->
-                NavigationBarItem(
-                    selected = index == selected,
-                    onClick = {},
-                    icon = { Icon(icon, null) },
-                    label = { Text(label, style = NoxTheme.type.bodySmall) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = colors.primary,
-                        selectedTextColor = colors.primary,
-                        indicatorColor = colors.primaryDim,
-                        unselectedIconColor = colors.onSurfaceMuted,
-                        unselectedTextColor = colors.onSurfaceMuted
-                    )
-                )
-            }
-        }
+            ).mapIndexed { index, (icon, label) -> DockItem(icon, label, index == selected) {} },
+            connectState = connectState,
+            connectLabel = "Verbinden",
+            cancelLabel = "Abbrechen",
+            onConnectClick = {}
+        )
     }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
