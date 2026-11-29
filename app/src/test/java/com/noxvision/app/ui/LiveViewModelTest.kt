@@ -40,7 +40,7 @@ private class FakeSession : CameraSessionController {
     override fun updateWifiCredentials(ssid: String, password: String) { credentials = ssid to password }
     override fun attachSurface(view: SurfaceView) = Unit
     override fun setWindowSize(width: Int, height: Int) = Unit
-    override fun detachSurface() = Unit
+    override fun detachSurface(view: SurfaceView) = Unit
 
     override fun connect() {
         connectCalls++

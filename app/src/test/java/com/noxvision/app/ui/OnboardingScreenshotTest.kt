@@ -36,7 +36,7 @@ private class IdleSession : CameraSessionController {
     override fun updateWifiCredentials(ssid: String, password: String) = Unit
     override fun attachSurface(view: SurfaceView) = Unit
     override fun setWindowSize(width: Int, height: Int) = Unit
-    override fun detachSurface() = Unit
+    override fun detachSurface(view: SurfaceView) = Unit
     override fun connect() = Unit
     override suspend fun disconnect() = Unit
     override fun startRecording() = false

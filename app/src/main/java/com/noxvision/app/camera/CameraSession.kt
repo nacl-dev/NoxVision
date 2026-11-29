@@ -96,7 +96,8 @@ interface CameraSessionController {
     fun updateWifiCredentials(ssid: String, password: String)
     fun attachSurface(view: SurfaceView)
     fun setWindowSize(width: Int, height: Int)
-    fun detachSurface()
+    /** Detach [view], but only if it is still the attached one (see [attachSurface]). */
+    fun detachSurface(view: SurfaceView)
     fun connect()
     suspend fun disconnect()
     fun startRecording(): Boolean
@@ -181,6 +182,11 @@ class CameraSession(
     /** Completed with the file path once the live player has closed its recording. */
     private var inlineRecordDone: CompletableDeferred<String?>? = null
     private var latencyJob: Job? = null
+    private var connectStartedAt = 0L
+    private var streamStartedAt = 0L
+
+    private fun elapsedSince(start: Long): String =
+        String.format(java.util.Locale.US, "%.1f s", (SystemClock.elapsedRealtime() - start) / 1000.0)
     private var cameraHost: String = ""
     private var cameraPort: Int = 80
 
@@ -205,12 +211,29 @@ class CameraSession(
 
     // ==================== Video surface ====================
 
+    /**
+     * After a rotation the new activity's surface is usually created before the old one is
+     * destroyed. Remembering which view is attached keeps the old view's late
+     * [detachSurface] from tearing down the new one (black picture after rotating).
+     */
+    private var attachedView: SurfaceView? = null
+
     override fun attachSurface(view: SurfaceView) {
         if (released) return
         val vout = player.vlcVout
+        val wasPlaying = player.isPlaying
         if (vout.areViewsAttached()) vout.detachViews()
         vout.setVideoView(view)
         vout.attachViews()
+        attachedView = view
+        if (wasPlaying) {
+            // LibVLC 3 does not always restart the video output on a new surface while
+            // playing; re-selecting the video track makes it render to the new one.
+            runCatching {
+                player.setVideoTrackEnabled(false)
+                player.setVideoTrackEnabled(true)
+            }
+        }
     }
 
     override fun setWindowSize(width: Int, height: Int) {
@@ -218,8 +241,9 @@ class CameraSession(
         player.vlcVout.setWindowSize(width, height)
     }
 
-    override fun detachSurface() {
-        if (released) return
+    override fun detachSurface(view: SurfaceView) {
+        if (released || attachedView !== view) return
+        attachedView = null
         val vout = player.vlcVout
         if (vout.areViewsAttached()) vout.detachViews()
     }
@@ -231,6 +255,7 @@ class CameraSession(
         connectionJob?.cancel()
         _state.update { it.copy(status = StreamStatus.CONNECTING_WIFI, error = null, bufferPercent = 0f) }
 
+        connectStartedAt = SystemClock.elapsedRealtime()
         connectionJob = scope.launch {
             val wifiReady = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 wifi.connectToCamera()
@@ -246,6 +271,8 @@ class CameraSession(
                 return@launch
             }
 
+            AppLogger.log("WLAN bereit nach ${elapsedSince(connectStartedAt)}", AppLogger.LogType.INFO)
+            streamStartedAt = SystemClock.elapsedRealtime()
             try {
                 openStream()
             } catch (e: Exception) {
@@ -322,6 +349,13 @@ class CameraSession(
             }
 
             MediaPlayer.Event.Playing -> {
+                if (streamStartedAt > 0L) {
+                    AppLogger.log(
+                        "Bild nach ${elapsedSince(connectStartedAt)} (Stream ${elapsedSince(streamStartedAt)})",
+                        AppLogger.LogType.SUCCESS
+                    )
+                    streamStartedAt = 0L
+                }
                 _state.update { it.copy(status = StreamStatus.LIVE, bufferPercent = 0f, error = null) }
                 startLatencyProbe()
             }

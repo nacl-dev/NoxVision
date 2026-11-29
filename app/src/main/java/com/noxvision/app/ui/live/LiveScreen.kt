@@ -565,7 +565,7 @@ private fun VideoSurface(viewModel: LiveViewModel, onSurfaceView: (SurfaceView?)
                     }
 
                     override fun surfaceDestroyed(holder: SurfaceHolder) {
-                        viewModel.detachSurface()
+                        viewModel.detachSurface(this@apply)
                     }
                 })
             }

@@ -133,7 +133,9 @@ fun NoxApp(viewModel: LiveViewModel) {
     val onLive = destination?.hasRoute(LiveRoute::class) == true
     val onThermal = destination?.hasRoute(ThermalRoute::class) == true
     val onSupport = destination?.hasRoute(SupportRoute::class) == true
-    val showNavigationBar = !onThermal && !onSupport && !(onLive && isLandscape)
+    // While a stream is open the live HUD has its own buttons (gallery, settings, disconnect),
+    // so the bar is hidden and the picture gets the full screen. Without a stream it stays.
+    val showNavigationBar = !onThermal && !onSupport && !(onLive && (isLandscape || stream.isPlaying))
 
     // First start: full-screen setup (camera Wi-Fi, IP, features) instead of the old dialog.
     var showOnboarding by rememberSaveable { mutableStateOf(CameraSettings.isFirstRun(context)) }
@@ -311,6 +313,8 @@ private fun AppSideEffects(viewModel: LiveViewModel, onMediaSaved: () -> Unit, f
     val currentVersionCode = remember { appVersionCode(context) }
 
     LaunchedEffect(Unit) {
+        // Runs again after a rotation (new activity); the ViewModel knows the real start.
+        if (!viewModel.onAppLaunched()) return@LaunchedEffect
         AppLogger.log("App gestartet", AppLogger.LogType.INFO)
         // Finish tips that were paid while the app was closed, so Play does not refund them.
         viewModel.startTipJar()
