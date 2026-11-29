@@ -276,8 +276,18 @@ class LiveViewModel @JvmOverloads constructor(
 
     private val _showSupportHint = MutableStateFlow(false)
 
+    /**
+     * True once Play returned the tip products. Without them (no merchant account or products yet,
+     * or a build not installed from Play) the support entry and hint stay hidden.
+     */
+    val tipsAvailable: StateFlow<Boolean> = tipJarState
+        .map { it is TipJarState.Ready }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     /** Shown once on the connection screen after real use (20 live streams), never again once dismissed. */
-    val showSupportHint: StateFlow<Boolean> = _showSupportHint.asStateFlow()
+    val showSupportHint: StateFlow<Boolean> = combine(_showSupportHint, tipsAvailable) { hint, available ->
+        hint && available
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Connect billing: loads offers and finishes tips paid while the app was closed. */
     fun startTipJar() = tipJar().start()

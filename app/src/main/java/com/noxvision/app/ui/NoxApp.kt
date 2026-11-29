@@ -114,6 +114,7 @@ fun NoxApp(viewModel: LiveViewModel) {
     val stream by viewModel.stream.collectAsState()
     val nightMode by viewModel.nightMode.collectAsState()
     val autoNightLocationKnown by viewModel.autoNightLocationKnown.collectAsState()
+    val tipsAvailable by viewModel.tipsAvailable.collectAsState()
     val selectNightMode = rememberNightModeSelector(viewModel)
 
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -247,7 +248,12 @@ fun NoxApp(viewModel: LiveViewModel) {
                     nightModeAutoLocationKnown = autoNightLocationKnown,
                     onNightModeChange = selectNightMode,
                     showBackOnMain = false,
-                    onShowSupport = { navController.navigate(SupportRoute) }
+                    // Hidden until Play offers the tip products.
+                    onShowSupport = if (tipsAvailable) {
+                        { navController.navigate(SupportRoute) }
+                    } else {
+                        null
+                    }
                 )
             }
             composable<SupportRoute> {
