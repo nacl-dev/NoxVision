@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -59,6 +58,7 @@ import com.noxvision.app.ui.theme.NoxTheme
 import androidx.compose.ui.res.stringResource
 import com.noxvision.app.ui.components.FileCard
 import com.noxvision.app.ui.components.LocalDockPadding
+import com.noxvision.app.ui.components.NoxSegmentedControl
 import com.noxvision.app.ui.components.PhoneFileCard
 import com.noxvision.app.util.AppLogger
 import com.noxvision.app.util.fetchCameraFiles
@@ -164,16 +164,11 @@ fun GalleryScreen(
                         .padding(bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    FilterChip(
-                        selected = source == GallerySource.PHONE,
-                        onClick = { source = GallerySource.PHONE },
-                        label = { Text(stringResource(R.string.phone)) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    FilterChip(
-                        selected = source == GallerySource.CAMERA_DEVICE,
-                        onClick = { source = GallerySource.CAMERA_DEVICE },
-                        label = { Text(stringResource(R.string.thermal)) },
+                    val sources = listOf(GallerySource.PHONE, GallerySource.CAMERA_DEVICE)
+                    NoxSegmentedControl(
+                        options = listOf(stringResource(R.string.phone), stringResource(R.string.thermal)),
+                        selectedIndex = sources.indexOf(source),
+                        onSelect = { source = sources[it] },
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(

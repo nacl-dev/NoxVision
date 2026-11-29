@@ -142,10 +142,7 @@ fun CalendarScreen(
                     Switch(
                         checked = showOnlyInSeason,
                         onCheckedChange = { showOnlyInSeason = it },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = NightColors.primary,
-                            checkedTrackColor = NightColors.primary.copy(alpha = 0.5f)
-                        )
+                        colors = com.noxvision.app.ui.components.noxSwitchColors()
                     )
                 }
             }

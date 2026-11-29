@@ -10,9 +10,9 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -20,6 +20,19 @@ import androidx.compose.ui.unit.sp
 import com.noxvision.app.CameraCapabilities
 import com.noxvision.app.DeviceInfo
 import com.noxvision.app.R
+import com.noxvision.app.ui.components.NoxButton
+import com.noxvision.app.ui.components.NoxCard
+import com.noxvision.app.ui.components.NoxChoiceChips
+import com.noxvision.app.ui.components.NoxSlider
+
+/**
+ * The value strings are "Label: value" in every language (e.g. "Emissivität: %1$.2f").
+ * The sliders show label and value apart, as in the live view, so split at the first ": ".
+ */
+private fun splitLabelValue(formatted: String): Pair<String, String> {
+    val i = formatted.indexOf(": ")
+    return if (i < 0) formatted to "" else formatted.substring(0, i) to formatted.substring(i + 2)
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,13 +52,13 @@ fun ThermalSettingsScreen(
     onShutterClick: () -> Unit,
     onApplySettings: () -> Unit
 ) {
-    var localEmissivity by remember(emissivity) { mutableFloatStateOf(emissivity) }
-    var localDistance by remember(measureDistance) { mutableFloatStateOf(measureDistance) }
-    var localHumidity by remember(humidity) { mutableFloatStateOf(humidity) }
-    var localReflectTemp by remember(reflectTemperature) { mutableFloatStateOf(reflectTemperature) }
-    
-    // Emissivity preset dropdown
+    // Emissivity preset row
     var showEmissivityPresets by remember { mutableStateOf(false) }
+    val emissivityLabel = splitLabelValue(stringResource(R.string.emissivity, 0f)).first
+    val distanceLabel = splitLabelValue(stringResource(R.string.distance, 0f)).first
+    val humidityLabel = splitLabelValue(stringResource(R.string.humidity, 0f)).first
+    val reflectLabel = splitLabelValue(stringResource(R.string.reflect_temperature, 0f)).first
+    val res = androidx.compose.ui.platform.LocalResources.current
 
     Scaffold(
         topBar = {
@@ -92,10 +105,7 @@ fun ThermalSettingsScreen(
         ) {
             // Device Info Section (if available)
             if (deviceInfo != null && capabilities != null) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = NightColors.surface)
-                ) {
+                NoxCard(Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -124,143 +134,99 @@ fun ThermalSettingsScreen(
                 }
             }
 
-            // Shutter / NUC Button
-            Button(
+            // Shutter / NUC: secondary, the main action of this page is "apply".
+            NoxButton(
+                text = stringResource(if (isShutterInProgress) R.string.calibrating else R.string.shutter_nuc),
                 onClick = onShutterClick,
-                modifier = Modifier.fillMaxWidth(),
+                icon = Icons.Filled.Refresh,
                 enabled = !isShutterInProgress,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = NightColors.primary
-                )
-            ) {
-                if (isShutterInProgress) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                        color = NoxTheme.colors.onPrimary
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.calibrating))
-                } else {
-                    Icon(Icons.Filled.Refresh, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.shutter_nuc))
-                }
-            }
+                loading = isShutterInProgress,
+                secondary = true,
+                modifier = Modifier.fillMaxWidth()
+            )
 
             HorizontalDivider(color = NightColors.surface)
 
-            // Emissivity
-            Column {
-                Row(
+            // Same slider style as brightness/contrast in the live view.
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                NoxSlider(
+                    label = emissivityLabel,
+                    value = emissivity,
+                    range = 0.1f..1.0f,
+                    onValueChange = onEmissivityChange,
+                    valueText = { splitLabelValue(res.getString(R.string.emissivity, it)).second },
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.emissivity, localEmissivity),
-                        color = NightColors.onSurface
-                    )
-                    TextButton(onClick = { showEmissivityPresets = true }) {
-                        Text(stringResource(R.string.presets), color = NightColors.primary)
+                    trailing = {
+                        // Compact link so this row is as tall as the other slider headers.
+                        Text(
+                            stringResource(R.string.presets),
+                            color = NoxTheme.colors.primary,
+                            style = NoxTheme.type.bodySmall,
+                            modifier = Modifier
+                                .clip(com.noxvision.app.ui.theme.NoxShapes.small)
+                                .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                                    showEmissivityPresets = !showEmissivityPresets
+                                }
+                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
                     }
-                }
-                Slider(
-                    value = localEmissivity,
-                    onValueChange = { localEmissivity = it },
-                    onValueChangeFinished = { onEmissivityChange(localEmissivity) },
-                    valueRange = 0.1f..1.0f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = NightColors.primary,
-                        activeTrackColor = NightColors.primary
-                    )
                 )
-                
+
                 if (showEmissivityPresets) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        listOf(
-                            stringResource(R.string.skin) to 0.98f,
-                            stringResource(R.string.wood) to 0.94f,
-                            stringResource(R.string.steel) to 0.80f,
-                            stringResource(R.string.aluminum) to 0.30f
-                        ).forEach { (name, value) ->
-                            FilterChip(
-                                selected = false,
-                                onClick = {
-                                    localEmissivity = value
-                                    onEmissivityChange(value)
-                                    showEmissivityPresets = false
-                                },
-                                label = { Text(name, fontSize = 10.sp) }
-                            )
+                    val presets = listOf(
+                        stringResource(R.string.skin) to 0.98f,
+                        stringResource(R.string.wood) to 0.94f,
+                        stringResource(R.string.steel) to 0.80f,
+                        stringResource(R.string.aluminum) to 0.30f
+                    )
+                    NoxChoiceChips(
+                        options = presets.map { "${it.first} ${"%.2f".format(it.second)}" },
+                        selectedIndex = presets.indexOfFirst { kotlin.math.abs(it.second - emissivity) < 0.005f },
+                        onSelect = {
+                            onEmissivityChange(presets[it].second)
+                            showEmissivityPresets = false
                         }
-                    }
+                    )
                 }
             }
 
-            // Distance
-            Column {
-                Text(text = stringResource(R.string.distance, localDistance), color = NightColors.onSurface)
-                Slider(
-                    value = localDistance,
-                    onValueChange = { localDistance = it },
-                    onValueChangeFinished = { onDistanceChange(localDistance) },
-                    valueRange = 1f..100f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = NightColors.primary,
-                        activeTrackColor = NightColors.primary
-                    )
-                )
-            }
+            NoxSlider(
+                label = distanceLabel,
+                value = measureDistance,
+                range = 1f..100f,
+                onValueChange = onDistanceChange,
+                valueText = { splitLabelValue(res.getString(R.string.distance, it)).second },
+                modifier = Modifier.fillMaxWidth()
+            )
 
-            // Humidity
-            Column {
-                Text(text = stringResource(R.string.humidity, localHumidity), color = NightColors.onSurface)
-                Slider(
-                    value = localHumidity,
-                    onValueChange = { localHumidity = it },
-                    onValueChangeFinished = { onHumidityChange(localHumidity) },
-                    valueRange = 0f..100f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = NightColors.primary,
-                        activeTrackColor = NightColors.primary
-                    )
-                )
-            }
+            NoxSlider(
+                label = humidityLabel,
+                value = humidity,
+                range = 0f..100f,
+                onValueChange = onHumidityChange,
+                valueText = { splitLabelValue(res.getString(R.string.humidity, it)).second },
+                modifier = Modifier.fillMaxWidth()
+            )
 
-            // Reflect Temperature
-            Column {
-                Text(
-                    text = stringResource(R.string.reflect_temperature, localReflectTemp),
-                    color = NightColors.onSurface
-                )
-                Slider(
-                    value = localReflectTemp,
-                    onValueChange = { localReflectTemp = it },
-                    onValueChangeFinished = { onReflectTempChange(localReflectTemp) },
-                    valueRange = -20f..120f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = NightColors.primary,
-                        activeTrackColor = NightColors.primary
-                    )
-                )
-            }
+            NoxSlider(
+                label = reflectLabel,
+                value = reflectTemperature,
+                range = -20f..120f,
+                onValueChange = onReflectTempChange,
+                valueText = { splitLabelValue(res.getString(R.string.reflect_temperature, it)).second },
+                modifier = Modifier.fillMaxWidth()
+            )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            Button(
+            NoxButton(
+                text = stringResource(R.string.apply_settings),
                 onClick = onApplySettings,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = NightColors.primary)
-            ) {
-                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.apply_settings))
-            }
-            
+                icon = Icons.AutoMirrored.Filled.Send,
+                modifier = Modifier.fillMaxWidth()
+            )
+
             Spacer(modifier = Modifier.height(32.dp))
         }
     }

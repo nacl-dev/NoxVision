@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -272,7 +271,11 @@ fun PreviewDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     if (file.type == "video") {
-                        Button(
+                        com.noxvision.app.ui.components.NoxButton(
+                            text = if (isPlaying) "Stop" else if (isLoadingVideo) "Lädt..." else "Abspielen",
+                            icon = if (isPlaying) Icons.Filled.Stop else Icons.Filled.PlayArrow,
+                            loading = isLoadingVideo,
+                            secondary = true,
                             onClick = {
                                 if (isPlaying) {
                                     previewPlayer.stop()
@@ -313,21 +316,14 @@ fun PreviewDialog(
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            enabled = !isLoadingVideo,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = NightColors.primaryDim
-                            )
-                        ) {
-                            Icon(
-                                if (isPlaying) Icons.Filled.Stop else Icons.Filled.PlayArrow,
-                                contentDescription = null
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(if (isPlaying) "Stop" else if (isLoadingVideo) "Lädt..." else "Abspielen")
-                        }
+                            enabled = !isLoadingVideo
+                        )
                     }
 
-                    Button(
+                    com.noxvision.app.ui.components.NoxButton(
+                        text = stringResource(R.string.download),
+                        icon = Icons.Filled.Download,
+                        loading = isDownloading,
                         onClick = {
                             scope.launch {
                                 isDownloading = true
@@ -361,23 +357,8 @@ fun PreviewDialog(
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        enabled = !isDownloading,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = NightColors.primary
-                        )
-                    ) {
-                        if (isDownloading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                strokeWidth = 2.dp,
-                                color = Color.White
-                            )
-                        } else {
-                            Icon(Icons.Filled.Download, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.download))
-                        }
-                    }
+                        enabled = !isDownloading
+                    )
                 }
             }
         }

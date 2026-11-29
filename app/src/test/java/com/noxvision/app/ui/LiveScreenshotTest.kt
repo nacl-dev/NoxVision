@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -120,6 +121,57 @@ class LiveScreenshotTest {
                     )
                 }
                 FakeNavigationBar(selected = 0, connectState = DockConnectState.ERROR)
+            }
+        }
+    }
+
+    /** Thermal settings with the shared slider/button style of the live view. */
+    @Test
+    @Config(qualifiers = "w400dp-h860dp-xhdpi")
+    fun thermalSettings() = capture("thermal_settings") {
+        NoxTheme {
+            ThermalSettingsScreen(
+                deviceInfo = device,
+                capabilities = null,
+                emissivity = 0.95f,
+                measureDistance = 50f,
+                humidity = 60f,
+                reflectTemperature = 20f,
+                isShutterInProgress = false,
+                onClose = {},
+                onEmissivityChange = {},
+                onDistanceChange = {},
+                onHumidityChange = {},
+                onReflectTempChange = {},
+                onShutterClick = {},
+                onApplySettings = {}
+            )
+        }
+    }
+
+    /** Every shared control in one place, as used on the camera settings page. */
+    @Test
+    @Config(qualifiers = "w400dp-h860dp-xhdpi")
+    fun unifiedControls() = capture("unified_controls") {
+        NoxTheme {
+            Column(
+                Modifier.fillMaxSize().background(Color.Black).padding(16.dp),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)
+            ) {
+                com.noxvision.app.ui.components.NoxSwitchRow("Fadenkreuz anzeigen", true, {}, icon = Icons.Filled.Videocam)
+                com.noxvision.app.ui.components.NoxSwitchRow("Audio aktivieren", false, {})
+                com.noxvision.app.ui.components.NoxChoiceChips(
+                    listOf("Einfach", "Mit Lücke", "Kreis mit Punkt", "Chevron"), 1, {}
+                )
+                com.noxvision.app.ui.components.NoxSegmentedControl(
+                    listOf("1", "2", "3", "4", "5"), 2, {}, Modifier.fillMaxWidth()
+                )
+                com.noxvision.app.ui.components.NoxChoiceChips(
+                    listOf("Schwarz", "Weiß", "Gelb", "Grün", "Blau", "Rot"), 5, {}
+                )
+                com.noxvision.app.ui.components.NoxSlider("Helligkeit", 3, 1..5, {}, Modifier.fillMaxWidth())
+                com.noxvision.app.ui.components.NoxButton("Shutter / NUC", {}, Modifier.fillMaxWidth(), icon = Icons.Filled.Forest, secondary = true)
+                com.noxvision.app.ui.components.NoxButton("Einstellungen anwenden", {}, Modifier.fillMaxWidth())
             }
         }
     }

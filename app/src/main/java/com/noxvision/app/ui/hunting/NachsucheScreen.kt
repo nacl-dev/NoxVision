@@ -348,7 +348,11 @@ fun NachsucheScreen(
                         ) {
                             RadioButton(
                                 selected = selectedType == type,
-                                onClick = { selectedType = type }
+                                onClick = { selectedType = type },
+                                colors = RadioButtonDefaults.colors(
+                                    selectedColor = NightColors.primary,
+                                    unselectedColor = NightColors.onBackground
+                                )
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(stringResource(type.displayNameRes))

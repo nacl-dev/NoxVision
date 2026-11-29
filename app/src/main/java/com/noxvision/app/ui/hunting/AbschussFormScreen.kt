@@ -233,7 +233,10 @@ fun AbschussFormScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Save Button
-            Button(
+            com.noxvision.app.ui.components.NoxButton(
+                text = stringResource(R.string.save),
+                icon = Icons.Filled.Save,
+                loading = isLoading,
                 onClick = {
                     isLoading = true
                     scope.launch {
@@ -276,22 +279,8 @@ fun AbschussFormScreen(
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = NightColors.primary),
-                shape = RoundedCornerShape(12.dp),
                 enabled = !isLoading
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        color = NightColors.onSurface,
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Icon(Icons.Filled.Save, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.save))
-                }
-            }
+            )
 
             Spacer(modifier = Modifier.height(32.dp))
         }
@@ -571,7 +560,11 @@ private fun LocationSection(
             modifier = Modifier.padding(start = 4.dp)
         )
     } else {
-        Button(
+        com.noxvision.app.ui.components.NoxButton(
+            text = stringResource(R.string.capture_gps),
+            icon = Icons.Filled.MyLocation,
+            loading = locationLoading,
+            secondary = true,
             onClick = {
                 if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                     locationLoading = true
@@ -586,23 +579,9 @@ private fun LocationSection(
                     locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
                 }
             },
-            colors = ButtonDefaults.buttonColors(containerColor = NightColors.primary),
-            shape = RoundedCornerShape(8.dp),
             enabled = !locationLoading,
             modifier = Modifier.fillMaxWidth()
-        ) {
-            if (locationLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    color = NightColors.onSurface,
-                    strokeWidth = 2.dp
-                )
-            } else {
-                Icon(Icons.Filled.MyLocation, contentDescription = null)
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(R.string.capture_gps))
-        }
+        )
     }
 
     if (showBundeslandSelector) {
@@ -949,17 +928,9 @@ private fun ProofSection(
         )
     }
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onTrackingRequiredChange(!trackingRequired) }
-    ) {
-        Checkbox(
-            checked = trackingRequired,
-            onCheckedChange = onTrackingRequiredChange,
-            colors = CheckboxDefaults.colors(checkedColor = NightColors.primary)
-        )
-        Text(stringResource(R.string.tracking_required), color = NightColors.onSurface)
-    }
+    com.noxvision.app.ui.components.NoxSwitchRow(
+        label = stringResource(R.string.tracking_required),
+        checked = trackingRequired,
+        onCheckedChange = onTrackingRequiredChange
+    )
 }
