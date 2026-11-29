@@ -38,7 +38,11 @@ val hasUploadSigning = listOf(
 
 android {
     namespace = "com.noxvision.app"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     androidResources {
         noCompress += "tflite"
@@ -88,6 +92,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // x86_64 so debug builds also install on emulators; release stays arm64-only.
+            ndk {
+                abiFilters.add("x86_64")
+            }
+        }
         release {
             if (previewBuild) {
                 signingConfig = signingConfigs.getByName("debug")

@@ -45,11 +45,8 @@ class RoutedTileDownloader(private val context: Context) : TileDownloader() {
             when (val code = connection.responseCode) {
                 HttpURLConnection.HTTP_OK -> {
                     val bytes = connection.inputStream.use { it.readBytes() }
-                    val expires = computeExpirationTime(
-                        connection.getHeaderField("Expires"),
-                        connection.getHeaderField("Cache-Control"),
-                        System.currentTimeMillis()
-                    )
+                    val expires = pTileSource.tileSourcePolicy
+                        .computeExpirationTime(connection, System.currentTimeMillis())
                     pFilesystemCache?.saveFile(pTileSource, pMapTileIndex, ByteArrayInputStream(bytes), expires)
                     pTileSource.getDrawable(ByteArrayInputStream(bytes))
                 }

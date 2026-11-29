@@ -30,12 +30,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -328,21 +328,26 @@ fun NoxSlider(
     modifier: Modifier = Modifier
 ) {
     val colors = NoxTheme.colors
-    var dragValue by remember(value) { mutableFloatStateOf(value.toFloat()) }
+    // Material 3 only offers custom thumb/track on the SliderState-based overload.
+    val sliderState = remember(value, range) {
+        SliderState(
+            value = value.toFloat(),
+            steps = (range.last - range.first - 1).coerceAtLeast(0),
+            trackRange = range.first.toFloat()..range.last.toFloat()
+        )
+    }
     Column(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             SectionLabel(label, Modifier.weight(1f))
-            Text(dragValue.roundToInt().toString(), style = NoxTheme.type.data, color = colors.onBackground)
+            Text(sliderState.value.roundToInt().toString(), style = NoxTheme.type.data, color = colors.onBackground)
         }
         Slider(
-            value = dragValue,
-            onValueChange = { dragValue = it },
+            state = sliderState,
+            onValueChange = { sliderState.value = it },
             onValueChangeFinished = {
-                val result = dragValue.roundToInt().coerceIn(range)
+                val result = sliderState.value.roundToInt().coerceIn(range)
                 if (result != value) onValueChange(result)
             },
-            valueRange = range.first.toFloat()..range.last.toFloat(),
-            steps = (range.last - range.first - 1).coerceAtLeast(0),
             // Mockup style: round white thumb on a thin track instead of the Material 3 bar.
             thumb = {
                 Box(
@@ -353,8 +358,8 @@ fun NoxSlider(
                 )
             },
             track = { state ->
-                val span = state.valueRange.endInclusive - state.valueRange.start
-                val fraction = if (span > 0f) (state.value - state.valueRange.start) / span else 0f
+                val span = state.trackRange.endInclusive - state.trackRange.start
+                val fraction = if (span > 0f) (state.value - state.trackRange.start) / span else 0f
                 androidx.compose.foundation.Canvas(
                     Modifier
                         .fillMaxWidth()
