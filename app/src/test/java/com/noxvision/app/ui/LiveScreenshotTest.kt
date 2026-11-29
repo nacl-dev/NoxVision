@@ -125,6 +125,28 @@ class LiveScreenshotTest {
         }
     }
 
+    /** Stand and waypoint symbols at the smallest and largest zoom size, on a light map-like tile. */
+    @Test
+    @Config(qualifiers = "w400dp-h300dp-xhdpi")
+    fun mapMarkers() = capture("map_markers") {
+        val res = androidx.compose.ui.platform.LocalContext.current.resources
+        NoxTheme {
+            val accent = android.graphics.Color.rgb(0xF0, 0xA4, 0x3A)
+            val on = android.graphics.Color.rgb(0x1A, 0x12, 0x05)
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxSize().background(Color(0xFFE8E4D8)).padding(24.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(24.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                listOf(12.0, 15.0, 18.0).forEach { zoom ->
+                    val size = com.noxvision.app.hunting.maps.MapMarkerIcons.sizeDpFor(zoom)
+                    Image(com.noxvision.app.hunting.maps.MapMarkerIcons.stand(res, accent, on, size).bitmap.asImageBitmap(), null)
+                }
+                Image(com.noxvision.app.hunting.maps.MapMarkerIcons.waypoint(res, accent, on, 46f).bitmap.asImageBitmap(), null)
+            }
+        }
+    }
+
     /** Thermal settings with the shared slider/button style of the live view. */
     @Test
     @Config(qualifiers = "w400dp-h860dp-xhdpi")
