@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-11-29
+
 ### Added
+- Floating, translucent bottom dock instead of the standard navigation bar; content scrolls behind it. A round connect button in the middle pulses while idle, shows progress and a cancel icon while connecting, and a red dot after an error. The active tab shows its label with a thermal-gradient glow and a haptic tick; red-light mode stays red.
+- Map opens centered on the user's position and remembers the last view instead of always showing all of Germany.
+- Own map symbols for hunting stands and tracking waypoints in the accent color that grow with the zoom level.
+- Shared controls in `NoxComponents.kt`: continuous `NoxSlider`, `NoxSwitchRow`, `NoxChoiceChips`, `NoxButton`.
 - Hunt tab reworked around what matters on a sit:
   - **Legal daytime** for hoofed game (§ 19 BJagdG: 1.5 h before sunrise to 1.5 h after sunset; wild boar excepted), with sunrise, sunset and moon.
   - **Wind now and over the next hours** (direction arrows, speed, compass sector) from the hourly forecast.
@@ -38,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Baseline profile and ProfileInstaller: start-up and live-view code is compiled ahead of time on install, including sideloaded APKs.
 
 ### Fixed
+- Hunting stands looked smaller and smaller when zooming in on the map (fixed-size default pin); map labels and symbols were tiny on high-density screens.
+- Hard-coded texts in the video preview and gallery (play, stop, loading, download messages) are translated into all eight languages.
 - Black picture after rotating the phone during a stream: the old video surface was detached after the new one had been attached.
 - "App gestartet" was logged again after every rotation.
 
@@ -50,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Custom color palette support
 
 ### Changed
+- Sliders, switches, choices and buttons across the app follow the live view's controls. Settings → Camera: brightness, contrast and reticle brightness are sliders instead of 1–5 boxes (sent when the slider is released), reticle type is a segmented control, crosshair style and reticle color are choice chips. Thermal settings use the same sliders; emissivity presets are chips.
+- Preview release workflow uses `softprops/action-gh-release@v3` (Node 24).
 - The bottom navigation is hidden on the Live tab while a stream is open; the HUD has buttons for gallery, settings and disconnect. Without a stream the bar stays.
 - Recording uses the running live stream (LibVLC record) instead of a second RTSP session, so the camera serves only one client. If that is not possible, the old method is used as a fallback.
 - Map tiles that are not cached load over mobile data while the camera is connected, like the weather.
