@@ -328,6 +328,9 @@ class ThermalObjectDetector(context: Context) {
         return if (distanceMeters in 1f..100f) distanceMeters else null
     }
 
+    // Synchronized with detectObjects(): closing the interpreter during run() frees native
+    // memory still in use and crashes in libtensorflowlite_jni (seen in 2.0.1).
+    @Synchronized
     fun close() {
         try {
             interpreter?.close()
