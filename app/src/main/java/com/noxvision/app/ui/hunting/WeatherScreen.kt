@@ -214,14 +214,12 @@ fun WeatherScreen(
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
-                        Button(
+                        com.noxvision.app.ui.components.NoxButton(
+                            text = stringResource(R.string.fetch_weather),
                             onClick = {
                                 locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = NightColors.primary)
-                        ) {
-                            Text(stringResource(R.string.fetch_weather))
-                        }
+                            }
+                        )
                     }
                 }
             } else if (weather != null) {

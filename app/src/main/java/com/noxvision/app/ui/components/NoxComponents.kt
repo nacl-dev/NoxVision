@@ -8,6 +8,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -30,6 +34,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -327,7 +333,6 @@ fun NoxSlider(
     onValueChange: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = NoxTheme.colors
     // Material 3 only offers custom thumb/track on the SliderState-based overload.
     val sliderState = remember(value, range) {
         SliderState(
@@ -336,25 +341,79 @@ fun NoxSlider(
             trackRange = range.first.toFloat()..range.last.toFloat()
         )
     }
+    NoxSliderLayout(
+        label = label,
+        valueText = sliderState.value.roundToInt().toString(),
+        sliderState = sliderState,
+        onValueChangeFinished = {
+            val result = sliderState.value.roundToInt().coerceIn(range)
+            if (result != value) onValueChange(result)
+        },
+        modifier = modifier
+    )
+}
+
+/**
+ * Continuous variant of [NoxSlider] (emissivity, distance, temperature) with the same look.
+ * [valueText] formats the live value; [onValueChange] fires once on release.
+ */
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+fun NoxSlider(
+    label: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    onValueChange: (Float) -> Unit,
+    valueText: (Float) -> String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null
+) {
+    val sliderState = remember(value, range) {
+        SliderState(value = value.coerceIn(range), trackRange = range)
+    }
+    NoxSliderLayout(
+        label = label,
+        valueText = valueText(sliderState.value),
+        sliderState = sliderState,
+        onValueChangeFinished = { if (sliderState.value != value) onValueChange(sliderState.value) },
+        modifier = modifier,
+        enabled = enabled,
+        trailing = trailing
+    )
+}
+
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+private fun NoxSliderLayout(
+    label: String,
+    valueText: String,
+    sliderState: SliderState,
+    onValueChangeFinished: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null
+) {
+    val colors = NoxTheme.colors
+    val alpha = if (enabled) 1f else 0.4f
     Column(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             SectionLabel(label, Modifier.weight(1f))
-            Text(sliderState.value.roundToInt().toString(), style = NoxTheme.type.data, color = colors.onBackground)
+            trailing?.invoke()
+            Text(valueText, style = NoxTheme.type.data, color = colors.onBackground.copy(alpha = alpha))
         }
         Slider(
             state = sliderState,
+            enabled = enabled,
             onValueChange = { sliderState.value = it },
-            onValueChangeFinished = {
-                val result = sliderState.value.roundToInt().coerceIn(range)
-                if (result != value) onValueChange(result)
-            },
+            onValueChangeFinished = onValueChangeFinished,
             // Mockup style: round white thumb on a thin track instead of the Material 3 bar.
             thumb = {
                 Box(
                     Modifier
                         .size(18.dp)
                         .clip(CircleShape)
-                        .background(colors.onBackground)
+                        .background(colors.onBackground.copy(alpha = alpha))
                 )
             },
             track = { state ->
@@ -368,11 +427,150 @@ fun NoxSlider(
                     val y = size.height / 2
                     val stroke = size.height
                     drawLine(colors.surfaceRaised, Offset(0f, y), Offset(size.width, y), stroke, StrokeCap.Round)
-                    drawLine(colors.primary, Offset(0f, y), Offset(size.width * fraction, y), stroke, StrokeCap.Round)
+                    drawLine(colors.primary.copy(alpha = alpha), Offset(0f, y), Offset(size.width * fraction, y), stroke, StrokeCap.Round)
                 }
             },
             modifier = Modifier.fillMaxWidth()
         )
+    }
+}
+
+/** Switch colors of the live view's image sheet; every switch in the app uses these. */
+@Composable
+fun noxSwitchColors() = NoxTheme.colors.let { colors ->
+    SwitchDefaults.colors(
+        checkedThumbColor = colors.onPrimary,
+        checkedTrackColor = colors.primary,
+        uncheckedThumbColor = colors.onSurfaceMuted,
+        uncheckedTrackColor = colors.surfaceRaised,
+        uncheckedBorderColor = colors.outline,
+        disabledCheckedThumbColor = colors.onSurfaceMuted,
+        disabledCheckedTrackColor = colors.primaryDim,
+        disabledUncheckedThumbColor = colors.outline,
+        disabledUncheckedTrackColor = colors.surface,
+        disabledUncheckedBorderColor = colors.outline
+    )
+}
+
+/**
+ * Full-width toggle row as in the live view's image sheet: optional icon, label, switch.
+ * The whole row is the touch target.
+ */
+@Composable
+fun NoxSwitchRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    enabled: Boolean = true
+) {
+    val colors = NoxTheme.colors
+    val textColor = if (enabled) colors.onBackground else colors.onSurfaceMuted
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = NoxSpacing.touchTarget)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(NoxSpacing.m)
+    ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = if (enabled) colors.onSurface else colors.onSurfaceMuted, modifier = Modifier.size(22.dp))
+        }
+        Text(label, style = NoxTheme.type.body, color = textColor, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled, colors = noxSwitchColors())
+    }
+}
+
+/**
+ * Single choice for sets too large for [NoxSegmentedControl] (reticle colors, crosshair
+ * styles): wrapping pills in the same accent style as the segmented control.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun NoxChoiceChips(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    val colors = NoxTheme.colors
+    FlowRow(
+        modifier = modifier.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(NoxSpacing.s),
+        verticalArrangement = Arrangement.spacedBy(NoxSpacing.s)
+    ) {
+        options.forEachIndexed { index, option ->
+            val isSelected = index == selectedIndex
+            val alpha = if (enabled) 1f else 0.4f
+            Box(
+                modifier = Modifier
+                    .heightIn(min = 40.dp)
+                    .clip(NoxShapes.small)
+                    .background(if (isSelected) colors.primary.copy(alpha = alpha) else colors.surfaceRaised)
+                    .selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton) { onSelect(index) }
+                    .padding(horizontal = NoxSpacing.l),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = option,
+                    style = NoxTheme.type.bodySmall,
+                    color = (if (isSelected) colors.onPrimary else colors.onSurface).copy(alpha = alpha),
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Main action button as on the connect screen: 56dp high, accent fill. [secondary] gives the
+ * muted variant used for cancel; [loading] swaps the icon for a spinner.
+ */
+@Composable
+fun NoxButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    enabled: Boolean = true,
+    secondary: Boolean = false,
+    loading: Boolean = false
+) {
+    val colors = NoxTheme.colors
+    androidx.compose.material3.Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.heightIn(min = 56.dp),
+        shape = NoxShapes.medium,
+        colors = if (secondary) {
+            androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = colors.surfaceRaised,
+                contentColor = colors.onBackground,
+                disabledContainerColor = colors.surface,
+                disabledContentColor = colors.onSurfaceMuted
+            )
+        } else {
+            androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = colors.primary,
+                contentColor = colors.onPrimary,
+                disabledContainerColor = colors.primaryDim,
+                disabledContentColor = colors.onSurfaceMuted
+            )
+        }
+    ) {
+        when {
+            loading -> CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+                color = if (secondary) colors.onBackground else colors.onPrimary
+            )
+            icon != null -> Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+        }
+        if (loading || icon != null) Spacer(Modifier.width(NoxSpacing.s))
+        Text(text, style = NoxTheme.type.body)
     }
 }
 

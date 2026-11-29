@@ -32,6 +32,25 @@ class OfflineMapManager(context: Context) {
     fun createMapView(context: Context): MapView =
         MapView(context, RoutedTileProvider(appContext, getTileSource()))
 
+    private val positionPrefs = appContext.getSharedPreferences("map_position", Context.MODE_PRIVATE)
+
+    /** Center and zoom the map was left at, or null on first use. */
+    fun lastPosition(): Pair<GeoPoint, Double>? {
+        if (!positionPrefs.contains("lat")) return null
+        val lat = positionPrefs.getFloat("lat", 0f).toDouble()
+        val lon = positionPrefs.getFloat("lon", 0f).toDouble()
+        val zoom = positionPrefs.getFloat("zoom", DEFAULT_ZOOM.toFloat()).toDouble()
+        return GeoPoint(lat, lon) to zoom
+    }
+
+    fun savePosition(center: GeoPoint, zoom: Double) {
+        positionPrefs.edit()
+            .putFloat("lat", center.latitude.toFloat())
+            .putFloat("lon", center.longitude.toFloat())
+            .putFloat("zoom", zoom.toFloat())
+            .apply()
+    }
+
     fun getCacheSize(): Long {
         val cacheDir = Configuration.getInstance().osmdroidTileCache
         return cacheDir?.let { calculateDirSize(it) } ?: 0L
@@ -60,6 +79,8 @@ class OfflineMapManager(context: Context) {
     companion object {
         val DEFAULT_CENTER = GeoPoint(51.1657, 10.4515) // Center of Germany
         const val DEFAULT_ZOOM = 6.0
+        /** Zoom when centering on the user: a few hundred metres around the stand. */
+        const val USER_ZOOM = 16.0
         const val MIN_ZOOM = 4.0
         const val MAX_ZOOM = 19.0
     }

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -261,25 +260,5 @@ internal fun ImageSheet(
 
 @Composable
 private fun SheetToggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    val colors = NoxTheme.colors
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = NoxSpacing.touchTarget)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(label, style = NoxTheme.type.body, color = colors.onBackground, modifier = Modifier.weight(1f))
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = colors.onPrimary,
-                checkedTrackColor = colors.primary,
-                uncheckedThumbColor = colors.onSurfaceMuted,
-                uncheckedTrackColor = colors.surfaceRaised,
-                uncheckedBorderColor = colors.outline
-            )
-        )
-    }
+    com.noxvision.app.ui.components.NoxSwitchRow(label = label, checked = checked, onCheckedChange = onChange)
 }

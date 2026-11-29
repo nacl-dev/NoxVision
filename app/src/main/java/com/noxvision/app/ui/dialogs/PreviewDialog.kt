@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -78,6 +77,8 @@ fun PreviewDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    // Configuration-aware resources for toasts shown from coroutines (language changes).
+    val res = androidx.compose.ui.platform.LocalResources.current
     val scope = rememberCoroutineScope()
 
     var isDownloading by remember { mutableStateOf(false) }
@@ -272,7 +273,17 @@ fun PreviewDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     if (file.type == "video") {
-                        Button(
+                        com.noxvision.app.ui.components.NoxButton(
+                            text = stringResource(
+                                when {
+                                    isPlaying -> R.string.preview_stop
+                                    isLoadingVideo -> R.string.loading
+                                    else -> R.string.preview_play
+                                }
+                            ),
+                            icon = if (isPlaying) Icons.Filled.Stop else Icons.Filled.PlayArrow,
+                            loading = isLoadingVideo,
+                            secondary = true,
                             onClick = {
                                 if (isPlaying) {
                                     previewPlayer.stop()
@@ -289,7 +300,7 @@ fun PreviewDialog(
                                                 withContext(Dispatchers.Main) {
                                                     Toast.makeText(
                                                         context,
-                                                        "Video konnte nicht geladen werden",
+                                                        res.getString(R.string.preview_video_load_failed),
                                                         Toast.LENGTH_LONG
                                                     ).show()
                                                 }
@@ -302,7 +313,7 @@ fun PreviewDialog(
                                             withContext(Dispatchers.Main) {
                                                 Toast.makeText(
                                                     context,
-                                                    "Fehler beim Laden: ${e.message}",
+                                                    "${res.getString(R.string.error_loading)}: ${e.message}",
                                                     Toast.LENGTH_LONG
                                                 ).show()
                                             }
@@ -313,21 +324,14 @@ fun PreviewDialog(
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            enabled = !isLoadingVideo,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = NightColors.primaryDim
-                            )
-                        ) {
-                            Icon(
-                                if (isPlaying) Icons.Filled.Stop else Icons.Filled.PlayArrow,
-                                contentDescription = null
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(if (isPlaying) "Stop" else if (isLoadingVideo) "Lädt..." else "Abspielen")
-                        }
+                            enabled = !isLoadingVideo
+                        )
                     }
 
-                    Button(
+                    com.noxvision.app.ui.components.NoxButton(
+                        text = stringResource(R.string.download),
+                        icon = Icons.Filled.Download,
+                        loading = isDownloading,
                         onClick = {
                             scope.launch {
                                 isDownloading = true
@@ -340,7 +344,7 @@ fun PreviewDialog(
                                     withContext(Dispatchers.Main) {
                                         Toast.makeText(
                                             context,
-                                            "Saved to gallery",
+                                            res.getString(R.string.download_saved),
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }
@@ -352,7 +356,7 @@ fun PreviewDialog(
                                     withContext(Dispatchers.Main) {
                                         Toast.makeText(
                                             context,
-                                            "Download fehlgeschlagen",
+                                            res.getString(R.string.download_failed),
                                             Toast.LENGTH_LONG
                                         ).show()
                                     }
@@ -361,23 +365,8 @@ fun PreviewDialog(
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        enabled = !isDownloading,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = NightColors.primary
-                        )
-                    ) {
-                        if (isDownloading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                strokeWidth = 2.dp,
-                                color = Color.White
-                            )
-                        } else {
-                            Icon(Icons.Filled.Download, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.download))
-                        }
-                    }
+                        enabled = !isDownloading
+                    )
                 }
             }
         }

@@ -341,6 +341,11 @@
     <string name="video_loading">Video laden…</string>
     <string name="video_ready">Video klaar</string>
     <string name="download">Downloaden</string>
+    <string name="preview_play">Afspelen</string>
+    <string name="preview_stop">Stoppen</string>
+    <string name="preview_video_load_failed">Video kon niet worden geladen</string>
+    <string name="download_saved">Opgeslagen in de galerij</string>
+    <string name="download_failed">Downloaden mislukt</string>
     <string name="system_picker">Openen met systeemkiezer</string>
     <string name="video_saved_size">Video opgeslagen (%1$d KB)</string>
     <string name="video">Video</string>

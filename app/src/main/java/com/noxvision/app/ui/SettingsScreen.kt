@@ -3,11 +3,13 @@ package com.noxvision.app.ui
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.noxvision.app.NightMode
 import com.noxvision.app.ui.components.NoxCard
+import com.noxvision.app.ui.components.NoxChoiceChips
 import com.noxvision.app.ui.components.NoxSegmentedControl
+import com.noxvision.app.ui.components.NoxSlider
+import com.noxvision.app.ui.components.SectionLabel
 import com.noxvision.app.ui.theme.NoxTheme
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -268,7 +270,9 @@ private fun MainSettingsPage(
             .fillMaxSize()
             .padding(paddingValues)
             .padding(horizontal = 16.dp)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            // Inside the scroll: content passes behind the dock but can scroll clear of it.
+            .padding(bottom = com.noxvision.app.ui.components.LocalDockPadding.current),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Spacer(modifier = Modifier.height(8.dp))
@@ -490,7 +494,9 @@ private fun ConnectionSettingsPage(
             .fillMaxSize()
             .padding(paddingValues)
             .padding(horizontal = 16.dp)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            // Inside the scroll: content passes behind the dock but can scroll clear of it.
+            .padding(bottom = com.noxvision.app.ui.components.LocalDockPadding.current),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(modifier = Modifier.height(8.dp))
@@ -658,7 +664,9 @@ private fun CameraSettingsPage(
             .fillMaxSize()
             .padding(paddingValues)
             .padding(horizontal = 16.dp)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            // Inside the scroll: content passes behind the dock but can scroll clear of it.
+            .padding(bottom = com.noxvision.app.ui.components.LocalDockPadding.current),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(modifier = Modifier.height(8.dp))
@@ -720,32 +728,14 @@ private fun CameraSettingsPage(
         )
 
         if (crosshairEnabled) {
-            Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp)) {
-                Text(
-                    text = stringResource(R.string.crosshair_style),
-                    fontSize = 12.sp,
-                    color = NightColors.onBackground,
-                    modifier = Modifier.padding(bottom = 8.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionLabel(stringResource(R.string.crosshair_style))
+                val styles = CrosshairStyle.entries
+                NoxChoiceChips(
+                    options = styles.map { stringResource(it.displayNameRes) },
+                    selectedIndex = styles.indexOf(crosshairStyle),
+                    onSelect = { onCrosshairStyleChange(styles[it]) }
                 )
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    CrosshairStyle.entries.forEach { style ->
-                        FilterChip(
-                            selected = crosshairStyle == style,
-                            onClick = { onCrosshairStyleChange(style) },
-                            label = { Text(stringResource(style.displayNameRes)) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = NightColors.primaryDim,
-                                selectedLabelColor = NightColors.onSurface
-                            )
-                        )
-                    }
-                }
             }
         }
 
@@ -817,92 +807,33 @@ private fun CameraSettingsPage(
         }
 
         if (deviceReticleEnabled && deviceReticleInteractive) {
-            Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp)) {
-                Text(
-                    text = stringResource(R.string.device_reticle_type),
-                    fontSize = 12.sp,
-                    color = NightColors.onBackground,
-                    modifier = Modifier.padding(bottom = 8.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionLabel(stringResource(R.string.device_reticle_type))
+                NoxSegmentedControl(
+                    options = (1..5).map { "$it" },
+                    selectedIndex = deviceReticleType - 1,
+                    onSelect = { onDeviceReticleTypeChange(it + 1) },
+                    modifier = Modifier.fillMaxWidth()
                 )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    (1..5).forEach { type ->
-                        FilterChip(
-                            selected = deviceReticleType == type,
-                            onClick = { onDeviceReticleTypeChange(type) },
-                            enabled = deviceReticleInteractive,
-                            label = { Text("$type") },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = NightColors.primaryDim,
-                                selectedLabelColor = NightColors.onSurface
-                            )
-                        )
-                    }
-                }
             }
 
-            Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp)) {
-                Text(
-                    text = stringResource(R.string.device_reticle_color),
-                    fontSize = 12.sp,
-                    color = NightColors.onBackground,
-                    modifier = Modifier.padding(bottom = 8.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionLabel(stringResource(R.string.device_reticle_color))
+                val reticleColors = DeviceReticleColor.entries
+                NoxChoiceChips(
+                    options = reticleColors.map { stringResource(it.displayNameRes()) },
+                    selectedIndex = reticleColors.indexOf(deviceReticleColor),
+                    onSelect = { onDeviceReticleColorChange(reticleColors[it]) }
                 )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    DeviceReticleColor.entries.forEach { color ->
-                        FilterChip(
-                            selected = deviceReticleColor == color,
-                            onClick = { onDeviceReticleColorChange(color) },
-                            enabled = deviceReticleInteractive,
-                            label = { Text(stringResource(color.displayNameRes())) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = NightColors.primaryDim,
-                                selectedLabelColor = NightColors.onSurface
-                            )
-                        )
-                    }
-                }
             }
 
-            Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp)) {
-                Text(
-                    text = stringResource(R.string.device_reticle_brightness),
-                    fontSize = 12.sp,
-                    color = NightColors.onBackground,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    (1..5).forEach { level ->
-                        FilterChip(
-                            selected = deviceReticleBrightness == level,
-                            onClick = { onDeviceReticleBrightnessChange(level) },
-                            enabled = deviceReticleInteractive,
-                            label = {
-                                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                    Text("$level")
-                                }
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = NightColors.primaryDim,
-                                selectedLabelColor = NightColors.onSurface
-                            )
-                        )
-                    }
-                }
-            }
+            NoxSlider(
+                label = stringResource(R.string.device_reticle_brightness),
+                value = deviceReticleBrightness.coerceIn(1, 5),
+                range = 1..5,
+                onValueChange = onDeviceReticleBrightnessChange,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -922,63 +853,22 @@ private fun CameraSettingsPage(
             title = stringResource(R.string.image_settings)
         )
 
-        // Helligkeit
-        Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(Icons.Filled.Brightness6, contentDescription = null, tint = NightColors.onSurface)
-                Text(text = stringResource(R.string.brightness), color = NightColors.onSurface)
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                (1..5).forEach { level ->
-                    FilterChip(
-                        selected = brightness == level,
-                        onClick = { onBrightnessChange(level) },
-                        label = {
-                            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Text("$level")
-                            }
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
+        // Same sliders as the image sheet in the live view.
+        NoxSlider(
+            label = stringResource(R.string.brightness),
+            value = brightness.coerceIn(1, 5),
+            range = 1..5,
+            onValueChange = onBrightnessChange,
+            modifier = Modifier.fillMaxWidth()
+        )
 
-        // Kontrast
-        Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(Icons.Filled.Contrast, contentDescription = null, tint = NightColors.onSurface)
-                Text(text = stringResource(R.string.contrast), color = NightColors.onSurface)
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                (1..5).forEach { level ->
-                    FilterChip(
-                        selected = contrast == level,
-                        onClick = { onContrastChange(level) },
-                        label = {
-                            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Text("$level")
-                            }
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
+        NoxSlider(
+            label = stringResource(R.string.contrast),
+            value = contrast.coerceIn(1, 5),
+            range = 1..5,
+            onValueChange = onContrastChange,
+            modifier = Modifier.fillMaxWidth()
+        )
 
         HorizontalDivider(color = NightColors.surface, modifier = Modifier.padding(vertical = 8.dp))
 
@@ -995,10 +885,7 @@ private fun CameraSettingsPage(
             title = stringResource(R.string.image_enhancement)
         )
 
-        Card(
-            colors = CardDefaults.cardColors(containerColor = NightColors.surface),
-            shape = RoundedCornerShape(12.dp)
-        ) {
+        NoxCard(Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
                 SettingsToggleRow(
                     icon = Icons.Filled.AutoFixHigh,
@@ -1033,16 +920,13 @@ private fun CameraSettingsPage(
             title = stringResource(R.string.advanced)
         )
 
-        Button(
-            onClick = onShowThermalSettings,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = NightColors.primary),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Icon(Icons.Filled.Thermostat, contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(R.string.thermal_settings))
-        }
+        // Navigation row like on the main settings page instead of a large action button.
+        SettingsCategoryCard(
+            icon = Icons.Filled.Thermostat,
+            title = stringResource(R.string.thermal_settings),
+            subtitle = stringResource(R.string.advanced),
+            onClick = onShowThermalSettings
+        )
 
         Spacer(modifier = Modifier.height(32.dp))
     }
@@ -1074,7 +958,9 @@ private fun AppFeaturesPage(
             .fillMaxSize()
             .padding(paddingValues)
             .padding(horizontal = 16.dp)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            // Inside the scroll: content passes behind the dock but can scroll clear of it.
+            .padding(bottom = com.noxvision.app.ui.components.LocalDockPadding.current),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(modifier = Modifier.height(8.dp))
@@ -1147,10 +1033,7 @@ private fun AppFeaturesPage(
             title = stringResource(R.string.hunting)
         )
 
-        Card(
-            colors = CardDefaults.cardColors(containerColor = NightColors.surface),
-            shape = RoundedCornerShape(12.dp)
-        ) {
+        NoxCard(Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
                 SettingsToggleRow(
                     icon = Icons.Filled.Forest,
@@ -1239,10 +1122,7 @@ private fun AppFeaturesPage(
             title = stringResource(R.string.ai_features)
         )
 
-        Card(
-            colors = CardDefaults.cardColors(containerColor = NightColors.surface),
-            shape = RoundedCornerShape(12.dp)
-        ) {
+        NoxCard(Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
                 SettingsToggleRow(
                     icon = Icons.Filled.Visibility,

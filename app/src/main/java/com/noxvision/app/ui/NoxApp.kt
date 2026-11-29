@@ -15,13 +15,9 @@ import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Videocam
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -54,6 +50,10 @@ import com.noxvision.app.R
 import com.noxvision.app.camera.SessionEvent
 import com.noxvision.app.isKnownReticleUnsupported
 import com.noxvision.app.getCapabilities
+import com.noxvision.app.ui.components.DockConnectState
+import com.noxvision.app.ui.components.DockItem
+import com.noxvision.app.ui.components.LocalDockPadding
+import com.noxvision.app.ui.components.NoxBottomDock
 import com.noxvision.app.ui.dialogs.GalleryScreen
 import com.noxvision.app.ui.onboarding.OnboardingScreen
 import com.noxvision.app.ui.support.SupportScreen
@@ -149,33 +149,39 @@ fun NoxApp(viewModel: LiveViewModel) {
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (showNavigationBar) {
-                val colors = NoxTheme.colors
-                NavigationBar(containerColor = colors.surface) {
-                    tabs.forEach { tab ->
-                        val selected = destination?.hierarchy?.any { it.hasRoute(tab.routeClass) } == true
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { navController.navigateToTab(tab.route) },
-                            icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(stringResource(tab.labelRes), style = NoxTheme.type.bodySmall) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = colors.primary,
-                                selectedTextColor = colors.primary,
-                                indicatorColor = colors.primaryDim,
-                                unselectedIconColor = colors.onSurfaceMuted,
-                                unselectedTextColor = colors.onSurfaceMuted
-                            )
+                NoxBottomDock(
+                    items = tabs.map { tab ->
+                        DockItem(
+                            icon = tab.icon,
+                            label = stringResource(tab.labelRes),
+                            selected = destination?.hierarchy?.any { it.hasRoute(tab.routeClass) } == true,
+                            onClick = { navController.navigateToTab(tab.route) }
                         )
+                    },
+                    connectState = when {
+                        stream.isConnecting -> DockConnectState.CONNECTING
+                        stream.error != null -> DockConnectState.ERROR
+                        else -> DockConnectState.IDLE
+                    },
+                    connectLabel = stringResource(R.string.connect),
+                    cancelLabel = stringResource(R.string.cancel),
+                    onConnectClick = {
+                        // Connecting always lands on the live view, where the progress is shown.
+                        if (!onLive) navController.navigateToTab(LiveRoute)
+                        viewModel.toggleConnection()
                     }
-                }
+                )
             }
         }
     ) { padding ->
+        // Content runs behind the translucent dock; screens pad their scroll content by
+        // LocalDockPadding instead, so it shows through the dock while scrolling.
+        CompositionLocalProvider(LocalDockPadding provides padding.calculateBottomPadding()) {
         NavHost(
             navController = navController,
             startDestination = LiveRoute,
             modifier = Modifier
-                .padding(padding)
+                .padding(top = padding.calculateTopPadding())
                 .consumeWindowInsets(padding)
         ) {
             composable<LiveRoute> {
@@ -278,6 +284,7 @@ fun NoxApp(viewModel: LiveViewModel) {
                     onApplySettings = viewModel::applyThermalSettings
                 )
             }
+        }
         }
     }
 

@@ -1,6 +1,6 @@
 package com.noxvision.app.ui
 
-import androidx.compose.foundation.clickable
+import com.noxvision.app.ui.components.NoxSwitchRow
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -64,7 +64,8 @@ fun SettingsSectionHeader(
 }
 
 /**
- * Settings toggle row with icon, label and switch
+ * Settings toggle row with icon, label and switch. Same look as the toggles in the live
+ * view's image sheet ([NoxSwitchRow]).
  */
 @Composable
 fun SettingsToggleRow(
@@ -74,42 +75,11 @@ fun SettingsToggleRow(
     onCheckedChange: (Boolean) -> Unit,
     enabled: Boolean = true
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp, horizontal = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .clickable(
-                    enabled = enabled,
-                    role = Role.Switch,
-                    onClick = { onCheckedChange(!checked) }
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = if (enabled) NightColors.onSurface else NightColors.onBackground
-            )
-            Text(
-                text = label,
-                color = if (enabled) NightColors.onSurface else NightColors.onBackground
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = if (enabled) onCheckedChange else null,
-            enabled = enabled,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = NightColors.primary,
-                checkedTrackColor = NightColors.primary.copy(alpha = 0.5f)
-            )
-        )
-    }
+    NoxSwitchRow(
+        label = label,
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        icon = icon,
+        enabled = enabled
+    )
 }

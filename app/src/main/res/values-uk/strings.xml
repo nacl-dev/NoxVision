@@ -341,6 +341,11 @@
     <string name="video_loading">Завантаження відео…</string>
     <string name="video_ready">Відео готове</string>
     <string name="download">Завантажити</string>
+    <string name="preview_play">Відтворити</string>
+    <string name="preview_stop">Зупинити</string>
+    <string name="preview_video_load_failed">Не вдалося завантажити відео</string>
+    <string name="download_saved">Збережено в галереї</string>
+    <string name="download_failed">Не вдалося завантажити</string>
     <string name="system_picker">Відкрити через системний вибір</string>
     <string name="video_saved_size">Відео збережено (%1$d КБ)</string>
     <string name="video">Відео</string>

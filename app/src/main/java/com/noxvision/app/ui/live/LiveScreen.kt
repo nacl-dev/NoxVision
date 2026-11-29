@@ -678,6 +678,7 @@ internal fun ConnectPanel(
             .fillMaxSize()
             .background(colors.background)
             .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(bottom = com.noxvision.app.ui.components.LocalDockPadding.current)
             .padding(NoxSpacing.l),
         verticalArrangement = Arrangement.spacedBy(NoxSpacing.l)
     ) {

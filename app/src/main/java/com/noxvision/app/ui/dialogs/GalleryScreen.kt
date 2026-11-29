@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -58,6 +57,8 @@ import com.noxvision.app.ui.theme.NoxSpacing
 import com.noxvision.app.ui.theme.NoxTheme
 import androidx.compose.ui.res.stringResource
 import com.noxvision.app.ui.components.FileCard
+import com.noxvision.app.ui.components.LocalDockPadding
+import com.noxvision.app.ui.components.NoxSegmentedControl
 import com.noxvision.app.ui.components.PhoneFileCard
 import com.noxvision.app.util.AppLogger
 import com.noxvision.app.util.fetchCameraFiles
@@ -84,6 +85,9 @@ fun GalleryScreen(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var selectedCameraFile by remember { mutableStateOf<CameraFile?>(null) }
     var refreshTrigger by remember { mutableIntStateOf(0) }
+    // The grid scrolls behind the translucent dock; empty/loading states stay above it.
+    val dockPadding = LocalDockPadding.current
+    val gridPadding = PaddingValues(start = 4.dp, top = 4.dp, end = 4.dp, bottom = 4.dp + dockPadding)
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -160,16 +164,11 @@ fun GalleryScreen(
                         .padding(bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    FilterChip(
-                        selected = source == GallerySource.PHONE,
-                        onClick = { source = GallerySource.PHONE },
-                        label = { Text(stringResource(R.string.phone)) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    FilterChip(
-                        selected = source == GallerySource.CAMERA_DEVICE,
-                        onClick = { source = GallerySource.CAMERA_DEVICE },
-                        label = { Text(stringResource(R.string.thermal)) },
+                    val sources = listOf(GallerySource.PHONE, GallerySource.CAMERA_DEVICE)
+                    NoxSegmentedControl(
+                        options = listOf(stringResource(R.string.phone), stringResource(R.string.thermal)),
+                        selectedIndex = sources.indexOf(source),
+                        onSelect = { source = sources[it] },
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(
@@ -196,14 +195,14 @@ fun GalleryScreen(
                     when {
                         isLoading -> {
                             Column(
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier.fillMaxSize().padding(bottom = dockPadding),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
                                 CircularProgressIndicator(color = NightColors.primary)
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
-                                    "Lade...",
+                                    stringResource(R.string.loading),
                                     color = NightColors.onBackground,
                                     fontSize = 13.sp
                                 )
@@ -212,7 +211,7 @@ fun GalleryScreen(
 
                         errorMessage != null -> {
                             Column(
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier.fillMaxSize().padding(bottom = dockPadding),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
@@ -240,7 +239,7 @@ fun GalleryScreen(
                         source == GallerySource.CAMERA_DEVICE -> {
                             if (cameraFiles.isEmpty()) {
                                 Column(
-                                    modifier = Modifier.fillMaxSize(),
+                                    modifier = Modifier.fillMaxSize().padding(bottom = dockPadding),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
@@ -260,7 +259,7 @@ fun GalleryScreen(
                             } else {
                                 LazyVerticalGrid(
                                     columns = GridCells.Fixed(3),
-                                    contentPadding = PaddingValues(4.dp),
+                                    contentPadding = gridPadding,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
@@ -278,7 +277,7 @@ fun GalleryScreen(
                         else -> {
                             if (phoneFiles.isEmpty()) {
                                 Column(
-                                    modifier = Modifier.fillMaxSize(),
+                                    modifier = Modifier.fillMaxSize().padding(bottom = dockPadding),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
@@ -298,7 +297,7 @@ fun GalleryScreen(
                             } else {
                                 LazyVerticalGrid(
                                     columns = GridCells.Fixed(3),
-                                    contentPadding = PaddingValues(4.dp),
+                                    contentPadding = gridPadding,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
@@ -313,7 +312,7 @@ fun GalleryScreen(
                                             } catch (_: Exception) {
                                                 Toast.makeText(
                                                     context,
-                                                    "Kein Viewer gefunden",
+                                                    resources.getString(R.string.no_viewer_found),
                                                     Toast.LENGTH_SHORT
                                                 ).show()
                                             }
