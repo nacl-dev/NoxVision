@@ -47,6 +47,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.noxvision.app.CameraSettings
 import com.noxvision.app.R
+import com.noxvision.app.WhatsNewRepository
 import com.noxvision.app.camera.SessionEvent
 import com.noxvision.app.isKnownReticleUnsupported
 import com.noxvision.app.getCapabilities
@@ -333,7 +334,7 @@ private fun AppSideEffects(viewModel: LiveViewModel, onMediaSaved: () -> Unit, f
         viewModel.startTipJar()
         if (!firstRun) {
             val lastVersion = CameraSettings.getLastVersionCode(context)
-            if (lastVersion != -1 && lastVersion < currentVersionCode) {
+            if (lastVersion != -1 && lastVersion < WhatsNewRepository.NOTES_VERSION_CODE) {
                 showWhatsNewDialog = true
             } else {
                 CameraSettings.setLastVersionCode(context, currentVersionCode)
