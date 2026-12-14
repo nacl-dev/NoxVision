@@ -98,9 +98,14 @@ fun MapScreen(
                     map.controller.setCenter(point)
                 }
             } else {
+                // Runs on a background thread, possibly after the screen was left.
                 overlay.runOnFirstFix {
                     val fix = overlay.myLocation ?: return@runOnFirstFix
-                    map.post { map.controller.animateTo(fix, OfflineMapManager.USER_ZOOM, 600L) }
+                    map.post {
+                        if (map.isAttachedToWindow) {
+                            map.controller.animateTo(fix, OfflineMapManager.USER_ZOOM, 600L)
+                        }
+                    }
                 }
             }
         }
@@ -124,9 +129,12 @@ fun MapScreen(
         }
     }
 
+    fun savePosition() = mapView?.let { map ->
+        runCatching { mapManager.savePosition(GeoPoint(map.mapCenter), map.zoomLevelDouble) }
+    }
+
     // Lifecycle handling for MapView
     DisposableEffect(lifecycleOwner) {
-        fun savePosition() = mapView?.let { mapManager.savePosition(GeoPoint(it.mapCenter), it.zoomLevelDouble) }
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> mapView?.onResume()
@@ -138,12 +146,20 @@ fun MapScreen(
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // Leaving the map screen: keep the position, stop GPS and release the MapView. Without
+    // onDetach() the tile loader threads and the location provider outlive the screen and can
+    // call back into a map that is gone.
+    DisposableEffect(Unit) {
         onDispose {
-            // Leaving the map: reopen where the user was if no GPS fix is available then.
+            // Reopen where the user was if no GPS fix is available next time.
             savePosition()
-            // Stop GPS updates of the location dot while the map is not shown.
             locationOverlay?.disableMyLocation()
-            lifecycleOwner.lifecycle.removeObserver(observer)
+            mapView?.onDetach()
+            locationOverlay = null
+            mapView = null
         }
     }
 

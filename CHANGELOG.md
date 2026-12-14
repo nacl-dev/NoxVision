@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-14
+
+### Fixed
+- Map: the MapView is now detached when the map screen is left, so osmdroid's tile loader and the GPS location provider no longer outlive the screen; a late first GPS fix no longer animates a map that is gone, and saving the last map position can no longer crash.
+
+### Changed
+- "What's new" is not shown again for a 2.1.x patch update.
+- Privacy policy: lists exactly when location is used (foreground only, no background location) and no longer mentions a microphone permission the app does not request.
+
 ## [2.1.0] - 2026-11-29
 
 ### Added

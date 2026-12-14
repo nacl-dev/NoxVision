@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 2026-02-20
+Last updated: 2026-12-14
 
 ### 1) Controller
 NoxVision (open-source project)  
@@ -9,7 +9,11 @@ Repository: https://github.com/nacl-dev/NoxVision
 ### 2) Data the app processes
 The app only processes data required for app features:
 
-- Location data (with permission), for weather, map, and tracking features.
+- Location data (with permission, only while the app is in use; never in the background):
+  - weather and sun/moon times for the hunting assistant and the automatic red-light mode (approximate location is enough),
+  - showing your position on the map and centering the map on it,
+  - live position and distance/direction to waypoints while tracking (Nachsuche),
+  - the position stored with a kill record, if you add it.
 - Media (photos/videos/recordings) when you actively use capture features.
 - Camera connection data (e.g., IP, Wi-Fi SSID, Wi-Fi password) if you configure them.
 - Device/diagnostic data as local app logs on your device.
@@ -41,7 +45,6 @@ Depending on the feature you use, data may be sent to:
 Depending on feature usage, the app may request:
 
 - Location (ACCESS_FINE_LOCATION / ACCESS_COARSE_LOCATION)
-- Microphone (RECORD_AUDIO)
 - Network/Wi-Fi
 - Media/file access depending on Android version
 
