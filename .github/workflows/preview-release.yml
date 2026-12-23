@@ -74,8 +74,8 @@ jobs:
             - Release variant with R8, signed with a debug key. Android will ask to allow installing from this source.
             - arm64 devices only, Android 7.0+.
 
-            **Jagdzeiten noch nicht vollständig geprüft:** Für Baden-Württemberg, Bremen, Hamburg, Mecklenburg-Vorpommern, Rheinland-Pfalz, das Saarland, Sachsen-Anhalt, Schleswig-Holstein und Thüringen sind sie noch nicht mit dem amtlichen Text abgeglichen. Alle Angaben ohne Gewähr, verbindlich ist nur die amtliche Verordnung.
+            **Jagdzeiten:** Alle Angaben ohne Gewähr, verbindlich ist nur die amtliche Verordnung.
 
-            **Hunting seasons not fully verified:** for these nine states they have not yet been compared with the official text. No liability for accuracy; only the official ordinance is binding.
+            **Hunting seasons:** no liability for accuracy; only the official ordinance is binding.
 
             See CHANGELOG.md for what changed.

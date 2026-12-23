@@ -432,8 +432,8 @@ private fun SourceCard(source: SeasonSource) {
             )
             Text(
                 text = stringResource(
-                    if (source.checkedAgainstOfficialText) R.string.seasons_checked_official
-                    else R.string.seasons_checked_secondary,
+                    if (source.currentTextConfirmed) R.string.seasons_checked_official
+                    else R.string.seasons_checked_gazette,
                     formatDate(HuntingSeasonData.REVIEWED_ON)
                 ),
                 color = NightColors.onBackground,

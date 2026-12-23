@@ -71,7 +71,7 @@ class HuntingSeasonStateDataTest {
             Bundesland.HESSEN to (4 to 1), Bundesland.MECKLENBURG_VORPOMMERN to (4 to 16),
             Bundesland.NIEDERSACHSEN to (4 to 1), Bundesland.NORDRHEIN_WESTFALEN to (5 to 1),
             Bundesland.RHEINLAND_PFALZ to (5 to 1), Bundesland.SAARLAND to (4 to 1),
-            Bundesland.SACHSEN to (4 to 16), Bundesland.SACHSEN_ANHALT to (4 to 15),
+            Bundesland.SACHSEN to (4 to 16), Bundesland.SACHSEN_ANHALT to (5 to 1),
             Bundesland.SCHLESWIG_HOLSTEIN to (5 to 1), Bundesland.THUERINGEN to (5 to 1)
         )
         assertEquals(Bundesland.entries.toSet(), firstDay.keys)
@@ -87,7 +87,10 @@ class HuntingSeasonStateDataTest {
     fun roebuckIsClosedInWinterWhereTheStateEndsInOctober() {
         val closed = Bundesland.entries.filter { "Böcke" !in open(it, "Rehwild", reviewDay) }
         assertEquals(
-            setOf(Bundesland.BAYERN, Bundesland.BREMEN, Bundesland.HAMBURG, Bundesland.THUERINGEN),
+            setOf(
+                Bundesland.BAYERN, Bundesland.BREMEN, Bundesland.HAMBURG,
+                Bundesland.SACHSEN_ANHALT, Bundesland.THUERINGEN
+            ),
             closed.toSet()
         )
     }
@@ -97,6 +100,24 @@ class HuntingSeasonStateDataTest {
         // Brandenburg allows greylag geese in October only to prevent crop damage.
         assertTrue(open(Bundesland.BRANDENBURG, "Gänse und Schwäne", day(2026, 10, 10)).none { it == "Graugans" })
         assertTrue("Graugans" in open(Bundesland.BRANDENBURG, "Gänse und Schwäne", day(2026, 11, 1)))
+    }
+
+    @Test
+    fun generalClosedSeasonInBadenWuerttembergCoversEverySpecies() {
+        listOf(day(2027, 2, 16), day(2027, 3, 15), day(2027, 4, 15)).forEach { date ->
+            assertTrue("${date.time}", HuntingSeasonData.getSeasonsInEffect(Bundesland.BADEN_WUERTTEMBERG, date).isEmpty())
+        }
+        assertTrue("Waschbär" in open(Bundesland.BADEN_WUERTTEMBERG, "Raubwild", day(2027, 4, 16)))
+    }
+
+    @Test
+    fun saxonyAnhaltFollowsTheOrdinanceOfDecember2026() {
+        val state = Bundesland.SACHSEN_ANHALT
+        assertFalse("Fuchs" in open(state, "Raubwild", day(2027, 7, 31)))
+        assertTrue("Jungfuchs" in open(state, "Raubwild", day(2027, 7, 31)))
+        assertTrue("Schmalrehe" in open(state, "Rehwild", day(2027, 1, 31)))
+        assertTrue("Graugans" in open(state, "Gänse und Schwäne", day(2027, 9, 15)))
+        assertTrue("Stockente" in open(state, "Wildenten", day(2027, 9, 1)))
     }
 
     @Test

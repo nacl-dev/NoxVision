@@ -482,7 +482,7 @@
     <string name="seasons_disclaimer_text">Dati senza garanzia. NoxVision non si assume alcuna responsabilità per esattezza, completezza e attualità. Fanno fede solo il regolamento ufficiale e l\'autorità venatoria competente. Rispetta anche il piano di abbattimento, i divieti locali e la tutela degli animali con prole (§ 22 comma 4 BJagdG), valida anche con caccia aperta tutto l\'anno.</string>
     <string name="seasons_source">Fonte: %1$s, aggiornato al %2$s</string>
     <string name="seasons_checked_official">Confrontato con il testo ufficiale il %1$s.</string>
-    <string name="seasons_checked_secondary">Confrontato con fonti secondarie indipendenti il %1$s, non con il testo ufficiale stesso. Consultalo prima della caccia.</string>
+    <string name="seasons_checked_gazette">Confrontato con la gazzetta ufficiale il %1$s. Non è stata trovata una versione consolidata attuale, modifiche successive non sono escluse. Chiedi all’autorità venatoria prima della caccia.</string>
     <string name="seasons_outdated">Questi periodi potrebbero essere superati. Aggiorna l\'app e chiedi all\'autorità venatoria.</string>
     <string name="seasons_open_source">Apri il regolamento</string>
     <string name="seasons_not_listed_note">Specie non elencate: qui non ci sono dati, chiedi all\'autorità venatoria prima della caccia. L\'app non indica un periodo generale per il lupo in nessun Land; valgono solo le disposizioni ufficiali.</string>

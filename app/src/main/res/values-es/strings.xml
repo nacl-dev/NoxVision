@@ -483,7 +483,7 @@
     <string name="seasons_disclaimer_text">Todos los datos sin garantía. NoxVision no se hace responsable de su exactitud, integridad ni actualidad. Solo son vinculantes la normativa oficial y la autoridad de caza competente. Respeta también el plan de caza, las vedas locales y la protección de los animales con crías (art. 22, ap. 4 BJagdG), que rige incluso con temporada abierta todo el año.</string>
     <string name="seasons_source">Fuente: %1$s, versión del %2$s</string>
     <string name="seasons_checked_official">Comparado con el texto oficial el %1$s.</string>
-    <string name="seasons_checked_secondary">Comparado con fuentes secundarias independientes el %1$s, no con el propio texto oficial. Consúltalo antes de cazar.</string>
+    <string name="seasons_checked_gazette">Comparado con el boletín oficial el %1$s. No se encontró una versión consolidada actual, por lo que no se descartan cambios posteriores. Consulta a la autoridad de caza antes de cazar.</string>
     <string name="seasons_outdated">Estas temporadas pueden estar desactualizadas. Actualiza la app y consulta a la autoridad de caza.</string>
     <string name="seasons_open_source">Abrir la normativa</string>
     <string name="seasons_not_listed_note">Especies no incluidas: aquí no hay datos, consulta a la autoridad de caza antes de cazar. Esta app no indica temporada general para el lobo en ningún estado; solo rigen las disposiciones oficiales.</string>

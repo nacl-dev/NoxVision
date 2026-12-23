@@ -482,7 +482,7 @@
     <string name="seasons_disclaimer_text">Wszystkie dane bez gwarancji. NoxVision nie odpowiada za ich poprawność, kompletność ani aktualność. Wiążące są tylko urzędowe rozporządzenie i właściwy organ łowiecki. Przestrzegaj też planu odstrzału, lokalnych okresów ochronnych i ochrony zwierząt wychowujących młode (§ 22 ust. 4 BJagdG), która obowiązuje także przy polowaniu całorocznym.</string>
     <string name="seasons_source">Źródło: %1$s, stan na %2$s</string>
     <string name="seasons_checked_official">Porównano z tekstem urzędowym %1$s.</string>
-    <string name="seasons_checked_secondary">Porównano z niezależnymi źródłami wtórnymi %1$s, nie z samym tekstem urzędowym. Sprawdź go przed polowaniem.</string>
+    <string name="seasons_checked_gazette">Porównano z dziennikiem urzędowym %1$s. Nie znaleziono aktualnego tekstu jednolitego, późniejsze zmiany nie są wykluczone. Przed polowaniem zapytaj organ łowiecki.</string>
     <string name="seasons_outdated">Te okresy mogą być nieaktualne. Zaktualizuj aplikację i zapytaj organ łowiecki.</string>
     <string name="seasons_open_source">Otwórz rozporządzenie</string>
     <string name="seasons_not_listed_note">Gatunki niewymienione: brak danych, przed polowaniem zapytaj organ łowiecki. Aplikacja nie podaje ogólnego okresu polowań na wilka w żadnym kraju związkowym; obowiązują tylko decyzje urzędowe.</string>

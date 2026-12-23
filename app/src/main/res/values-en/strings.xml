@@ -482,7 +482,7 @@
     <string name="seasons_disclaimer_text">All information without guarantee. NoxVision accepts no liability for accuracy, completeness or timeliness. Only the official ordinance and your hunting authority are binding. Also observe the cull plan, local closed seasons and the protection of parent animals (section 22 (4) BJagdG), which applies even where the season is open all year.</string>
     <string name="seasons_source">Source: %1$s, as of %2$s</string>
     <string name="seasons_checked_official">Compared with the official text on %1$s.</string>
-    <string name="seasons_checked_secondary">Compared with independent secondary sources on %1$s, not with the official text itself. Please check it before hunting.</string>
+    <string name="seasons_checked_gazette">Compared with the official gazette on %1$s. No current consolidated version was found, so later changes cannot be ruled out. Please ask your hunting authority before hunting.</string>
     <string name="seasons_outdated">These seasons may be out of date. Update the app and ask your hunting authority.</string>
     <string name="seasons_open_source">Open ordinance</string>
     <string name="seasons_not_listed_note">Species not listed: no information here, ask your hunting authority before hunting. This app lists no general season for wolves in any state; only official orders apply.</string>

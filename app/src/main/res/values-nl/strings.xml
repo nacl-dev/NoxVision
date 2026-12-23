@@ -482,7 +482,7 @@
     <string name="seasons_disclaimer_text">Alle gegevens zonder garantie. NoxVision is niet aansprakelijk voor juistheid, volledigheid en actualiteit. Alleen de officiële verordening en je jachtautoriteit zijn bindend. Let ook op het afschotplan, lokale gesloten tijden en de bescherming van ouderdieren (§ 22 lid 4 BJagdG), die ook geldt als de jacht het hele jaar open is.</string>
     <string name="seasons_source">Bron: %1$s, stand %2$s</string>
     <string name="seasons_checked_official">Op %1$s vergeleken met de officiële tekst.</string>
-    <string name="seasons_checked_secondary">Op %1$s vergeleken met onafhankelijke secundaire bronnen, niet met de officiële tekst zelf. Kijk die na vóór de jacht.</string>
+    <string name="seasons_checked_gazette">Op %1$s vergeleken met het officiële publicatieblad. Er is geen actuele geconsolideerde versie gevonden, latere wijzigingen zijn niet uitgesloten. Vraag het vóór de jacht na bij de jachtautoriteit.</string>
     <string name="seasons_outdated">Deze jachttijden zijn mogelijk verouderd. Werk de app bij en vraag je jachtautoriteit.</string>
     <string name="seasons_open_source">Verordening openen</string>
     <string name="seasons_not_listed_note">Niet vermelde soorten: hier geen gegevens, vraag vóór de jacht je jachtautoriteit. Deze app vermeldt in geen enkele deelstaat een algemene jachttijd voor de wolf; alleen officiële besluiten gelden.</string>

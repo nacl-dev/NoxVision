@@ -483,7 +483,7 @@
     <string name="seasons_disclaimer_text">Informations sans garantie. NoxVision décline toute responsabilité quant à leur exactitude, leur exhaustivité et leur actualité. Seuls le règlement officiel et l\'autorité de chasse compétente font foi. Respectez aussi le plan de tir, les fermetures locales et la protection des animaux élevant leurs petits (§ 22 al. 4 BJagdG), valable même si la chasse est ouverte toute l\'année.</string>
     <string name="seasons_source">Source : %1$s, version du %2$s</string>
     <string name="seasons_checked_official">Comparé au texte officiel le %1$s.</string>
-    <string name="seasons_checked_secondary">Comparé à des sources secondaires indépendantes le %1$s, pas au texte officiel lui-même. Consultez-le avant de chasser.</string>
+    <string name="seasons_checked_gazette">Comparé au journal officiel le %1$s. Aucune version consolidée actuelle n’a été trouvée, des modifications ultérieures ne sont pas exclues. Renseignez-vous auprès de l’autorité de chasse avant de chasser.</string>
     <string name="seasons_outdated">Ces périodes sont peut-être dépassées. Mettez l\'application à jour et consultez l\'autorité de chasse.</string>
     <string name="seasons_open_source">Ouvrir le règlement</string>
     <string name="seasons_not_listed_note">Espèces non répertoriées : aucune information ici, consultez l\'autorité de chasse avant de chasser. L\'application n\'indique de période générale pour le loup dans aucun Land ; seules les décisions officielles s\'appliquent.</string>

@@ -7,10 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.2.0]
+## [2.2.0] - 2026-12-23
 
 ### Added
-- Hunting seasons for each of the 16 German states instead of the federal seasons for all, with legal basis, version date, link to the source and whether the table was compared with the official text or with secondary sources. Seasons that depend on a condition are marked and never shown as open; temporary rules disappear when they end; from April 2027 the screen warns that the data may be outdated. A notice above the list excludes liability for accuracy.
+- Hunting seasons for each of the 16 German states instead of the federal seasons for all, with legal basis, version date, link to the source and the day it was compared with the official text (Bremen: gazette of 2019 only, marked as such). Seasons that depend on a condition are marked and never shown as open; temporary rules disappear when they end; from April 2027 the screen warns that the data may be outdated. A notice above the list excludes liability for accuracy.
 - Backup: kills with photos, stands, waypoints and tracks as one zip file; importing adds to the existing data and skips duplicates.
 - Map source "TopPlusOpen", the official map of the BKG, and saving the visible area for offline use with it (OpenStreetMap's servers do not permit that).
 - Tracking (Nachsuche): record the walked track, assign waypoints and tracks to a kill, tracks shown on the map.

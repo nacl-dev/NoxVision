@@ -9,10 +9,10 @@ data class SeasonSource(
     val asOf: String,
     val url: String,
     /**
-     * True if the table was compared with the official text itself, false if the official text
-     * could not be read and two independent secondary sources were compared instead.
+     * True if the table was compared with the official text in force, false if only the gazette
+     * of [asOf] was found, so that later changes cannot be ruled out.
      */
-    val checkedAgainstOfficialText: Boolean,
+    val currentTextConfirmed: Boolean,
     val note: String? = null
 )
 
@@ -39,8 +39,8 @@ internal object HuntingSeasonTables {
     val sources: Map<Bundesland, SeasonSource> = mapOf(
         Bundesland.BADEN_WUERTTEMBERG to SeasonSource(
             "§ 10 DVO JWMG", "22.01.2026",
-            "https://www.landesrecht-bw.de/bsbw/document/jlr-WildTManagGDVBWV12P10", false,
-            "Vom 16. Februar bis 15. April gilt eine allgemeine Schonzeit mit Ausnahmen, unter anderem für Schwarzwild."
+            "https://www.landesrecht-bw.de/bsbw/document/jlr-WildTManagGDVBWV12P10", true,
+            "Vom 16. Februar bis 15. April gilt eine allgemeine Schonzeit für alle Wildtiere (§ 41 Abs. 2 JWMG) mit wenigen Ausnahmen."
         ),
         Bundesland.BAYERN to SeasonSource(
             "§ 19 AVBayJG", "31.10.2026",
@@ -61,7 +61,7 @@ internal object HuntingSeasonTables {
         ),
         Bundesland.HAMBURG to SeasonSource(
             "§ 2 Verordnung über jagdrechtliche Regelungen", "01.04.2014",
-            "https://www.landesrecht-hamburg.de/bsha/document/jlr-NNLHH00006964NN00000000003", false
+            "https://www.landesrecht-hamburg.de/bsha/document/jlr-NNLHH00006964NN00000000003", true
         ),
         Bundesland.HESSEN to SeasonSource(
             "§ 2 HJagdV", "01.04.2026",
@@ -70,7 +70,7 @@ internal object HuntingSeasonTables {
         ),
         Bundesland.MECKLENBURG_VORPOMMERN to SeasonSource(
             "JagdZVO M-V", "04.03.2025",
-            "https://www.landesrecht-mv.de/bsmv/document/jlr-NNLMV000071C1", false
+            "https://www.landesrecht-mv.de/bsmv/document/jlr-NNLMV000071C1", true
         ),
         Bundesland.NIEDERSACHSEN to SeasonSource(
             "§ 3 DVO-NJagdG", "06.10.2026",
@@ -84,12 +84,12 @@ internal object HuntingSeasonTables {
         ),
         Bundesland.RHEINLAND_PFALZ to SeasonSource(
             "§ 42 LJVO", "25.07.2013",
-            "https://www.landesrecht.rlp.de/bsrp/document/jlr-JagdVRP2013pP42", false,
+            "https://www.landesrecht.rlp.de/bsrp/document/jlr-JagdVRP2013pP42", true,
             "Die Verordnung ist bis 31.03.2027 befristet."
         ),
         Bundesland.SAARLAND to SeasonSource(
             "DV-SJG, Anlage 3", "28.01.2022",
-            "https://recht.saarland.de/bssl/document/jlr-JagdGDVSL2000V25Anlage3", false
+            "https://recht.saarland.de/bssl/document/jlr-JagdGDVSL2000V25Anlage3", true
         ),
         Bundesland.SACHSEN to SeasonSource(
             "§ 4 SächsJagdVO", "01.10.2021",
@@ -97,17 +97,18 @@ internal object HuntingSeasonTables {
         ),
         Bundesland.SACHSEN_ANHALT to SeasonSource(
             "§ 19 LJagdG-DVO, 5. Änderungsverordnung", "01.12.2026",
-            "https://ljv-sachsen-anhalt.de/jaegerschaft-saalkreis/neues-jagdrecht-in-sachsen-anhalt-was-sich-fuer-die-jagdpraxis-aendert/",
-            false, "Die Änderung ist sehr neu. Der Link führt zur Übersicht des Landesjagdverbands."
+            "https://www.landesrecht.sachsen-anhalt.de/bsst/document/jlr-NNLST00004418NN00000000106", true,
+            "Die Änderung ist sehr neu. Ältere Übersichten nennen noch andere Zeiten, etwa für Rehwild."
         ),
         Bundesland.SCHLESWIG_HOLSTEIN to SeasonSource(
             "§ 2 JagdZV SH", "02.08.2024",
-            "https://www.gesetze-rechtsprechung.sh.juris.de/bssh/document/jlr-JagdZVSH2019pP2", false
+            "https://www.gesetze-rechtsprechung.sh.juris.de/bssh/document/jlr-JagdZVSH2019pP2", true
         ),
         Bundesland.THUERINGEN to SeasonSource(
             "ThürJZVO", "16.10.2019",
-            "https://landesrecht.thueringen.de/perma?j=JagdzeitV_TH", false,
-            "Zusätzlich gilt eine befristete Verordnung bis 31.03.2027."
+            "https://landesrecht.thueringen.de/perma?j=JagdzeitV_TH", true,
+            "Zusätzlich gilt bis 31.03.2027 die befristete ThürVSRVO. Ihre Freigabe von Rehböcken und Schmalrehen ab " +
+                "1. April gilt danach nur, wenn sie verlängert wird, und ist deshalb hier nicht enthalten."
         )
     )
 
@@ -125,20 +126,23 @@ internal object HuntingSeasonTables {
             Gamswild|übrige|1.9-31.1
             Muffelwild|Widder|1.5-31.5, 1.9-31.1
             Muffelwild|Schafe, Lämmer|1.9-31.1
-            Schwarzwild|alle|ganz
+            Schwarzwild|alle|16.4-15.2
+            Schwarzwild|alle|!16.2-15.4|nur in der offenen Landschaft und bis 200 m in den Wald, im März bei Schnee im ganzen Wald; laut Landesjagdverband wegen der Schweinepest ausgesetzt, vorher Behörde fragen
             Hase und Kaninchen|Feldhase|1.10-31.12
             Hase und Kaninchen|Wildkaninchen|1.10-15.2
             Hase und Kaninchen|Jungkaninchen|16.4-15.2
             Raubwild|Fuchs|1.7-15.2
+            Raubwild|Fuchs|!16.2-28.2|nur in Gebieten mit Hegegemeinschaft oder Konzept
             Raubwild|Jungfuchs|!16.4-30.6|nur in Gebieten mit Hegegemeinschaft oder Konzept
             Raubwild|Dachs|1.8-31.12
             Raubwild|Jungdachs|1.6-31.12
             Raubwild|Steinmarder, Baummarder, Iltis, Hermelin|1.10-15.2
-            Raubwild|Waschbär, Marderhund, Mink, Nutria|ganz
+            Raubwild|Waschbär, Marderhund, Mink, Nutria|16.4-15.2
             Wildtauben|Ringeltaube, Türkentaube|1.11-10.2
             Gänse und Schwäne|Graugans|1.8-31.1
             Gänse und Schwäne|Kanadagans|1.8-15.2
-            Gänse und Schwäne|Nilgans, Rostgans|ganz
+            Gänse und Schwäne|junge Graugans, junge Kanadagans|16.4-15.2
+            Gänse und Schwäne|Nilgans, Rostgans|16.4-15.2
             Gänse und Schwäne|Höckerschwan|1.11-15.1
             Wildenten|Stockente, Schnatterente|1.9-15.1
             Wildenten|Pfeif-, Krick-, Reiher-, Tafelente|1.10-15.1
@@ -400,7 +404,7 @@ internal object HuntingSeasonTables {
             Wildtauben|Ringeltaube, Türkentaube|1.11-20.2
             Gänse und Schwäne|Graugans|1.8-31.8, 1.11-15.1
             Gänse und Schwäne|Blässgans, Kanadagans|1.11-15.1
-            Gänse und Schwäne|Blässgans, Kanadagans|!15.9-31.10|nur auf neu bestellten Flächen
+            Gänse und Schwäne|Graugans, Blässgans, Kanadagans|!15.9-31.10|nur auf neu bestellten Flächen
             Gänse und Schwäne|Nilgans|1.8-15.1
             Gänse und Schwäne|Höckerschwan|1.11-20.2
             Wildenten|Stockente|1.9-15.1
@@ -597,27 +601,26 @@ internal object HuntingSeasonTables {
             Damwild|Schmaltiere und Schmalspießer|15.4-15.6, 1.9-31.1
             Damwild|Hirsche, Alttiere, Kälber|1.9-31.1
             Sikawild|alle|ganz
-            Rehwild|Böcke, Schmalrehe|15.4-31.1
+            Rehwild|Böcke|1.5-15.10
+            Rehwild|Schmalrehe|1.5-31.1
             Rehwild|Ricken, Kitze|1.9-31.1
             Gamswild|alle|1.8-15.12
             Muffelwild|alle|1.8-31.1
             Schwarzwild|alle|ganz
             Hase und Kaninchen|Feldhase|1.10-15.1
             Hase und Kaninchen|Wildkaninchen|ganz
-            Raubwild|Fuchs, Waschbär, Marderhund, Mink, Nutria|ganz
+            Raubwild|Fuchs|1.8-28.2
+            Raubwild|Jungfuchs, Waschbär, Marderhund, Mink, Nutria|ganz
             Raubwild|Dachs|1.8-28.2
             Raubwild|Steinmarder, Baummarder, Hermelin|16.10-28.2
-            Wildtauben|Ringeltaube|1.11-20.2
-            Wildtauben|Ringeltaube in Trupps|!21.2-31.3, !20.8-31.10|nur zur Schadensabwehr, Trupps ab drei Tauben
+            Wildtauben|Ringeltaube|20.8-31.3
             Wildtauben|junge Ringeltaube|ganz
-            Gänse und Schwäne|Graugans, Kanadagans|1.8-31.8, 1.11-15.1
-            Gänse und Schwäne|Graugans, Kanadagans|!1.9-31.10|möglicherweise nur zur Schadensabwehr, vorher Behörde fragen
+            Gänse und Schwäne|Graugans, Kanadagans|1.8-15.1
             Gänse und Schwäne|Bläss-, Saat-, Ringelgans|1.11-15.1
             Gänse und Schwäne|Bläss-, Saat-, Ringelgans|!1.9-31.10|nur zur Schadensabwehr
             Gänse und Schwäne|Nilgans|ganz
             Gänse und Schwäne|Höckerschwan|1.11-20.2
-            Wildenten|Stockente|1.10-15.1
-            Wildenten|Stockente|!1.9-30.9|Quellen widersprechen sich beim Beginn, vorher Behörde fragen
+            Wildenten|Stockente|1.9-15.1
             Wildenten|Pfeif-, Krick-, Spieß-, Berg-, Reiher-, Tafel-, Samt-, Trauerente|1.10-15.1
             Übriges Federwild|Rebhuhn|1.9-15.12
             Übriges Federwild|Fasan|1.10-15.1
@@ -683,7 +686,7 @@ internal object HuntingSeasonTables {
             Muffelwild|Schafe, Lämmer|1.8-15.1
             Schwarzwild|alle außer Bachen ab zwei Jahren|ganz
             Schwarzwild|Bachen ab zwei Jahren|1.7-31.1
-            Schwarzwild|Bachen ab zwei Jahren|1.2-30.6|befristet freigegeben bis 31. März 2027|20270331
+            Schwarzwild|Bachen ab zwei Jahren|1.2-30.6|befristet freigegeben bis 31. März 2027, nicht in befriedeten Bezirken|20270331
             Hase und Kaninchen|Feldhase|1.10-31.12
             Hase und Kaninchen|Wildkaninchen|ganz
             Raubwild|Fuchs, Waschbär, Marderhund, Mink, Nutria|ganz
