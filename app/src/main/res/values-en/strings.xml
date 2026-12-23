@@ -265,7 +265,6 @@
     <string name="all_genders">All</string>
     <string name="in_days">in %1$d days</string>
     <string name="starts_on">Starts on %1$d. %2$s</string>
-    <string name="hunting_seasons_note">Note: Displayed times are federal hunting seasons. State-specific variations may apply.</string>
 
     <!-- Map Screen -->
     <string name="my_location">My location</string>
@@ -461,18 +460,6 @@
     <string name="support_hint_text">Enjoying NoxVision? A small tip helps test more cameras.</string>
     <string name="support_hint_action">Support</string>
     <string name="support_hint_dismiss">Don’t show again</string>
-    <string name="whatsnew_design_title">New design</string>
-    <string name="whatsnew_design_text">Black design, full-screen live view and controls that hide by themselves. Switch between Live, Gallery, Hunt and More at the bottom.</string>
-    <string name="whatsnew_redlight_title">Red-light mode</string>
-    <string name="whatsnew_redlight_text">Turns the app red so your eyes stay adapted to the dark – automatically after sunset if you like.</string>
-    <string name="whatsnew_hunt_title">Hunt</string>
-    <string name="whatsnew_hunt_text">Legal daytime for big game, wind and wind forecast, stands that suit the current wind, and your bag for the hunting year.</string>
-    <string name="whatsnew_records_title">Kill records</string>
-    <string name="whatsnew_records_text">Date and time, stand, shot distance, calibre, game tag and Trichinella sample. Bag list per hunting year as CSV or PDF.</string>
-    <string name="whatsnew_connection_title">More reliable connection</string>
-    <string name="whatsnew_connection_text">The stream survives rotation, errors are explained step by step, and weather loads over mobile data while connected to the camera.</string>
-    <string name="whatsnew_setup_title">Setup and log</string>
-    <string name="whatsnew_setup_text">New first-run setup with Wi-Fi, password and IP. The system log can be copied and shared.</string>
     <string-array name="beaufort_names">
         <item>Calm</item>
         <item>Light air</item>
@@ -489,4 +476,58 @@
         <item>Hurricane force</item>
     </string-array>
     <string name="connect_help">Not working? Connection help</string>
+
+    <!-- 2.2.0 -->
+    <string name="seasons_disclaimer_title">No liability for accuracy</string>
+    <string name="seasons_disclaimer_text">All information without guarantee. NoxVision accepts no liability for accuracy, completeness or timeliness. Only the official ordinance and your hunting authority are binding. Also observe the cull plan, local closed seasons and the protection of parent animals (section 22 (4) BJagdG), which applies even where the season is open all year.</string>
+    <string name="seasons_source">Source: %1$s, as of %2$s</string>
+    <string name="seasons_checked_official">Compared with the official text on %1$s.</string>
+    <string name="seasons_checked_secondary">Compared with independent secondary sources on %1$s, not with the official text itself. Please check it before hunting.</string>
+    <string name="seasons_outdated">These seasons may be out of date. Update the app and ask your hunting authority.</string>
+    <string name="seasons_open_source">Open ordinance</string>
+    <string name="seasons_not_listed_note">Species not listed: no information here, ask your hunting authority before hunting. This app lists no general season for wolves in any state; only official orders apply.</string>
+    <string name="season_all_year">all year</string>
+    <string name="season_closed">no season</string>
+    <string name="season_conditional">only under condition</string>
+    <string name="photo_copy_failed">The photo could not be saved. Please choose it again.</string>
+    <string name="delete_entry_tracking_hint">Assigned tracking waypoints and tracks are deleted as well.</string>
+    <string name="stream_reconnecting">Connection lost. Retrying (%1$d)…</string>
+    <string name="map_source">Map source</string>
+    <string name="map_source_osm">OpenStreetMap</string>
+    <string name="map_source_bkg">TopPlusOpen (official, BKG)</string>
+    <string name="map_save_area">Save area offline</string>
+    <string name="map_save_area_bkg_only">Only allowed with the official map</string>
+    <string name="map_save_area_text">%1$d map tiles will be loaded, about %2$d MB. Keep the map open until it is done.</string>
+    <string name="map_area_too_large">The area is too large. Zoom in on your hunting ground.</string>
+    <string name="map_download_progress">Loading map: %1$d of %2$d</string>
+    <string name="map_download_done">The area is available offline.</string>
+    <string name="map_download_incomplete">%1$d of %2$d map tiles are missing. Check the internet connection and save the area again.</string>
+    <string name="tracking_for_kill">Tracking for</string>
+    <string name="no_kill_assigned">No kill assigned</string>
+    <string name="assign_to_kill">Assign to kill</string>
+    <string name="track_section">TRACK</string>
+    <string name="track_start">Record track</string>
+    <string name="track_stop">Stop recording</string>
+    <string name="track_hint">The track is only recorded while this screen is open. The display stays on. You can also see the track on the map.</string>
+    <string name="backup">Backup</string>
+    <string name="backup_subtitle">Save kills, stands and waypoints</string>
+    <string name="backup_text">Saves kills with photos, stands, waypoints and tracks to one file, so you can move to a new phone. Importing keeps everything that already exists and skips duplicates.</string>
+    <string name="backup_export">Save backup</string>
+    <string name="backup_import">Import backup</string>
+    <string name="backup_export_done">Saved: %1$d kills, %2$d stands.</string>
+    <string name="backup_missing_photos">%1$d photos could no longer be read and are missing from the backup.</string>
+    <string name="backup_import_done">Imported: %1$d kills, %2$d stands, %3$d waypoints. Already present: %4$d.</string>
+    <string name="backup_export_failed">The backup could not be saved.</string>
+    <string name="backup_import_failed">The file could not be imported. Nothing was changed.</string>
+    <string name="backup_privacy_note">The file is not encrypted and contains the locations of your kills and stands. Keep it safe.</string>
+    <string name="whatsnew_seasons_title">Seasons for all 16 states</string>
+    <string name="whatsnew_seasons_text">Each German state now has its own seasons with source and date. All information without guarantee.</string>
+    <string name="whatsnew_backup_title">Backup</string>
+    <string name="whatsnew_backup_text">Save kills with photos, stands and waypoints to a file and import it on a new phone.</string>
+    <string name="whatsnew_map_title">Map without signal</string>
+    <string name="whatsnew_map_text">Choose the official BKG map and save your hunting ground in advance.</string>
+    <string name="whatsnew_tracking_title">Tracking</string>
+    <string name="whatsnew_tracking_text">Record your track and assign waypoints and track to a kill.</string>
+    <string name="whatsnew_stream_title">Live view</string>
+    <string name="whatsnew_stream_text">The display stays on and the stream reconnects by itself after a drop. “Connect automatically” now works when the app starts.</string>
 </resources>

@@ -338,6 +338,7 @@ private fun AppSideEffects(viewModel: LiveViewModel, onMediaSaved: () -> Unit, f
                 showWhatsNewDialog = true
             } else {
                 CameraSettings.setLastVersionCode(context, currentVersionCode)
+                viewModel.autoConnectOnLaunch()
             }
         }
     }

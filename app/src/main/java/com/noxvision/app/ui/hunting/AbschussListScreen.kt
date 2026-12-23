@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.noxvision.app.hunting.BagLine
 import com.noxvision.app.hunting.BagList
+import com.noxvision.app.hunting.HuntPhotoStore
 import com.noxvision.app.hunting.HuntingYear
 import com.noxvision.app.ui.components.NoxCard
 import com.noxvision.app.ui.components.SectionLabel
@@ -224,12 +225,19 @@ fun AbschussListScreen(
         AlertDialog(
             onDismissRequest = { showDeleteDialog = null },
             title = { Text(stringResource(R.string.delete_entry)) },
-            text = { Text(stringResource(R.string.delete_entry_confirm)) },
+            text = {
+                Text(
+                    stringResource(R.string.delete_entry_confirm) + " " +
+                        stringResource(R.string.delete_entry_tracking_hint)
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
                         scope.launch {
+                            val photo = db.huntRecordDao().getRecordById(recordId)?.thermalImagePath
                             db.huntRecordDao().deleteById(recordId)
+                            HuntPhotoStore.delete(context, photo)
                         }
                         showDeleteDialog = null
                     }

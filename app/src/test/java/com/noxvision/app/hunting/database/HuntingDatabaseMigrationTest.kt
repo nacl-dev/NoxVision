@@ -23,8 +23,8 @@ import java.io.File
 
 /**
  * Creates a database exactly as schema v1 (from the exported `app/schemas/.../1.json`), fills it
- * with data, then opens it with the current Room version and [MIGRATION_1_2]. Room validates
- * the migrated schema against v2 on open; the test then checks that no data was lost.
+ * with data, then opens it with the current Room version and all migrations. Room validates
+ * the migrated schema against the current version on open; the test then checks that no data was lost.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -73,7 +73,7 @@ class HuntingDatabaseMigrationTest {
         createVersion1()
 
         val db = Room.databaseBuilder(context, HuntingDatabase::class.java, dbName)
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .allowMainThreadQueries()
             .build()
         try {
@@ -92,6 +92,9 @@ class HuntingDatabaseMigrationTest {
             assertEquals("Eichenkanzel", stand.name)
             assertEquals(HuntingStandType.KANZEL, stand.type)
             assertEquals(0, stand.goodWindMask)
+
+            // New v3 table exists and is empty
+            assertEquals(0, db.trackPointDao().getAll().first().size)
         } finally {
             db.close()
         }

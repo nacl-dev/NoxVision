@@ -250,7 +250,6 @@
     <string name="all_genders">Tous</string>
     <string name="in_days">dans %1$d jours</string>
     <string name="starts_on">Commence le %1$d %2$s</string>
-    <string name="hunting_seasons_note">Note: Les horaires affichés sont des saisons fédérales. Des variations locales peuvent s\'appliquer.</string>
 
     <!-- Map Screen -->
     <string name="my_location">Ma position</string>
@@ -462,18 +461,6 @@
     <string name="support_hint_text">NoxVision vous plaît ? Un petit pourboire aide à tester d’autres caméras.</string>
     <string name="support_hint_action">Soutenir</string>
     <string name="support_hint_dismiss">Ne plus afficher</string>
-    <string name="whatsnew_design_title">Nouveau design</string>
-    <string name="whatsnew_design_text">Design noir, image en plein écran et commandes qui se masquent seules. En bas : Direct, Galerie, Chasse et Plus.</string>
-    <string name="whatsnew_redlight_title">Mode lumière rouge</string>
-    <string name="whatsnew_redlight_text">L’application passe au rouge pour préserver votre vision nocturne – automatiquement après le coucher du soleil si vous le souhaitez.</string>
-    <string name="whatsnew_hunt_title">Chasse</string>
-    <string name="whatsnew_hunt_text">Heures légales pour le grand gibier, vent et évolution du vent, postes adaptés au vent actuel et votre tableau de la saison.</string>
-    <string name="whatsnew_records_title">Prélèvements</string>
-    <string name="whatsnew_records_text">Date et heure, poste, distance de tir, calibre, bracelet et échantillon trichine. Tableau par saison en CSV ou PDF.</string>
-    <string name="whatsnew_connection_title">Connexion plus fiable</string>
-    <string name="whatsnew_connection_text">Le flux reste actif en tournant l’écran, les erreurs sont expliquées étape par étape et la météo passe par les données mobiles lorsque la caméra est connectée.</string>
-    <string name="whatsnew_setup_title">Configuration et journal</string>
-    <string name="whatsnew_setup_text">Nouvelle configuration initiale avec Wi-Fi, mot de passe et IP. Le journal système peut être copié et partagé.</string>
     <string-array name="beaufort_names">
         <item>Calme</item>
         <item>Très légère brise</item>
@@ -490,4 +477,58 @@
         <item>Ouragan</item>
     </string-array>
     <string name="connect_help">Ça ne marche pas ? Aide à la connexion</string>
+
+    <!-- 2.2.0 -->
+    <string name="seasons_disclaimer_title">Aucune garantie d\'exactitude</string>
+    <string name="seasons_disclaimer_text">Informations sans garantie. NoxVision décline toute responsabilité quant à leur exactitude, leur exhaustivité et leur actualité. Seuls le règlement officiel et l\'autorité de chasse compétente font foi. Respectez aussi le plan de tir, les fermetures locales et la protection des animaux élevant leurs petits (§ 22 al. 4 BJagdG), valable même si la chasse est ouverte toute l\'année.</string>
+    <string name="seasons_source">Source : %1$s, version du %2$s</string>
+    <string name="seasons_checked_official">Comparé au texte officiel le %1$s.</string>
+    <string name="seasons_checked_secondary">Comparé à des sources secondaires indépendantes le %1$s, pas au texte officiel lui-même. Consultez-le avant de chasser.</string>
+    <string name="seasons_outdated">Ces périodes sont peut-être dépassées. Mettez l\'application à jour et consultez l\'autorité de chasse.</string>
+    <string name="seasons_open_source">Ouvrir le règlement</string>
+    <string name="seasons_not_listed_note">Espèces non répertoriées : aucune information ici, consultez l\'autorité de chasse avant de chasser. L\'application n\'indique de période générale pour le loup dans aucun Land ; seules les décisions officielles s\'appliquent.</string>
+    <string name="season_all_year">toute l\'année</string>
+    <string name="season_closed">pas de chasse</string>
+    <string name="season_conditional">sous condition</string>
+    <string name="photo_copy_failed">La photo n\'a pas pu être enregistrée. Choisissez-la à nouveau.</string>
+    <string name="delete_entry_tracking_hint">Les points et parcours de recherche associés sont également supprimés.</string>
+    <string name="stream_reconnecting">Connexion interrompue. Nouvel essai (%1$d)…</string>
+    <string name="map_source">Source de la carte</string>
+    <string name="map_source_osm">OpenStreetMap</string>
+    <string name="map_source_bkg">TopPlusOpen (officielle, BKG)</string>
+    <string name="map_save_area">Enregistrer la zone hors ligne</string>
+    <string name="map_save_area_bkg_only">Autorisé uniquement avec la carte officielle</string>
+    <string name="map_save_area_text">%1$d éléments de carte seront chargés, environ %2$d Mo. Gardez la carte ouverte pendant ce temps.</string>
+    <string name="map_area_too_large">La zone est trop grande. Zoomez sur votre territoire.</string>
+    <string name="map_download_progress">Chargement de la carte : %1$d sur %2$d</string>
+    <string name="map_download_done">La zone est disponible hors ligne.</string>
+    <string name="map_download_incomplete">%1$d éléments sur %2$d manquent. Vérifiez la connexion Internet et enregistrez à nouveau la zone.</string>
+    <string name="tracking_for_kill">Recherche pour</string>
+    <string name="no_kill_assigned">Aucun tir associé</string>
+    <string name="assign_to_kill">Associer à un tir</string>
+    <string name="track_section">PARCOURS</string>
+    <string name="track_start">Enregistrer le parcours</string>
+    <string name="track_stop">Arrêter l\'enregistrement</string>
+    <string name="track_hint">Le parcours n\'est enregistré que tant que cet écran est ouvert. L\'affichage reste allumé. Le parcours apparaît aussi sur la carte.</string>
+    <string name="backup">Sauvegarde</string>
+    <string name="backup_subtitle">Sauvegarder tirs, miradors et points</string>
+    <string name="backup_text">Enregistre les tirs avec photos, miradors, points et parcours dans un fichier, pour changer de téléphone. L\'importation conserve l\'existant et ignore les doublons.</string>
+    <string name="backup_export">Enregistrer la sauvegarde</string>
+    <string name="backup_import">Importer la sauvegarde</string>
+    <string name="backup_export_done">Enregistré : %1$d tirs, %2$d miradors.</string>
+    <string name="backup_missing_photos">%1$d photos n\'étaient plus lisibles et manquent dans la sauvegarde.</string>
+    <string name="backup_import_done">Importé : %1$d tirs, %2$d miradors, %3$d points. Déjà présents : %4$d.</string>
+    <string name="backup_export_failed">La sauvegarde n\'a pas pu être enregistrée.</string>
+    <string name="backup_import_failed">Le fichier n\'a pas pu être importé. Rien n\'a été modifié.</string>
+    <string name="backup_privacy_note">Le fichier n\'est pas chiffré et contient les emplacements de vos tirs et miradors. Conservez-le en lieu sûr.</string>
+    <string name="whatsnew_seasons_title">Périodes des 16 Länder</string>
+    <string name="whatsnew_seasons_text">Chaque Land a ses propres périodes avec source et date. Informations sans garantie.</string>
+    <string name="whatsnew_backup_title">Sauvegarde</string>
+    <string name="whatsnew_backup_text">Sauvegardez tirs avec photos, miradors et points dans un fichier à importer sur un autre téléphone.</string>
+    <string name="whatsnew_map_title">Carte sans réseau</string>
+    <string name="whatsnew_map_text">Choisissez la carte officielle du BKG et enregistrez votre territoire à l\'avance.</string>
+    <string name="whatsnew_tracking_title">Recherche</string>
+    <string name="whatsnew_tracking_text">Enregistrez votre parcours et associez points et parcours à un tir.</string>
+    <string name="whatsnew_stream_title">Vue en direct</string>
+    <string name="whatsnew_stream_text">L\'écran reste allumé et le flux se reconnecte seul après une coupure. La connexion automatique fonctionne désormais au démarrage.</string>
 </resources>

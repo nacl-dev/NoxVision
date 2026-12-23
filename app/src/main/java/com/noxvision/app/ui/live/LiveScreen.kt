@@ -60,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -184,6 +185,14 @@ fun LiveScreen(
                 Toast.makeText(context, resources.getString(R.string.photo_saved), Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    // The phone is not touched for minutes while watching; reconnecting belongs to watching.
+    val view = LocalView.current
+    val keepScreenOn = stream.isPlaying || stream.isReconnecting
+    DisposableEffect(view, keepScreenOn) {
+        view.keepScreenOn = keepScreenOn
+        onDispose { view.keepScreenOn = false }
     }
 
     if (!stream.isPlaying) {
@@ -702,6 +711,14 @@ internal fun ConnectPanel(
                     )
                 ),
                 modifier = Modifier.padding(NoxSpacing.l)
+            )
+        }
+
+        if (stream.isReconnecting) {
+            Text(
+                stringResource(R.string.stream_reconnecting, stream.reconnectAttempt),
+                style = NoxTheme.type.bodySmall,
+                color = colors.primary
             )
         }
 

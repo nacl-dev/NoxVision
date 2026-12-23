@@ -76,7 +76,9 @@
 - **Kill records:** date and time, game type and sex/age class, weight, position, stand, shot distance, calibre, game tag, Trichinella sample number, tracking flag, photo, notes; moon phase and weather are added automatically
 - **Bag list** per hunting year (1 April – 31 March) with CSV and PDF export
 - **Tracking (Nachsuche):** waypoints for the shot site, blood trail, last seen and recovery, with compass
-- **Hunting seasons** for the German federal states, **offline maps** with stands and waypoints
+- **Hunting seasons** for each of the 16 German states with source and date (no liability for accuracy; the official ordinance decides), **offline maps** with stands, waypoints and tracks
+- **Follow-up search:** compass, waypoints and recorded track, assigned to a kill
+- **Backup** of kills with photos, stands, waypoints and tracks to a file
 - Weather and hourly wind from [MET Norway](https://api.met.no) — no API key; data licensed CC BY 4.0
 
 <p align="center">

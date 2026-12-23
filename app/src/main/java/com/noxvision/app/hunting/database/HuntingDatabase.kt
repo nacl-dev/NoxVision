@@ -10,12 +10,14 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.noxvision.app.hunting.database.dao.HuntRecordDao
 import com.noxvision.app.hunting.database.dao.HuntingStandDao
+import com.noxvision.app.hunting.database.dao.TrackPointDao
 import com.noxvision.app.hunting.database.dao.WaypointDao
 import com.noxvision.app.hunting.database.dao.WeatherDao
 import com.noxvision.app.hunting.database.entities.CachedWeather
 import com.noxvision.app.hunting.database.entities.HuntRecord
 import com.noxvision.app.hunting.database.entities.HuntingStand
 import com.noxvision.app.hunting.database.entities.HuntingStandType
+import com.noxvision.app.hunting.database.entities.TrackPoint
 import com.noxvision.app.hunting.database.entities.Waypoint
 import com.noxvision.app.hunting.database.entities.WaypointType
 
@@ -37,16 +39,18 @@ class Converters {
     entities = [
         HuntRecord::class,
         Waypoint::class,
+        TrackPoint::class,
         HuntingStand::class,
         CachedWeather::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class HuntingDatabase : RoomDatabase() {
     abstract fun huntRecordDao(): HuntRecordDao
     abstract fun waypointDao(): WaypointDao
+    abstract fun trackPointDao(): TrackPointDao
     abstract fun huntingStandDao(): HuntingStandDao
     abstract fun weatherDao(): WeatherDao
 
@@ -64,7 +68,7 @@ abstract class HuntingDatabase : RoomDatabase() {
                     // No destructive fallback: a missing migration must fail in testing instead
                     // of silently deleting the user's shot log. Add a Migration for every
                     // version bump and test it against the exported schema in app/schemas/.
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                 INSTANCE = instance
                 instance
@@ -87,5 +91,19 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         db.execSQL("ALTER TABLE hunt_records ADD COLUMN trichinaSampleNumber TEXT")
         db.execSQL("ALTER TABLE hunt_records ADD COLUMN trackingRequired INTEGER NOT NULL DEFAULT 0")
         db.execSQL("ALTER TABLE cached_weather ADD COLUMN hourlyJson TEXT NOT NULL DEFAULT ''")
+    }
+}
+
+/** v2 → v3: walked follow-up tracks in a new table; existing tables are unchanged. */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `track_points` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`trackId` INTEGER NOT NULL, `huntRecordId` INTEGER, `latitude` REAL NOT NULL, " +
+                "`longitude` REAL NOT NULL, `timestamp` INTEGER NOT NULL, `accuracy` REAL NOT NULL, " +
+                "FOREIGN KEY(`huntRecordId`) REFERENCES `hunt_records`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_track_points_huntRecordId` ON `track_points` (`huntRecordId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_track_points_trackId` ON `track_points` (`trackId`)")
     }
 }

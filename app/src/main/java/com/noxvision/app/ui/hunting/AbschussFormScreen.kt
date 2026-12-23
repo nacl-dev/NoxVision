@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.view.MotionEvent
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -37,8 +39,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil.compose.AsyncImage
+import com.noxvision.app.CameraSettings
 import com.noxvision.app.R
 import com.noxvision.app.HuntingAssistantCountry
+import com.noxvision.app.hunting.HuntPhotoStore
 import com.noxvision.app.hunting.calendar.HuntingSeasonData
 import com.noxvision.app.hunting.database.HuntingDatabase
 import com.noxvision.app.hunting.database.entities.CachedWeather
@@ -66,6 +70,7 @@ fun AbschussFormScreen(
     onSaved: () -> Unit
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val db = remember { HuntingDatabase.getDatabase(context) }
 
@@ -75,11 +80,13 @@ fun AbschussFormScreen(
     var notes by remember { mutableStateOf("") }
     var latitude by remember { mutableStateOf<Double?>(null) }
     var longitude by remember { mutableStateOf<Double?>(null) }
-    var bundesland by remember { mutableStateOf(HuntingSeasonData.Bundesland.BAYERN) }
+    var bundesland by remember { mutableStateOf(CameraSettings.getHuntingState(context)) }
     var existingRegion by remember { mutableStateOf<String?>(null) }
     val showGermanStateSelector = selectedCountry.supportsGermanSeasons
     var isLoading by remember { mutableStateOf(false) }
     var photoUri by remember { mutableStateOf<Uri?>(null) }
+    // Photo path in the stored record; the picture itself is copied when the entry is saved.
+    var storedPhotoPath by remember { mutableStateOf<String?>(null) }
 
     // Streckenliste / game-meat records (schema v2)
     var killTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -113,6 +120,7 @@ fun AbschussFormScreen(
                         }
                     }
                 }
+                storedPhotoPath = it.thermalImagePath
                 it.thermalImagePath?.let { path ->
                     photoUri = path.toUri()
                 }
@@ -240,6 +248,21 @@ fun AbschussFormScreen(
                 onClick = {
                     isLoading = true
                     scope.launch {
+                        // Picked photos are only readable until the app restarts: keep a copy.
+                        val picked = photoUri
+                        val photoPath = when {
+                            picked == null -> null
+                            HuntPhotoStore.isOwn(context, picked.toString()) -> picked.toString()
+                            else -> HuntPhotoStore.importPhoto(context, picked)
+                                // Entries of older versions may point to a photo that is gone.
+                                ?: picked.toString().takeIf { it == storedPhotoPath }
+                        }
+                        if (picked != null && photoPath == null) {
+                            isLoading = false
+                            Toast.makeText(context, resources.getString(R.string.photo_copy_failed), Toast.LENGTH_LONG).show()
+                            return@launch
+                        }
+
                         val moonPhase = storedMoonPhase
                             ?: MoonPhaseCalculator.calculateMoonPhase(killTime).phase.germanName
                         val weatherSnapshot = storedWeatherSnapshot
@@ -254,7 +277,7 @@ fun AbschussFormScreen(
                             gender = gender,
                             estimatedWeight = estimatedWeight.toIntOrNull(),
                             notes = notes.ifBlank { null },
-                            thermalImagePath = photoUri?.toString(),
+                            thermalImagePath = photoPath,
                             moonPhase = moonPhase,
                             weatherSnapshot = weatherSnapshot,
                             bundesland = if (showGermanStateSelector) bundesland.displayName else existingRegion,
@@ -273,6 +296,8 @@ fun AbschussFormScreen(
                         } else {
                             db.huntRecordDao().insert(record)
                         }
+
+                        if (storedPhotoPath != photoPath) HuntPhotoStore.delete(context, storedPhotoPath)
 
                         isLoading = false
                         onSaved()
@@ -535,6 +560,8 @@ private fun LocationSection(
                 }
             )
 
+            MapAttribution(mapManager.source, Modifier.align(Alignment.BottomStart))
+
             // Button to clear location / retake
             IconButton(
                 onClick = {
@@ -590,7 +617,7 @@ private fun LocationSection(
             onExpandedChange = { bundeslandExpanded = it }
         ) {
             OutlinedTextField(
-                value = bundesland.displayName,
+                value = bundesland.label,
                 onValueChange = {},
                 readOnly = true,
                 label = { Text(stringResource(R.string.bundesland)) },
@@ -606,7 +633,7 @@ private fun LocationSection(
             ) {
                 HuntingSeasonData.Bundesland.entries.forEach { bl ->
                     DropdownMenuItem(
-                        text = { Text(bl.displayName) },
+                        text = { Text(bl.label) },
                         onClick = {
                             onBundeslandChange(bl)
                             bundeslandExpanded = false
@@ -728,7 +755,7 @@ private fun NotesSection(
 }
 
 @Composable
-private fun huntingTextFieldColors() = OutlinedTextFieldDefaults.colors(
+internal fun huntingTextFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = NightColors.primary,
     unfocusedBorderColor = NightColors.onBackground,
     focusedLabelColor = NightColors.primary,

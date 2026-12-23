@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,19 +30,29 @@ import com.noxvision.app.hunting.database.entities.HuntingStand
 import com.noxvision.app.hunting.database.entities.HuntingStandType
 import com.noxvision.app.hunting.location.HuntingLocationManager
 import com.noxvision.app.hunting.maps.MapMarkerIcons
+import com.noxvision.app.hunting.maps.MapSource
+import com.noxvision.app.hunting.maps.OfflineArea
+import com.noxvision.app.hunting.maps.OfflineAreaDownloader
 import com.noxvision.app.hunting.maps.OfflineMapManager
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.toArgb
 import com.noxvision.app.ui.NightColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polyline
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 import java.util.Locale
+
+/** Map tiles average about 20 KB. */
+private const val TILES_PER_MB = 50
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,6 +62,7 @@ fun MapScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val view = LocalView.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val db = remember { HuntingDatabase.getDatabase(context) }
     val mapManager = remember { OfflineMapManager(context) }
@@ -61,10 +73,17 @@ fun MapScreen(
     var markerZoomBucket by remember { mutableIntStateOf(-1) }
     var showAddStandDialog by remember { mutableStateOf(false) }
     var longPressLocation by remember { mutableStateOf<GeoPoint?>(null) }
+    var mapSource by remember { mutableStateOf(mapManager.source) }
+    var showLayerMenu by remember { mutableStateOf(false) }
+    var plannedArea by remember { mutableStateOf<OfflineArea?>(null) }
+    var areaTooLarge by remember { mutableStateOf(false) }
+    var download by remember { mutableStateOf<OfflineAreaDownloader.Progress?>(null) }
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
     var cacheSize by remember { mutableLongStateOf(mapManager.getCacheSize()) }
 
     val huntingStands by db.huntingStandDao().getAllStands().collectAsState(initial = emptyList())
     val waypoints by db.waypointDao().getAllWaypoints().collectAsState(initial = emptyList())
+    val trackPoints by db.trackPointDao().getAll().collectAsState(initial = emptyList())
 
     val accentColor = com.noxvision.app.ui.theme.NoxTheme.colors.primary.toArgb()
     val onAccentColor = com.noxvision.app.ui.theme.NoxTheme.colors.onPrimary.toArgb()
@@ -165,14 +184,24 @@ fun MapScreen(
 
     // Rebuild markers when data, map, theme or zoom bucket change. Icons scale with the zoom
     // level so stands do not shrink against the map when zooming in.
-    LaunchedEffect(huntingStands, waypoints, mapView, markerZoomBucket, accentColor) {
+    LaunchedEffect(huntingStands, waypoints, trackPoints, mapView, markerZoomBucket, accentColor) {
         mapView?.let { map ->
             val sizeDp = MapMarkerIcons.sizeDpFor(map.zoomLevelDouble)
             val standIcon = MapMarkerIcons.stand(context.resources, accentColor, onAccentColor, sizeDp)
             val waypointIcon = MapMarkerIcons.waypoint(context.resources, accentColor, onAccentColor, sizeDp)
 
             // Remove existing markers (keep other overlays)
-            map.overlays.removeAll { it is Marker }
+            map.overlays.removeAll { it is Marker || it is Polyline }
+
+            // Walked follow-up tracks, below the markers
+            trackPoints.groupBy { it.trackId }.values.forEach { points ->
+                val line = Polyline(map)
+                line.outlinePaint.color = accentColor
+                line.outlinePaint.strokeWidth = 3f * context.resources.displayMetrics.density
+                line.setPoints(points.map { GeoPoint(it.latitude, it.longitude) })
+                line.infoWindow = null
+                map.overlays.add(line)
+            }
 
             // Add hunting stand markers
             huntingStands.forEach { stand ->
@@ -219,6 +248,52 @@ fun MapScreen(
                     }
                 },
                 actions = {
+                    Box {
+                        IconButton(onClick = { showLayerMenu = true }) {
+                            Icon(
+                                Icons.Filled.Layers,
+                                contentDescription = stringResource(R.string.map_source),
+                                tint = NightColors.onSurface
+                            )
+                        }
+                        DropdownMenu(expanded = showLayerMenu, onDismissRequest = { showLayerMenu = false }) {
+                            MapSource.entries.forEach { source ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(source.labelRes)) },
+                                    leadingIcon = {
+                                        RadioButton(selected = source == mapSource, onClick = null)
+                                    },
+                                    onClick = {
+                                        showLayerMenu = false
+                                        mapManager.selectSource(source)
+                                        mapSource = source
+                                        mapView?.setTileSource(source.tileSource)
+                                    }
+                                )
+                            }
+                            HorizontalDivider()
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text(stringResource(R.string.map_save_area))
+                                        if (!mapSource.allowsOfflineAreas) {
+                                            Text(stringResource(R.string.map_save_area_bkg_only), fontSize = 12.sp)
+                                        }
+                                    }
+                                },
+                                leadingIcon = { Icon(Icons.Filled.Download, contentDescription = null) },
+                                enabled = mapSource.allowsOfflineAreas && downloadJob?.isActive != true,
+                                onClick = {
+                                    showLayerMenu = false
+                                    val box = mapView?.boundingBox
+                                    plannedArea = box?.let {
+                                        OfflineArea.plan(it.latNorth, it.latSouth, it.lonWest, it.lonEast)
+                                    }
+                                    areaTooLarge = plannedArea == null
+                                }
+                            )
+                        }
+                    }
                     IconButton(
                         onClick = {
                             if (locationManager.hasApproximateLocationPermission()) {
@@ -292,6 +367,21 @@ fun MapScreen(
                 update = { }
             )
 
+            MapAttribution(mapSource, Modifier.align(Alignment.BottomStart))
+
+            download?.let { progress ->
+                OfflineDownloadCard(
+                    progress = progress,
+                    onClose = {
+                        downloadJob?.cancel()
+                        download = null
+                    },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(start = 16.dp, end = 80.dp, bottom = 40.dp)
+                )
+            }
+
             // Zoom controls
             Column(
                 modifier = Modifier
@@ -347,6 +437,46 @@ fun MapScreen(
                 }
             }
         }
+    }
+
+    plannedArea?.let { area ->
+        AlertDialog(
+            onDismissRequest = { plannedArea = null },
+            title = { Text(stringResource(R.string.map_save_area)) },
+            text = {
+                Text(stringResource(R.string.map_save_area_text, area.tileCount, area.tileCount / TILES_PER_MB + 1))
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    plannedArea = null
+                    val cache = mapView?.tileProvider?.tileWriter ?: return@TextButton
+                    downloadJob = scope.launch {
+                        // Phones turn the screen off during a longer download.
+                        view.keepScreenOn = true
+                        try {
+                            OfflineAreaDownloader(context, cache).download(mapSource, area).collect { download = it }
+                        } finally {
+                            view.keepScreenOn = false
+                        }
+                        cacheSize = withContext(Dispatchers.IO) { mapManager.getCacheSize() }
+                    }
+                }) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { plannedArea = null }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
+    }
+
+    if (areaTooLarge) {
+        AlertDialog(
+            onDismissRequest = { areaTooLarge = false },
+            title = { Text(stringResource(R.string.map_save_area)) },
+            text = { Text(stringResource(R.string.map_area_too_large)) },
+            confirmButton = {
+                TextButton(onClick = { areaTooLarge = false }) { Text(stringResource(R.string.ok)) }
+            }
+        )
     }
 
     // Add hunting stand dialog
@@ -463,5 +593,40 @@ fun MapScreen(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun OfflineDownloadCard(
+    progress: OfflineAreaDownloader.Progress,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = NightColors.surface),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = when {
+                    !progress.isFinished ->
+                        stringResource(R.string.map_download_progress, progress.done, progress.total)
+                    progress.failed == 0 -> stringResource(R.string.map_download_done)
+                    else -> stringResource(R.string.map_download_incomplete, progress.failed, progress.total)
+                },
+                color = if (progress.isFinished && progress.failed > 0) NightColors.error else NightColors.onSurface,
+                fontSize = 13.sp
+            )
+            if (!progress.isFinished) {
+                LinearProgressIndicator(
+                    progress = { progress.done.toFloat() / progress.total },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            TextButton(onClick = onClose) {
+                Text(stringResource(if (progress.isFinished) R.string.close else R.string.cancel))
+            }
+        }
     }
 }

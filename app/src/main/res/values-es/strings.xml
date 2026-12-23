@@ -250,7 +250,6 @@
     <string name="all_genders">Todos</string>
     <string name="in_days">en %1$d días</string>
     <string name="starts_on">Comienza el %1$d de %2$s</string>
-    <string name="hunting_seasons_note">Nota: Los horarios mostrados son temporadas federales. Pueden aplicarse variaciones locales.</string>
 
     <!-- Map Screen -->
     <string name="my_location">Mi ubicación</string>
@@ -462,18 +461,6 @@
     <string name="support_hint_text">¿Te gusta NoxVision? Una pequeña propina ayuda a probar más cámaras.</string>
     <string name="support_hint_action">Apoyar</string>
     <string name="support_hint_dismiss">No volver a mostrar</string>
-    <string name="whatsnew_design_title">Nuevo diseño</string>
-    <string name="whatsnew_design_text">Diseño negro, imagen a pantalla completa y controles que se ocultan solos. Abajo cambias entre En vivo, Galería, Caza y Más.</string>
-    <string name="whatsnew_redlight_title">Modo luz roja</string>
-    <string name="whatsnew_redlight_text">Pone la app en rojo para que tus ojos sigan adaptados a la oscuridad, automáticamente tras la puesta de sol si quieres.</string>
-    <string name="whatsnew_hunt_title">Caza</string>
-    <string name="whatsnew_hunt_text">Horario legal para caza mayor, viento y su evolución, puestos adecuados al viento actual y tus capturas de la temporada.</string>
-    <string name="whatsnew_records_title">Registro de capturas</string>
-    <string name="whatsnew_records_text">Fecha y hora, puesto, distancia de tiro, calibre, precinto y muestra de triquina. Lista por temporada en CSV o PDF.</string>
-    <string name="whatsnew_connection_title">Conexión más estable</string>
-    <string name="whatsnew_connection_text">El vídeo sigue al girar el móvil, los errores se explican paso a paso y el tiempo carga por datos móviles con la cámara conectada.</string>
-    <string name="whatsnew_setup_title">Configuración y registro</string>
-    <string name="whatsnew_setup_text">Nueva configuración inicial con Wi-Fi, contraseña e IP. El registro del sistema se puede copiar y compartir.</string>
     <string-array name="beaufort_names">
         <item>Calma</item>
         <item>Ventolina</item>
@@ -490,4 +477,58 @@
         <item>Huracán</item>
     </string-array>
     <string name="connect_help">¿No funciona? Ayuda con la conexión</string>
+
+    <!-- 2.2.0 -->
+    <string name="seasons_disclaimer_title">Sin responsabilidad por la exactitud</string>
+    <string name="seasons_disclaimer_text">Todos los datos sin garantía. NoxVision no se hace responsable de su exactitud, integridad ni actualidad. Solo son vinculantes la normativa oficial y la autoridad de caza competente. Respeta también el plan de caza, las vedas locales y la protección de los animales con crías (art. 22, ap. 4 BJagdG), que rige incluso con temporada abierta todo el año.</string>
+    <string name="seasons_source">Fuente: %1$s, versión del %2$s</string>
+    <string name="seasons_checked_official">Comparado con el texto oficial el %1$s.</string>
+    <string name="seasons_checked_secondary">Comparado con fuentes secundarias independientes el %1$s, no con el propio texto oficial. Consúltalo antes de cazar.</string>
+    <string name="seasons_outdated">Estas temporadas pueden estar desactualizadas. Actualiza la app y consulta a la autoridad de caza.</string>
+    <string name="seasons_open_source">Abrir la normativa</string>
+    <string name="seasons_not_listed_note">Especies no incluidas: aquí no hay datos, consulta a la autoridad de caza antes de cazar. Esta app no indica temporada general para el lobo en ningún estado; solo rigen las disposiciones oficiales.</string>
+    <string name="season_all_year">todo el año</string>
+    <string name="season_closed">sin temporada</string>
+    <string name="season_conditional">solo con condición</string>
+    <string name="photo_copy_failed">No se pudo guardar la foto. Elígela de nuevo.</string>
+    <string name="delete_entry_tracking_hint">También se eliminan los puntos y recorridos de rastreo asignados.</string>
+    <string name="stream_reconnecting">Conexión interrumpida. Reintentando (%1$d)…</string>
+    <string name="map_source">Fuente del mapa</string>
+    <string name="map_source_osm">OpenStreetMap</string>
+    <string name="map_source_bkg">TopPlusOpen (oficial, BKG)</string>
+    <string name="map_save_area">Guardar zona sin conexión</string>
+    <string name="map_save_area_bkg_only">Solo permitido con el mapa oficial</string>
+    <string name="map_save_area_text">Se cargarán %1$d partes del mapa, unos %2$d MB. Mantén el mapa abierto mientras tanto.</string>
+    <string name="map_area_too_large">La zona es demasiado grande. Acércate más a tu coto.</string>
+    <string name="map_download_progress">Cargando mapa: %1$d de %2$d</string>
+    <string name="map_download_done">La zona está disponible sin conexión.</string>
+    <string name="map_download_incomplete">Faltan %1$d de %2$d partes del mapa. Comprueba la conexión y guarda la zona de nuevo.</string>
+    <string name="tracking_for_kill">Rastreo para</string>
+    <string name="no_kill_assigned">Ninguna captura asignada</string>
+    <string name="assign_to_kill">Asignar a captura</string>
+    <string name="track_section">RECORRIDO</string>
+    <string name="track_start">Grabar recorrido</string>
+    <string name="track_stop">Detener grabación</string>
+    <string name="track_hint">El recorrido solo se graba mientras esta pantalla está abierta. La pantalla permanece encendida. También lo verás en el mapa.</string>
+    <string name="backup">Copia de seguridad</string>
+    <string name="backup_subtitle">Guardar capturas, puestos y puntos</string>
+    <string name="backup_text">Guarda capturas con fotos, puestos, puntos y recorridos en un archivo para pasar a un teléfono nuevo. Al importar se conserva todo lo existente y se omiten los duplicados.</string>
+    <string name="backup_export">Guardar copia</string>
+    <string name="backup_import">Importar copia</string>
+    <string name="backup_export_done">Guardado: %1$d capturas, %2$d puestos.</string>
+    <string name="backup_missing_photos">%1$d fotos ya no se pudieron leer y faltan en la copia.</string>
+    <string name="backup_import_done">Importado: %1$d capturas, %2$d puestos, %3$d puntos. Ya existentes: %4$d.</string>
+    <string name="backup_export_failed">No se pudo guardar la copia.</string>
+    <string name="backup_import_failed">No se pudo importar el archivo. No se ha modificado nada.</string>
+    <string name="backup_privacy_note">El archivo no está cifrado y contiene las ubicaciones de tus capturas y puestos. Guárdalo en un lugar seguro.</string>
+    <string name="whatsnew_seasons_title">Temporadas de los 16 estados</string>
+    <string name="whatsnew_seasons_text">Cada estado alemán tiene sus propias temporadas con fuente y fecha. Datos sin garantía.</string>
+    <string name="whatsnew_backup_title">Copia de seguridad</string>
+    <string name="whatsnew_backup_text">Guarda capturas con fotos, puestos y puntos en un archivo e impórtalo en otro teléfono.</string>
+    <string name="whatsnew_map_title">Mapa sin cobertura</string>
+    <string name="whatsnew_map_text">Elige el mapa oficial del BKG y guarda tu coto de antemano.</string>
+    <string name="whatsnew_tracking_title">Rastreo</string>
+    <string name="whatsnew_tracking_text">Graba tu recorrido y asigna puntos y recorrido a una captura.</string>
+    <string name="whatsnew_stream_title">Imagen en directo</string>
+    <string name="whatsnew_stream_text">La pantalla permanece encendida y el vídeo se reconecta solo tras un corte. La conexión automática funciona ahora al iniciar la app.</string>
 </resources>
