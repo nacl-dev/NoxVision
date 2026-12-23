@@ -35,7 +35,8 @@ enum class HuntingScreen {
     NACHSUCHE,
     MAP,
     CALENDAR,
-    WEATHER
+    WEATHER,
+    BACKUP
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -106,6 +107,9 @@ fun HuntingHubScreen(
                 onBack = { currentScreen = HuntingScreen.HUB }
             )
             HuntingScreen.WEATHER -> WeatherScreen(
+                onBack = { currentScreen = HuntingScreen.HUB }
+            )
+            HuntingScreen.BACKUP -> BackupScreen(
                 onBack = { currentScreen = HuntingScreen.HUB }
             )
         }
@@ -242,6 +246,13 @@ private fun HuntingHubContent(
                 title = stringResource(R.string.map),
                 subtitle = stringResource(R.string.map_subtitle),
                 onClick = { onNavigate(HuntingScreen.MAP) }
+            )
+
+            HuntingFeatureCard(
+                icon = Icons.Filled.Save,
+                title = stringResource(R.string.backup),
+                subtitle = stringResource(R.string.backup_subtitle),
+                onClick = { onNavigate(HuntingScreen.BACKUP) }
             )
 
             Spacer(modifier = Modifier.height(32.dp))

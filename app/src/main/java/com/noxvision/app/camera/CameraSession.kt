@@ -64,7 +64,9 @@ data class StreamState(
     val recordingStartedAt: Long? = null,
     val deviceInfo: DeviceInfo? = null,
     /** Round trip to the camera in milliseconds, measured every few seconds while live. */
-    val latencyMs: Int? = null
+    val latencyMs: Int? = null,
+    /** Number of the running attempt to restore a dropped stream, 0 otherwise. */
+    val reconnectAttempt: Int = 0
 ) {
     /** A stream is open or being opened (the video surface should be shown). */
     val isPlaying: Boolean
@@ -73,6 +75,10 @@ data class StreamState(
     /** Connection is in progress and can be cancelled. */
     val isConnecting: Boolean
         get() = status == StreamStatus.CONNECTING_WIFI || status == StreamStatus.OPENING
+
+    /** The stream dropped and is being restored without the user. */
+    val isReconnecting: Boolean
+        get() = isConnecting && reconnectAttempt > 0
 }
 
 /** One-shot messages for the UI (shown as toasts). */
@@ -168,6 +174,10 @@ class CameraSession(
         private set
 
     private var connectionJob: Job? = null
+    private val reconnect = ReconnectPolicy()
+
+    /** Last sign that the stream still advances; see [startLatencyProbe]. */
+    private var lastProgressAt = 0L
     private var recording: Recording? = null
     private var released = false
 
@@ -252,37 +262,75 @@ class CameraSession(
 
     override fun connect() {
         if (released) return
+        reconnect.reset()
         connectionJob?.cancel()
-        _state.update { it.copy(status = StreamStatus.CONNECTING_WIFI, error = null, bufferPercent = 0f) }
-
-        connectStartedAt = SystemClock.elapsedRealtime()
-        connectionJob = scope.launch {
-            val wifiReady = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                wifi.connectToCamera()
-            } else {
-                // Apps cannot join a Wi-Fi network on Android 9 and older; assume the user did.
-                _events.tryEmit(SessionEvent.ConnectManually(wifi.currentSsid))
-                true
-            }
-
-            if (!wifiReady) {
-                _state.update { it.copy(status = StreamStatus.ERROR, error = StreamError.WIFI_FAILED) }
-                _events.tryEmit(SessionEvent.WifiFailed)
-                return@launch
-            }
-
-            AppLogger.log("WLAN bereit nach ${elapsedSince(connectStartedAt)}", AppLogger.LogType.INFO)
-            streamStartedAt = SystemClock.elapsedRealtime()
-            try {
-                openStream()
-            } catch (e: Exception) {
-                AppLogger.log("Stream Error: ${e.message}", AppLogger.LogType.ERROR)
-                _state.update { it.copy(status = StreamStatus.ERROR, error = StreamError.STREAM_FAILED) }
-                return@launch
-            }
-
-            identifyCamera()
+        _state.update {
+            it.copy(status = StreamStatus.CONNECTING_WIFI, error = null, bufferPercent = 0f, reconnectAttempt = 0)
         }
+        connectionJob = scope.launch { establish() }
+    }
+
+    private suspend fun establish() {
+        connectStartedAt = SystemClock.elapsedRealtime()
+        val wifiReady = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            wifi.connectToCamera()
+        } else {
+            // Apps cannot join a Wi-Fi network on Android 9 and older; assume the user did.
+            if (reconnect.attempt == 0) _events.tryEmit(SessionEvent.ConnectManually(wifi.currentSsid))
+            true
+        }
+
+        if (!wifiReady) {
+            // No further retry: the system already searched for a minute, or the user declined.
+            reconnect.reset()
+            _state.update {
+                it.copy(status = StreamStatus.ERROR, error = StreamError.WIFI_FAILED, reconnectAttempt = 0)
+            }
+            _events.tryEmit(SessionEvent.WifiFailed)
+            return
+        }
+
+        AppLogger.log("WLAN bereit nach ${elapsedSince(connectStartedAt)}", AppLogger.LogType.INFO)
+        streamStartedAt = SystemClock.elapsedRealtime()
+        try {
+            openStream()
+        } catch (e: Exception) {
+            AppLogger.log("Stream Error: ${e.message}", AppLogger.LogType.ERROR)
+            _state.update { it.copy(status = StreamStatus.ERROR, error = StreamError.STREAM_FAILED) }
+            return
+        }
+
+        identifyCamera()
+    }
+
+    /**
+     * The stream ended without the user's doing: save a running recording, then connect again
+     * after a growing delay. Returns false if the caller should report the failure instead.
+     */
+    private fun scheduleReconnect(): Boolean {
+        if (released) return false
+        val delayMs = reconnect.onLost(SystemClock.elapsedRealtime()) ?: return false
+        val attempt = reconnect.attempt
+        AppLogger.log("Verbindung unterbrochen, Versuch $attempt in ${delayMs / 1000} s", AppLogger.LogType.INFO)
+        _state.update {
+            it.copy(
+                status = StreamStatus.CONNECTING_WIFI,
+                error = null,
+                bufferPercent = 0f,
+                latencyMs = null,
+                reconnectAttempt = attempt
+            )
+        }
+        // Not part of the connection job: cancelling the retry must not lose the recording.
+        val saving = scope.launch { stopRecording() }
+        connectionJob?.cancel()
+        connectionJob = scope.launch {
+            saving.join()
+            player.stop()
+            delay(delayMs)
+            establish()
+        }
+        return true
     }
 
     private fun openStream() {
@@ -330,6 +378,7 @@ class CameraSession(
      * Stop the stream (finishing a running recording first) and release the camera network.
      */
     override suspend fun disconnect() {
+        reconnect.reset()
         connectionJob?.cancel()
         connectionJob = null
         if (released) return
@@ -338,7 +387,9 @@ class CameraSession(
         stopLatencyProbe()
         player.stop()
         wifi.disconnect()
-        _state.update { it.copy(status = StreamStatus.IDLE, bufferPercent = 0f, error = null) }
+        _state.update {
+            it.copy(status = StreamStatus.IDLE, bufferPercent = 0f, error = null, reconnectAttempt = 0)
+        }
         AppLogger.log("Camera disconnected", AppLogger.LogType.INFO)
     }
 
@@ -356,9 +407,16 @@ class CameraSession(
                     )
                     streamStartedAt = 0L
                 }
-                _state.update { it.copy(status = StreamStatus.LIVE, bufferPercent = 0f, error = null) }
+                val now = SystemClock.elapsedRealtime()
+                reconnect.onLive(now)
+                lastProgressAt = now
+                _state.update {
+                    it.copy(status = StreamStatus.LIVE, bufferPercent = 0f, error = null, reconnectAttempt = 0)
+                }
                 startLatencyProbe()
             }
+
+            MediaPlayer.Event.TimeChanged -> lastProgressAt = SystemClock.elapsedRealtime()
 
             MediaPlayer.Event.RecordChanged -> if (!event.recording) {
                 inlineRecordDone?.complete(event.recordPath)
@@ -377,14 +435,23 @@ class CameraSession(
             MediaPlayer.Event.EncounteredError -> {
                 stopLatencyProbe()
                 AppLogger.log("Stream error reported by player", AppLogger.LogType.ERROR)
+                // A second event for the same drop: the retry is already scheduled.
+                if (_state.value.status == StreamStatus.CONNECTING_WIFI || scheduleReconnect()) return
                 _state.update {
-                    it.copy(status = StreamStatus.ERROR, error = StreamError.STREAM_FAILED, bufferPercent = 0f)
+                    it.copy(
+                        status = StreamStatus.ERROR,
+                        error = StreamError.STREAM_FAILED,
+                        bufferPercent = 0f,
+                        reconnectAttempt = 0
+                    )
                 }
             }
 
             MediaPlayer.Event.Stopped, MediaPlayer.Event.EndReached -> {
                 stopLatencyProbe()
                 inlineRecordDone?.complete(null)
+                // EndReached = the camera closed the stream; Stopped only follows our own stop().
+                if (event.type == MediaPlayer.Event.EndReached && _state.value.isPlaying && scheduleReconnect()) return
                 _state.update {
                     if (it.isPlaying) it.copy(status = StreamStatus.IDLE, bufferPercent = 0f) else it
                 }
@@ -397,14 +464,31 @@ class CameraSession(
     /**
      * Measures the round trip to the camera every few seconds with a TCP handshake on its
      * HTTP port (no request is sent, so the camera has nothing to process).
+     *
+     * It also notices a camera that vanished without closing the connection (switched off, out
+     * of range), which the player only reports after a long time: the camera answered before,
+     * now stays silent several times in a row, and the stream no longer advances.
      */
     private fun startLatencyProbe() {
         if (latencyJob?.isActive == true) return
         val host = cameraHost
         val port = cameraPort
         latencyJob = scope.launch {
+            var answered = false
+            var silent = 0
             while (true) {
                 val ms = withContext(Dispatchers.IO) { measureRoundTrip(host, port) }
+                if (ms != null) {
+                    answered = true
+                    silent = 0
+                } else {
+                    silent++
+                }
+                val stalled = SystemClock.elapsedRealtime() - lastProgressAt > STALLED_AFTER_MS
+                if (answered && silent >= SILENT_PROBES && stalled && _state.value.isPlaying) {
+                    AppLogger.log("Kamera antwortet nicht mehr", AppLogger.LogType.ERROR)
+                    if (scheduleReconnect()) return@launch
+                }
                 _state.update { if (it.status == StreamStatus.LIVE || it.status == StreamStatus.BUFFERING) it.copy(latencyMs = ms) else it }
                 delay(LATENCY_INTERVAL_MS)
             }
@@ -555,6 +639,8 @@ class CameraSession(
         const val RECORDING_STOP_TIMEOUT_MS = 3_000L
         const val MIN_VIDEO_BYTES = 1024L
         const val LATENCY_INTERVAL_MS = 5_000L
+        const val SILENT_PROBES = 3
+        const val STALLED_AFTER_MS = 5_000L
     }
 }
 

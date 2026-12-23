@@ -240,6 +240,17 @@ class LiveViewModel @JvmOverloads constructor(
         return true
     }
 
+    /**
+     * "Connect automatically" at app start. Waits until a camera has been connected once:
+     * before that the Wi-Fi name is only the factory default and the system would search in vain.
+     */
+    fun autoConnectOnLaunch() {
+        if (!CameraSettings.isAutoConnectEnabled(app)) return
+        if (CameraSettings.getCachedDeviceInfo(app) == null) return
+        if (stream.value.isPlaying || stream.value.isConnecting) return
+        connect()
+    }
+
     /** Activity became visible again: resume a stream that was stopped in [onStop]. */
     fun onStart() {
         if (wasPlayingBeforeStop) {

@@ -249,7 +249,6 @@
     <string name="all_genders">Усі</string>
     <string name="in_days">через %1$d днів</string>
     <string name="starts_on">Починається %1$d. %2$s</string>
-    <string name="hunting_seasons_note">Примітка: Показані строки відповідають федеральним строкам полювання. Можливі відмінності залежно від федеральної землі.</string>
 
     <!-- Map Screen -->
     <string name="my_location">Моє місцезнаходження</string>
@@ -461,18 +460,6 @@
     <string name="support_hint_text">Подобається NoxVision? Невеликі чайові допомагають тестувати інші камери.</string>
     <string name="support_hint_action">Підтримати</string>
     <string name="support_hint_dismiss">Більше не показувати</string>
-    <string name="whatsnew_design_title">Новий дизайн</string>
-    <string name="whatsnew_design_text">Чорний дизайн, зображення на весь екран і керування, що ховається саме. Унизу: Наживо, Галерея, Угіддя та Більше.</string>
-    <string name="whatsnew_redlight_title">Режим червоного світла</string>
-    <string name="whatsnew_redlight_text">Забарвлює застосунок у червоний, щоб очі залишалися адаптованими до темряви, за бажанням автоматично після заходу сонця.</string>
-    <string name="whatsnew_hunt_title">Угіддя</string>
-    <string name="whatsnew_hunt_text">Денний час для копитних, вітер і його прогноз, вишки для поточного вітру та ваша здобич за мисливський рік.</string>
-    <string name="whatsnew_records_title">Облік здобичі</string>
-    <string name="whatsnew_records_text">Дата й час, вишка, відстань пострілу, калібр, бирка та проба на трихінели. Список здобичі за рік у CSV або PDF.</string>
-    <string name="whatsnew_connection_title">Стабільніше підключення</string>
-    <string name="whatsnew_connection_text">Потік не переривається під час повороту, помилки пояснюються крок за кроком, а погода завантажується через мобільні дані при підключеній камері.</string>
-    <string name="whatsnew_setup_title">Налаштування та журнал</string>
-    <string name="whatsnew_setup_text">Нове початкове налаштування з Wi-Fi, паролем та IP. Системний журнал можна копіювати й поширювати.</string>
     <string-array name="beaufort_names">
         <item>Штиль</item>
         <item>Тихий вітер</item>
@@ -489,4 +476,58 @@
         <item>Ураган</item>
     </string-array>
     <string name="connect_help">Не працює? Допомога з підключенням</string>
+
+    <!-- 2.2.0 -->
+    <string name="seasons_disclaimer_title">Без відповідальності за правильність</string>
+    <string name="seasons_disclaimer_text">Усі дані без гарантії. NoxVision не відповідає за їхню правильність, повноту й актуальність. Обов\'язковими є лише офіційна постанова та ваш мисливський орган. Дотримуйтеся також плану відстрілу, місцевих заборон і захисту тварин із малятами (§ 22 абз. 4 BJagdG), який діє навіть за цілорічного полювання.</string>
+    <string name="seasons_source">Джерело: %1$s, станом на %2$s</string>
+    <string name="seasons_checked_official">Звірено з офіційним текстом %1$s.</string>
+    <string name="seasons_checked_gazette">Звірено з офіційним вісником %1$s. Чинної зведеної редакції не знайдено, пізніші зміни не виключені. Перед полюванням зверніться до мисливського органу.</string>
+    <string name="seasons_outdated">Ці строки можуть бути застарілими. Оновіть застосунок і зверніться до мисливського органу.</string>
+    <string name="seasons_open_source">Відкрити постанову</string>
+    <string name="seasons_not_listed_note">Не вказані види: тут немає даних, перед полюванням зверніться до мисливського органу. Застосунок не вказує загального строку полювання на вовка в жодній землі; діють лише рішення влади.</string>
+    <string name="season_all_year">цілий рік</string>
+    <string name="season_closed">немає строку</string>
+    <string name="season_conditional">лише за умови</string>
+    <string name="photo_copy_failed">Не вдалося зберегти фото. Виберіть його ще раз.</string>
+    <string name="delete_entry_tracking_hint">Призначені точки та маршрути пошуку також буде видалено.</string>
+    <string name="stream_reconnecting">З\'єднання перервано. Нова спроба (%1$d)…</string>
+    <string name="map_source">Джерело карти</string>
+    <string name="map_source_osm">OpenStreetMap</string>
+    <string name="map_source_bkg">TopPlusOpen (офіційна, BKG)</string>
+    <string name="map_save_area">Зберегти ділянку офлайн</string>
+    <string name="map_save_area_bkg_only">Дозволено лише для офіційної карти</string>
+    <string name="map_save_area_text">Буде завантажено %1$d частин карти, приблизно %2$d МБ. Не закривайте карту до завершення.</string>
+    <string name="map_area_too_large">Ділянка завелика. Наблизьте свої угіддя.</string>
+    <string name="map_download_progress">Завантаження карти: %1$d з %2$d</string>
+    <string name="map_download_done">Ділянка доступна офлайн.</string>
+    <string name="map_download_incomplete">Бракує %1$d з %2$d частин карти. Перевірте інтернет і збережіть ділянку ще раз.</string>
+    <string name="tracking_for_kill">Пошук для</string>
+    <string name="no_kill_assigned">Відстріл не призначено</string>
+    <string name="assign_to_kill">Призначити відстрілу</string>
+    <string name="track_section">МАРШРУТ</string>
+    <string name="track_start">Записати маршрут</string>
+    <string name="track_stop">Завершити запис</string>
+    <string name="track_hint">Маршрут записується, лише поки відкрито цей екран. Дисплей залишається увімкненим. Маршрут видно й на карті.</string>
+    <string name="backup">Резервна копія</string>
+    <string name="backup_subtitle">Зберегти відстріли, вишки й точки</string>
+    <string name="backup_text">Зберігає відстріли з фото, вишки, точки й маршрути в один файл, щоб перейти на новий телефон. Імпорт зберігає наявні дані та пропускає дублікати.</string>
+    <string name="backup_export">Зберегти копію</string>
+    <string name="backup_import">Імпортувати копію</string>
+    <string name="backup_export_done">Збережено: відстріли %1$d, вишки %2$d.</string>
+    <string name="backup_missing_photos">Не вдалося прочитати фото: %1$d. Їх немає в копії.</string>
+    <string name="backup_import_done">Імпортовано: відстріли %1$d, вишки %2$d, точки %3$d. Уже були: %4$d.</string>
+    <string name="backup_export_failed">Не вдалося зберегти копію.</string>
+    <string name="backup_import_failed">Не вдалося імпортувати файл. Нічого не змінено.</string>
+    <string name="backup_privacy_note">Файл не зашифровано, він містить місця відстрілів і вишок. Зберігайте його в безпеці.</string>
+    <string name="whatsnew_seasons_title">Строки для всіх 16 земель</string>
+    <string name="whatsnew_seasons_text">Кожна земля має власні строки з джерелом і датою. Дані без гарантії.</string>
+    <string name="whatsnew_backup_title">Резервна копія</string>
+    <string name="whatsnew_backup_text">Збережіть відстріли з фото, вишки й точки у файл та імпортуйте на новому телефоні.</string>
+    <string name="whatsnew_map_title">Карта без мережі</string>
+    <string name="whatsnew_map_text">Виберіть офіційну карту BKG і заздалегідь збережіть свої угіддя.</string>
+    <string name="whatsnew_tracking_title">Пошук</string>
+    <string name="whatsnew_tracking_text">Записуйте маршрут і призначайте точки та маршрут відстрілу.</string>
+    <string name="whatsnew_stream_title">Живе зображення</string>
+    <string name="whatsnew_stream_text">Дисплей не вимикається, а потік сам відновлює з\'єднання. Автоматичне підключення тепер працює під час запуску.</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.noxvision.app
 
+import com.noxvision.app.hunting.calendar.HuntingSeasonData
+import com.noxvision.app.hunting.maps.MapSource
 import android.content.Context
 import com.noxvision.app.data.SettingsStore
 import com.noxvision.app.util.SecretCipher
@@ -105,6 +107,8 @@ object CameraSettings {
     private const val KEY_WIFI_PASSWORD = "wifi_password"
     private const val KEY_HTTP_PORT = "http_port"
     private const val KEY_AUTOCONNECT_ENABLED = "autoconnect_enabled"
+    private const val KEY_HUNTING_STATE = "hunting_state"
+    private const val KEY_MAP_SOURCE = "map_source"
     
     // Default thermal values
     private const val DEFAULT_EMISSIVITY = 0.95f
@@ -235,6 +239,25 @@ object CameraSettings {
     fun setAutoConnectEnabled(context: Context, enabled: Boolean) {
         val prefs = SettingsStore.get(context, PREFS_NAME)
         prefs.edit { putBoolean(KEY_AUTOCONNECT_ENABLED, enabled) }
+    }
+
+    /** German state last chosen for hunting seasons and kill records. */
+    fun getHuntingState(context: Context): HuntingSeasonData.Bundesland {
+        val name = SettingsStore.get(context, PREFS_NAME).getString(KEY_HUNTING_STATE, null)
+        return HuntingSeasonData.Bundesland.entries.find { it.name == name } ?: HuntingSeasonData.Bundesland.BAYERN
+    }
+
+    fun setHuntingState(context: Context, state: HuntingSeasonData.Bundesland) {
+        SettingsStore.get(context, PREFS_NAME).edit { putString(KEY_HUNTING_STATE, state.name) }
+    }
+
+    fun getMapSource(context: Context): MapSource {
+        val name = SettingsStore.get(context, PREFS_NAME).getString(KEY_MAP_SOURCE, null)
+        return MapSource.entries.find { it.name == name } ?: MapSource.OPEN_STREET_MAP
+    }
+
+    fun setMapSource(context: Context, source: MapSource) {
+        SettingsStore.get(context, PREFS_NAME).edit { putString(KEY_MAP_SOURCE, source.name) }
     }
 
     /**

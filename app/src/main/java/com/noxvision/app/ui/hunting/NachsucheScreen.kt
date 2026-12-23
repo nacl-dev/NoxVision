@@ -7,21 +7,23 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -29,13 +31,19 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.noxvision.app.R
 import com.noxvision.app.hunting.database.HuntingDatabase
+import com.noxvision.app.hunting.database.entities.HuntRecord
+import com.noxvision.app.hunting.database.entities.TrackPoint
 import com.noxvision.app.hunting.database.entities.Waypoint
 import com.noxvision.app.hunting.database.entities.WaypointType
 import com.noxvision.app.hunting.location.CompassData
 import com.noxvision.app.hunting.location.CompassSensor
 import com.noxvision.app.hunting.location.HuntingLocationManager
+import com.noxvision.app.hunting.location.TrackRecorder
 import com.noxvision.app.ui.NightColors
 import com.noxvision.app.ui.SettingsSectionHeader
+import com.noxvision.app.ui.components.NoxButton
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
@@ -57,30 +65,70 @@ fun NachsucheScreen(
     var showAddDialog by remember { mutableStateOf(false) }
     var selectedType by remember { mutableStateOf(WaypointType.ANSCHUSS) }
 
-    val waypoints by db.waypointDao().getStandaloneWaypoints().collectAsState(initial = emptyList())
+    // The kill this search belongs to; null = not assigned.
+    var selectedHuntId by rememberSaveable { mutableStateOf<Long?>(null) }
+    // Start time of the running recording. Its points are stored as they come in.
+    var recordingTrackId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var assignTarget by remember { mutableStateOf<AssignTarget?>(null) }
+
+    val hunts by db.huntRecordDao().getAllRecords().collectAsState(initial = emptyList())
+    val allWaypoints by db.waypointDao().getAllWaypoints().collectAsState(initial = emptyList())
+    val allTrackPoints by db.trackPointDao().getAll().collectAsState(initial = emptyList())
+    val waypoints = remember(allWaypoints, selectedHuntId) {
+        allWaypoints.filter { it.huntRecordId == selectedHuntId }
+    }
+    val tracks = remember(allTrackPoints, selectedHuntId) {
+        allTrackPoints.filter { it.huntRecordId == selectedHuntId }.groupBy { it.trackId }
+    }
+
+    var hasLocationPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+        )
+    }
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) {
-            scope.launch {
-                locationManager.getLocationUpdates(2000).collect { location ->
-                    currentLocation = location
-                }
+        hasLocationPermission = granted
+    }
+
+    LaunchedEffect(hasLocationPermission) {
+        if (hasLocationPermission) {
+            locationManager.getLocationUpdates(2000).collect { currentLocation = it }
+        }
+    }
+
+    // Record the walked track while this screen is open. Location is foreground only, so the
+    // display stays on during a recording.
+    val view = LocalView.current
+    DisposableEffect(view, recordingTrackId) {
+        view.keepScreenOn = recordingTrackId != null
+        onDispose { view.keepScreenOn = false }
+    }
+    LaunchedEffect(recordingTrackId) {
+        val trackId = recordingTrackId ?: return@LaunchedEffect
+        val huntId = selectedHuntId
+        var last = db.trackPointDao().getAll().first().lastOrNull { it.trackId == trackId }
+        snapshotFlow { currentLocation }.filterNotNull().collect { location ->
+            if (TrackRecorder.shouldRecord(last, location.latitude, location.longitude, location.accuracy)) {
+                val point = TrackPoint(
+                    trackId = trackId,
+                    huntRecordId = huntId,
+                    latitude = location.latitude,
+                    longitude = location.longitude,
+                    timestamp = System.currentTimeMillis(),
+                    accuracy = location.accuracy
+                )
+                db.trackPointDao().insert(point)
+                last = point
             }
         }
     }
 
-    // Start compass and location updates
+    // Start compass updates
     LaunchedEffect(Unit) {
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            scope.launch {
-                locationManager.getLocationUpdates(2000).collect { location ->
-                    currentLocation = location
-                }
-            }
-        }
-
         if (compassSensor.isAvailable) {
             scope.launch {
                 compassSensor.getCompassUpdates().collect { data ->
@@ -117,7 +165,7 @@ fun NachsucheScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    if (hasLocationPermission) {
                         showAddDialog = true
                     } else {
                         locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
@@ -136,8 +184,22 @@ fun NachsucheScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
                 .padding(horizontal = 16.dp)
+                .verticalScroll(rememberScrollState())
         ) {
             Spacer(modifier = Modifier.height(8.dp))
+
+            HuntSelector(
+                hunts = hunts,
+                selectedId = selectedHuntId,
+                // A running track belongs to the kill it was started for.
+                enabled = recordingTrackId == null,
+                onSelect = {
+                    selectedHuntId = it
+                    selectedWaypoint = null
+                }
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Compass Card
             Card(
@@ -265,6 +327,54 @@ fun NachsucheScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            // Walked track
+            SettingsSectionHeader(
+                icon = {
+                    Icon(
+                        Icons.Filled.Route,
+                        contentDescription = null,
+                        tint = NightColors.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                },
+                title = stringResource(R.string.track_section)
+            )
+
+            NoxButton(
+                text = stringResource(if (recordingTrackId == null) R.string.track_start else R.string.track_stop),
+                icon = if (recordingTrackId == null) Icons.Filled.PlayArrow else Icons.Filled.Stop,
+                secondary = recordingTrackId == null,
+                onClick = {
+                    when {
+                        recordingTrackId != null -> recordingTrackId = null
+                        hasLocationPermission -> recordingTrackId = System.currentTimeMillis()
+                        else -> locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                text = stringResource(R.string.track_hint),
+                color = NightColors.onBackground,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+
+            tracks.forEach { (trackId, points) ->
+                key(trackId) {
+                    TrackCard(
+                        trackId = trackId,
+                        points = points,
+                        isRecording = trackId == recordingTrackId,
+                        onAssign = { assignTarget = AssignTarget.Track(trackId) },
+                        onDelete = { scope.launch { db.trackPointDao().deleteTrack(trackId) } }
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             // Waypoints list
             SettingsSectionHeader(
                 icon = {
@@ -303,15 +413,14 @@ fun NachsucheScreen(
                     }
                 }
             } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(waypoints, key = { it.id }) { waypoint ->
+                waypoints.forEach { waypoint ->
+                    key(waypoint.id) {
                         WaypointCard(
                             waypoint = waypoint,
                             isSelected = selectedWaypoint?.id == waypoint.id,
                             currentLocation = currentLocation,
                             onSelect = { selectedWaypoint = waypoint },
+                            onAssign = { assignTarget = AssignTarget.Point(waypoint) },
                             onDelete = {
                                 scope.launch {
                                     db.waypointDao().delete(waypoint)
@@ -321,12 +430,32 @@ fun NachsucheScreen(
                                 }
                             }
                         )
+                        Spacer(modifier = Modifier.height(8.dp))
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(80.dp))
         }
+    }
+
+    assignTarget?.let { target ->
+        AssignDialog(
+            hunts = hunts,
+            onAssign = { huntId ->
+                assignTarget = null
+                scope.launch {
+                    when (target) {
+                        is AssignTarget.Point -> {
+                            db.waypointDao().update(target.waypoint.copy(huntRecordId = huntId))
+                            if (selectedWaypoint?.id == target.waypoint.id) selectedWaypoint = null
+                        }
+                        is AssignTarget.Track -> db.trackPointDao().assignTrack(target.trackId, huntId)
+                    }
+                }
+            },
+            onDismiss = { assignTarget = null }
+        )
     }
 
     // Add waypoint dialog
@@ -366,7 +495,7 @@ fun NachsucheScreen(
                         currentLocation?.let { loc ->
                             scope.launch {
                                 val waypoint = Waypoint(
-                                    huntRecordId = null,
+                                    huntRecordId = selectedHuntId,
                                     latitude = loc.latitude,
                                     longitude = loc.longitude,
                                     type = selectedType,
@@ -392,12 +521,148 @@ fun NachsucheScreen(
     }
 }
 
+/** What the assign dialog moves to another kill. */
+private sealed interface AssignTarget {
+    data class Point(val waypoint: Waypoint) : AssignTarget
+    data class Track(val trackId: Long) : AssignTarget
+}
+
+/** "Rehwild Bock, 12.10.2026 18:40" */
+private fun HuntRecord.label(): String {
+    val date = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date(timestamp))
+    return "${listOfNotNull(wildlifeType, gender).joinToString(" ")}, $date"
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HuntSelector(
+    hunts: List<HuntRecord>,
+    selectedId: Long?,
+    enabled: Boolean,
+    onSelect: (Long?) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { if (enabled) expanded = it }
+    ) {
+        OutlinedTextField(
+            value = hunts.find { it.id == selectedId }?.label() ?: stringResource(R.string.no_kill_assigned),
+            onValueChange = {},
+            readOnly = true,
+            enabled = enabled,
+            singleLine = true,
+            label = { Text(stringResource(R.string.tracking_for_kill)) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = enabled),
+            colors = huntingTextFieldColors()
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.no_kill_assigned)) },
+                onClick = {
+                    expanded = false
+                    onSelect(null)
+                }
+            )
+            hunts.forEach { hunt ->
+                DropdownMenuItem(
+                    text = { Text(hunt.label()) },
+                    onClick = {
+                        expanded = false
+                        onSelect(hunt.id)
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AssignDialog(
+    hunts: List<HuntRecord>,
+    onAssign: (Long?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.assign_to_kill)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                TextButton(onClick = { onAssign(null) }) { Text(stringResource(R.string.no_kill_assigned)) }
+                hunts.forEach { hunt ->
+                    TextButton(onClick = { onAssign(hunt.id) }) { Text(hunt.label()) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        }
+    )
+}
+
+@Composable
+private fun TrackCard(
+    trackId: Long,
+    points: List<TrackPoint>,
+    isRecording: Boolean,
+    onAssign: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val dateFormat = remember { SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()) }
+    val length = remember(points) { TrackRecorder.length(points) }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = NightColors.surface),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = HuntingLocationManager.formatDistance(length),
+                    color = if (isRecording) NightColors.primary else NightColors.onSurface,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = dateFormat.format(Date(trackId)),
+                    color = NightColors.onBackground,
+                    fontSize = 12.sp
+                )
+            }
+            if (!isRecording) {
+                IconButton(onClick = onAssign) {
+                    Icon(
+                        Icons.Filled.Link,
+                        contentDescription = stringResource(R.string.assign_to_kill),
+                        tint = NightColors.onSurface
+                    )
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        Icons.Filled.Delete,
+                        contentDescription = stringResource(R.string.delete),
+                        tint = NightColors.error
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun WaypointCard(
     waypoint: Waypoint,
     isSelected: Boolean,
     currentLocation: Location?,
     onSelect: () -> Unit,
+    onAssign: () -> Unit,
     onDelete: () -> Unit
 ) {
     val dateFormat = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
@@ -446,6 +711,14 @@ private fun WaypointCard(
                         fontSize = 12.sp
                     )
                 }
+            }
+
+            IconButton(onClick = onAssign) {
+                Icon(
+                    Icons.Filled.Link,
+                    contentDescription = stringResource(R.string.assign_to_kill),
+                    tint = NightColors.onSurface
+                )
             }
 
             IconButton(onClick = onDelete) {

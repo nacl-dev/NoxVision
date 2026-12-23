@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-23
+
+### Added
+- Hunting seasons for each of the 16 German states instead of the federal seasons for all, with legal basis, version date, link to the source and the day it was compared with the official text (Bremen: gazette of 2019 only, marked as such). Seasons that depend on a condition are marked and never shown as open; temporary rules disappear when they end; from April 2027 the screen warns that the data may be outdated. A notice above the list excludes liability for accuracy.
+- Backup: kills with photos, stands, waypoints and tracks as one zip file; importing adds to the existing data and skips duplicates.
+- Map source "TopPlusOpen", the official map of the BKG, and saving the visible area for offline use with it (OpenStreetMap's servers do not permit that).
+- Tracking (Nachsuche): record the walked track, assign waypoints and tracks to a kill, tracks shown on the map.
+- The live stream reconnects by itself after a drop (up to six attempts); a running recording is saved first. A camera that vanished without closing the connection is noticed after about 20 seconds.
+
+### Fixed
+- Photos of kill records are copied into the app; before, they could no longer be opened after a restart.
+- "Connect automatically" connects when the app starts, once a camera has been connected before. Wi-Fi name and password stay visible when it is off.
+- The display stays on while the live view is running.
+- Map: the required source notice is shown on every map.
+- About dialog shows the real app version instead of 1.0.
+
+### Changed
+- Map tiles are kept in the app's data instead of its cache, so the system does not remove saved areas.
+- The chosen federal state is remembered.
+
 ## [2.1.1] - 2026-12-14
 
 ### Fixed

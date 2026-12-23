@@ -1,9 +1,9 @@
 package com.noxvision.app.hunting.maps
 
 import android.content.Context
+import com.noxvision.app.CameraSettings
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.ITileSource
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import java.io.File
@@ -18,15 +18,27 @@ class OfflineMapManager(context: Context) {
         Configuration.getInstance().load(context, context.getSharedPreferences("osmdroid", Context.MODE_PRIVATE))
         Configuration.getInstance().userAgentValue = "NoxVision/${context.packageManager.getPackageInfo(context.packageName, 0).versionName}"
 
-        // Set tile cache location
-        val tileCache = File(context.cacheDir, "osmdroid/tiles")
+        // Saved areas must survive "clear cache" and low storage, so tiles are not in cacheDir.
+        val tileCache = File(context.filesDir, "osmdroid/tiles")
         if (!tileCache.exists()) {
-            tileCache.mkdirs()
+            tileCache.parentFile?.mkdirs()
+            // Location up to 2.1.x; keep what is already there.
+            val oldCache = File(context.cacheDir, "osmdroid/tiles")
+            if (!oldCache.renameTo(tileCache)) tileCache.mkdirs()
         }
         Configuration.getInstance().osmdroidTileCache = tileCache
     }
 
-    fun getTileSource(): ITileSource = TileSourceFactory.MAPNIK
+    /** The map chosen by the user. */
+    var source: MapSource = CameraSettings.getMapSource(appContext)
+        private set
+
+    fun selectSource(newSource: MapSource) {
+        source = newSource
+        CameraSettings.setMapSource(appContext, newSource)
+    }
+
+    fun getTileSource(): ITileSource = source.tileSource
 
     /** A MapView whose missing tiles load over mobile data even while the camera is connected. */
     fun createMapView(context: Context): MapView =

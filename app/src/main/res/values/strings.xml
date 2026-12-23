@@ -265,7 +265,6 @@
     <string name="all_genders">Alle</string>
     <string name="in_days">in %1$d Tagen</string>
     <string name="starts_on">Beginnt am %1$d. %2$s</string>
-    <string name="hunting_seasons_note">Hinweis: Angezeigte Zeiten entsprechen den Bundesjagdzeiten. Länderspezifische Abweichungen sind möglich.</string>
 
     <!-- Map Screen -->
     <string name="my_location">Meine Position</string>
@@ -461,18 +460,6 @@
     <string name="support_hint_text">Gefällt dir NoxVision? Mit einem kleinen Trinkgeld hilfst du, weitere Kameras zu testen.</string>
     <string name="support_hint_action">Unterstützen</string>
     <string name="support_hint_dismiss">Nicht mehr anzeigen</string>
-    <string name="whatsnew_design_title">Neues Design</string>
-    <string name="whatsnew_design_text">Schwarzes Design, Live-Bild über den ganzen Bildschirm und Bedienelemente, die sich von selbst ausblenden. Unten wechselst du zwischen Live, Galerie, Revier und Mehr.</string>
-    <string name="whatsnew_redlight_title">Rotlicht-Modus</string>
-    <string name="whatsnew_redlight_text">Färbt die App rot, damit deine Augen an die Dunkelheit gewöhnt bleiben – auf Wunsch automatisch ab Sonnenuntergang.</string>
-    <string name="whatsnew_hunt_title">Revier</string>
-    <string name="whatsnew_hunt_text">Tagzeit für Schalenwild, Wind und Windverlauf, passende Hochsitze für den aktuellen Wind und deine Strecke im Jagdjahr.</string>
-    <string name="whatsnew_records_title">Abschuss-Erfassung</string>
-    <string name="whatsnew_records_text">Datum und Uhrzeit, Stand, Schussentfernung, Kaliber, Wildmarke und Trichinenprobe. Streckenliste pro Jagdjahr als CSV oder PDF.</string>
-    <string name="whatsnew_connection_title">Stabilere Verbindung</string>
-    <string name="whatsnew_connection_text">Der Stream bleibt beim Drehen erhalten, Fehler werden Schritt für Schritt erklärt und das Wetter lädt auch bei Kameraverbindung über mobile Daten.</string>
-    <string name="whatsnew_setup_title">Einrichtung und Log</string>
-    <string name="whatsnew_setup_text">Neue Ersteinrichtung mit WLAN, Passwort und IP. Das System-Log lässt sich kopieren und teilen.</string>
     <string-array name="beaufort_names">
         <item>Windstille</item>
         <item>Leiser Zug</item>
@@ -490,4 +477,58 @@
     </string-array>
     <string name="latency_ms" translatable="false">%1$d ms</string>
     <string name="connect_help">Klappt es nicht? Hilfe zur Verbindung</string>
+
+    <!-- 2.2.0 -->
+    <string name="seasons_disclaimer_title">Keine Haftung für die Richtigkeit</string>
+    <string name="seasons_disclaimer_text">Alle Angaben ohne Gewähr. NoxVision übernimmt keine Haftung für Richtigkeit, Vollständigkeit und Aktualität. Verbindlich sind nur die amtliche Verordnung und die Auskunft deiner Jagdbehörde. Beachte auch Abschussplan, örtliche Schonzeiten und den Schutz der Elterntiere (§ 22 Abs. 4 BJagdG), der auch bei ganzjähriger Jagdzeit gilt.</string>
+    <string name="seasons_source">Quelle: %1$s, Stand %2$s</string>
+    <string name="seasons_checked_official">Am %1$s mit dem amtlichen Text abgeglichen.</string>
+    <string name="seasons_checked_gazette">Am %1$s mit dem Gesetzblatt abgeglichen. Eine aktuelle Gesamtfassung wurde nicht gefunden, spätere Änderungen sind nicht ausgeschlossen. Bitte vor der Jagd bei der Jagdbehörde nachfragen.</string>
+    <string name="seasons_outdated">Diese Jagdzeiten sind möglicherweise veraltet. Aktualisiere die App und frage deine Jagdbehörde.</string>
+    <string name="seasons_open_source">Verordnung öffnen</string>
+    <string name="seasons_not_listed_note">Nicht aufgeführte Arten: hier gibt es keine Angabe, frage vor der Jagd deine Jagdbehörde. Für den Wolf gibt es in keinem Land eine allgemeine Jagdzeit in dieser App; es gelten nur behördliche Regelungen.</string>
+    <string name="season_all_year">ganzjährig</string>
+    <string name="season_closed">keine Jagdzeit</string>
+    <string name="season_conditional">nur unter Bedingung</string>
+    <string name="photo_copy_failed">Das Foto konnte nicht gespeichert werden. Wähle es bitte erneut aus.</string>
+    <string name="delete_entry_tracking_hint">Zugeordnete Wegpunkte und Wege der Nachsuche werden ebenfalls gelöscht.</string>
+    <string name="stream_reconnecting">Verbindung unterbrochen. Neuer Versuch (%1$d)…</string>
+    <string name="map_source">Kartenquelle</string>
+    <string name="map_source_osm">OpenStreetMap</string>
+    <string name="map_source_bkg">TopPlusOpen (amtlich, BKG)</string>
+    <string name="map_save_area">Ausschnitt offline speichern</string>
+    <string name="map_save_area_bkg_only">Nur mit der amtlichen Karte erlaubt</string>
+    <string name="map_save_area_text">%1$d Kartenteile werden geladen, etwa %2$d MB. Lass die Karte so lange geöffnet.</string>
+    <string name="map_area_too_large">Der Ausschnitt ist zu groß. Zoome näher an dein Revier heran.</string>
+    <string name="map_download_progress">Lade Karte: %1$d von %2$d</string>
+    <string name="map_download_done">Der Ausschnitt ist offline verfügbar.</string>
+    <string name="map_download_incomplete">%1$d von %2$d Kartenteilen fehlen. Prüfe die Internetverbindung und speichere den Ausschnitt noch einmal.</string>
+    <string name="tracking_for_kill">Nachsuche für</string>
+    <string name="no_kill_assigned">Kein Abschuss zugeordnet</string>
+    <string name="assign_to_kill">Abschuss zuordnen</string>
+    <string name="track_section">WEG</string>
+    <string name="track_start">Weg aufzeichnen</string>
+    <string name="track_stop">Aufzeichnung beenden</string>
+    <string name="track_hint">Der Weg wird nur aufgezeichnet, solange diese Ansicht offen ist. Das Display bleibt dabei an. Den Weg siehst du auch auf der Karte.</string>
+    <string name="backup">Datensicherung</string>
+    <string name="backup_subtitle">Abschüsse, Hochsitze und Wegpunkte sichern</string>
+    <string name="backup_text">Speichert Abschüsse mit Fotos, Hochsitze, Wegpunkte und Wege in einer Datei. Damit ziehst du auf ein neues Handy um. Beim Einlesen bleibt alles Vorhandene erhalten, doppelte Einträge werden übersprungen.</string>
+    <string name="backup_export">Sicherung speichern</string>
+    <string name="backup_import">Sicherung einlesen</string>
+    <string name="backup_export_done">Gesichert: %1$d Abschüsse, %2$d Hochsitze.</string>
+    <string name="backup_missing_photos">%1$d Fotos waren nicht mehr lesbar und fehlen in der Sicherung.</string>
+    <string name="backup_import_done">Eingelesen: %1$d Abschüsse, %2$d Hochsitze, %3$d Wegpunkte. Schon vorhanden: %4$d.</string>
+    <string name="backup_export_failed">Die Sicherung konnte nicht gespeichert werden.</string>
+    <string name="backup_import_failed">Die Datei konnte nicht eingelesen werden. Es wurde nichts verändert.</string>
+    <string name="backup_privacy_note">Die Datei ist nicht verschlüsselt und enthält die Orte deiner Abschüsse und Hochsitze. Bewahre sie sicher auf.</string>
+    <string name="whatsnew_seasons_title">Jagdzeiten für alle 16 Länder</string>
+    <string name="whatsnew_seasons_text">Jedes Bundesland hat jetzt eigene Jagdzeiten mit Quelle und Stand. Alle Angaben ohne Gewähr.</string>
+    <string name="whatsnew_backup_title">Datensicherung</string>
+    <string name="whatsnew_backup_text">Abschüsse mit Fotos, Hochsitze und Wegpunkte als Datei sichern und auf einem neuen Handy einlesen.</string>
+    <string name="whatsnew_map_title">Karte ohne Netz</string>
+    <string name="whatsnew_map_text">Wähle die amtliche Karte des BKG und speichere dein Revier vorab für unterwegs.</string>
+    <string name="whatsnew_tracking_title">Nachsuche</string>
+    <string name="whatsnew_tracking_text">Zeichne deinen Weg auf und ordne Wegpunkte und Weg einem Abschuss zu.</string>
+    <string name="whatsnew_stream_title">Livebild</string>
+    <string name="whatsnew_stream_text">Das Display bleibt an und der Stream verbindet sich nach einem Abbruch selbst neu. „Automatisch verbinden“ wirkt jetzt beim Start der App.</string>
 </resources>

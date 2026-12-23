@@ -249,7 +249,6 @@
     <string name="all_genders">Wszystkie</string>
     <string name="in_days">za %1$d dni</string>
     <string name="starts_on">Rozpoczyna się %1$d. %2$s</string>
-    <string name="hunting_seasons_note">Uwaga: Wyświetlane okresy odpowiadają federalnym okresom polowań; możliwe są różnice zależne od kraju związkowego.</string>
 
     <!-- Map Screen -->
     <string name="my_location">Moja pozycja</string>
@@ -461,18 +460,6 @@
     <string name="support_hint_text">Podoba Ci się NoxVision? Mały napiwek pomaga testować kolejne kamery.</string>
     <string name="support_hint_action">Wesprzyj</string>
     <string name="support_hint_dismiss">Nie pokazuj ponownie</string>
-    <string name="whatsnew_design_title">Nowy wygląd</string>
-    <string name="whatsnew_design_text">Czarny wygląd, obraz na całym ekranie i sterowanie, które samo się chowa. Na dole: Na żywo, Galeria, Łowisko i Więcej.</string>
-    <string name="whatsnew_redlight_title">Tryb czerwonego światła</string>
-    <string name="whatsnew_redlight_text">Barwi aplikację na czerwono, aby oczy pozostały przyzwyczajone do ciemności – na życzenie automatycznie po zachodzie słońca.</string>
-    <string name="whatsnew_hunt_title">Łowisko</string>
-    <string name="whatsnew_hunt_text">Pora dzienna dla grubej zwierzyny, wiatr i jego przebieg, ambony pasujące do wiatru oraz pokot w roku łowieckim.</string>
-    <string name="whatsnew_records_title">Rejestracja odstrzału</string>
-    <string name="whatsnew_records_text">Data i godzina, stanowisko, odległość strzału, kaliber, znacznik i próbka na włośnie. Lista pokotu na rok łowiecki w CSV lub PDF.</string>
-    <string name="whatsnew_connection_title">Stabilniejsze połączenie</string>
-    <string name="whatsnew_connection_text">Strumień nie przerywa się przy obrocie, błędy są wyjaśniane krok po kroku, a pogoda ładuje się przez dane komórkowe przy połączonej kamerze.</string>
-    <string name="whatsnew_setup_title">Konfiguracja i log</string>
-    <string name="whatsnew_setup_text">Nowa konfiguracja początkowa z Wi-Fi, hasłem i IP. Log systemowy można skopiować i udostępnić.</string>
     <string-array name="beaufort_names">
         <item>Cisza</item>
         <item>Powiew</item>
@@ -489,4 +476,58 @@
         <item>Huragan</item>
     </string-array>
     <string name="connect_help">Nie działa? Pomoc w połączeniu</string>
+
+    <!-- 2.2.0 -->
+    <string name="seasons_disclaimer_title">Brak odpowiedzialności za poprawność</string>
+    <string name="seasons_disclaimer_text">Wszystkie dane bez gwarancji. NoxVision nie odpowiada za ich poprawność, kompletność ani aktualność. Wiążące są tylko urzędowe rozporządzenie i właściwy organ łowiecki. Przestrzegaj też planu odstrzału, lokalnych okresów ochronnych i ochrony zwierząt wychowujących młode (§ 22 ust. 4 BJagdG), która obowiązuje także przy polowaniu całorocznym.</string>
+    <string name="seasons_source">Źródło: %1$s, stan na %2$s</string>
+    <string name="seasons_checked_official">Porównano z tekstem urzędowym %1$s.</string>
+    <string name="seasons_checked_gazette">Porównano z dziennikiem urzędowym %1$s. Nie znaleziono aktualnego tekstu jednolitego, późniejsze zmiany nie są wykluczone. Przed polowaniem zapytaj organ łowiecki.</string>
+    <string name="seasons_outdated">Te okresy mogą być nieaktualne. Zaktualizuj aplikację i zapytaj organ łowiecki.</string>
+    <string name="seasons_open_source">Otwórz rozporządzenie</string>
+    <string name="seasons_not_listed_note">Gatunki niewymienione: brak danych, przed polowaniem zapytaj organ łowiecki. Aplikacja nie podaje ogólnego okresu polowań na wilka w żadnym kraju związkowym; obowiązują tylko decyzje urzędowe.</string>
+    <string name="season_all_year">cały rok</string>
+    <string name="season_closed">brak okresu</string>
+    <string name="season_conditional">tylko warunkowo</string>
+    <string name="photo_copy_failed">Nie udało się zapisać zdjęcia. Wybierz je ponownie.</string>
+    <string name="delete_entry_tracking_hint">Usunięte zostaną także przypisane punkty i trasy poszukiwań.</string>
+    <string name="stream_reconnecting">Połączenie przerwane. Kolejna próba (%1$d)…</string>
+    <string name="map_source">Źródło mapy</string>
+    <string name="map_source_osm">OpenStreetMap</string>
+    <string name="map_source_bkg">TopPlusOpen (urzędowa, BKG)</string>
+    <string name="map_save_area">Zapisz obszar offline</string>
+    <string name="map_save_area_bkg_only">Dozwolone tylko z mapą urzędową</string>
+    <string name="map_save_area_text">Zostanie wczytanych %1$d części mapy, około %2$d MB. Nie zamykaj mapy w tym czasie.</string>
+    <string name="map_area_too_large">Obszar jest za duży. Przybliż swój obwód.</string>
+    <string name="map_download_progress">Wczytywanie mapy: %1$d z %2$d</string>
+    <string name="map_download_done">Obszar jest dostępny offline.</string>
+    <string name="map_download_incomplete">Brakuje %1$d z %2$d części mapy. Sprawdź internet i zapisz obszar ponownie.</string>
+    <string name="tracking_for_kill">Poszukiwanie dla</string>
+    <string name="no_kill_assigned">Brak przypisanego odstrzału</string>
+    <string name="assign_to_kill">Przypisz do odstrzału</string>
+    <string name="track_section">TRASA</string>
+    <string name="track_start">Nagraj trasę</string>
+    <string name="track_stop">Zakończ nagrywanie</string>
+    <string name="track_hint">Trasa jest nagrywana tylko, gdy ten ekran jest otwarty. Wyświetlacz pozostaje włączony. Trasę widać też na mapie.</string>
+    <string name="backup">Kopia zapasowa</string>
+    <string name="backup_subtitle">Zapisz odstrzały, ambony i punkty</string>
+    <string name="backup_text">Zapisuje odstrzały ze zdjęciami, ambony, punkty i trasy w jednym pliku, np. do przeniesienia na nowy telefon. Import zachowuje istniejące dane i pomija duplikaty.</string>
+    <string name="backup_export">Zapisz kopię</string>
+    <string name="backup_import">Wczytaj kopię</string>
+    <string name="backup_export_done">Zapisano: odstrzały %1$d, ambony %2$d.</string>
+    <string name="backup_missing_photos">Nie udało się odczytać zdjęć: %1$d. Brakuje ich w kopii.</string>
+    <string name="backup_import_done">Wczytano: odstrzały %1$d, ambony %2$d, punkty %3$d. Już istniały: %4$d.</string>
+    <string name="backup_export_failed">Nie udało się zapisać kopii.</string>
+    <string name="backup_import_failed">Nie udało się wczytać pliku. Nic nie zmieniono.</string>
+    <string name="backup_privacy_note">Plik nie jest szyfrowany i zawiera lokalizacje odstrzałów i ambon. Przechowuj go bezpiecznie.</string>
+    <string name="whatsnew_seasons_title">Okresy dla 16 krajów związkowych</string>
+    <string name="whatsnew_seasons_text">Każdy kraj związkowy ma własne okresy ze źródłem i datą. Dane bez gwarancji.</string>
+    <string name="whatsnew_backup_title">Kopia zapasowa</string>
+    <string name="whatsnew_backup_text">Zapisz odstrzały ze zdjęciami, ambony i punkty w pliku i wczytaj je na nowym telefonie.</string>
+    <string name="whatsnew_map_title">Mapa bez zasięgu</string>
+    <string name="whatsnew_map_text">Wybierz urzędową mapę BKG i zapisz swój obwód z wyprzedzeniem.</string>
+    <string name="whatsnew_tracking_title">Poszukiwanie</string>
+    <string name="whatsnew_tracking_text">Nagraj trasę i przypisz punkty oraz trasę do odstrzału.</string>
+    <string name="whatsnew_stream_title">Obraz na żywo</string>
+    <string name="whatsnew_stream_text">Wyświetlacz pozostaje włączony, a obraz sam wznawia połączenie. Automatyczne łączenie działa teraz przy starcie aplikacji.</string>
 </resources>

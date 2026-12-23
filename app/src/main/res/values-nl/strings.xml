@@ -249,7 +249,6 @@
     <string name="all_genders">Alle</string>
     <string name="in_days">over %1$d dagen</string>
     <string name="starts_on">Begint op %1$d. %2$s</string>
-    <string name="hunting_seasons_note">Opmerking: De getoonde tijden komen overeen met de federale jachtperioden. Afwijkingen per deelstaat zijn mogelijk.</string>
 
     <!-- Map Screen -->
     <string name="my_location">Mijn locatie</string>
@@ -461,18 +460,6 @@
     <string name="support_hint_text">Bevalt NoxVision? Een kleine fooi helpt om meer camera’s te testen.</string>
     <string name="support_hint_action">Steunen</string>
     <string name="support_hint_dismiss">Niet meer tonen</string>
-    <string name="whatsnew_design_title">Nieuw ontwerp</string>
-    <string name="whatsnew_design_text">Zwart ontwerp, beeld over het hele scherm en bediening die vanzelf verdwijnt. Onderaan wissel je tussen Live, Galerij, Jacht en Meer.</string>
-    <string name="whatsnew_redlight_title">Roodlichtmodus</string>
-    <string name="whatsnew_redlight_text">Kleurt de app rood zodat je ogen aan het donker gewend blijven – desgewenst automatisch na zonsondergang.</string>
-    <string name="whatsnew_hunt_title">Jacht</string>
-    <string name="whatsnew_hunt_text">Wettelijke dagtijd voor grofwild, wind en windverloop, hoogzitten die passen bij de huidige wind en je tableau van het jachtjaar.</string>
-    <string name="whatsnew_records_title">Afschotregistratie</string>
-    <string name="whatsnew_records_text">Datum en tijd, hoogzit, schotafstand, kaliber, merk en trichinemonster. Afschotlijst per jachtjaar als CSV of PDF.</string>
-    <string name="whatsnew_connection_title">Stabielere verbinding</string>
-    <string name="whatsnew_connection_text">De stream blijft bij draaien behouden, fouten worden stap voor stap uitgelegd en het weer laadt via mobiele data als de camera verbonden is.</string>
-    <string name="whatsnew_setup_title">Instellen en log</string>
-    <string name="whatsnew_setup_text">Nieuwe eerste installatie met wifi, wachtwoord en IP. Het systeemlog kan worden gekopieerd en gedeeld.</string>
     <string-array name="beaufort_names">
         <item>Windstil</item>
         <item>Zwak</item>
@@ -489,4 +476,58 @@
         <item>Orkaan</item>
     </string-array>
     <string name="connect_help">Lukt het niet? Hulp bij verbinden</string>
+
+    <!-- 2.2.0 -->
+    <string name="seasons_disclaimer_title">Geen aansprakelijkheid voor juistheid</string>
+    <string name="seasons_disclaimer_text">Alle gegevens zonder garantie. NoxVision is niet aansprakelijk voor juistheid, volledigheid en actualiteit. Alleen de officiële verordening en je jachtautoriteit zijn bindend. Let ook op het afschotplan, lokale gesloten tijden en de bescherming van ouderdieren (§ 22 lid 4 BJagdG), die ook geldt als de jacht het hele jaar open is.</string>
+    <string name="seasons_source">Bron: %1$s, stand %2$s</string>
+    <string name="seasons_checked_official">Op %1$s vergeleken met de officiële tekst.</string>
+    <string name="seasons_checked_gazette">Op %1$s vergeleken met het officiële publicatieblad. Er is geen actuele geconsolideerde versie gevonden, latere wijzigingen zijn niet uitgesloten. Vraag het vóór de jacht na bij de jachtautoriteit.</string>
+    <string name="seasons_outdated">Deze jachttijden zijn mogelijk verouderd. Werk de app bij en vraag je jachtautoriteit.</string>
+    <string name="seasons_open_source">Verordening openen</string>
+    <string name="seasons_not_listed_note">Niet vermelde soorten: hier geen gegevens, vraag vóór de jacht je jachtautoriteit. Deze app vermeldt in geen enkele deelstaat een algemene jachttijd voor de wolf; alleen officiële besluiten gelden.</string>
+    <string name="season_all_year">hele jaar</string>
+    <string name="season_closed">geen jachttijd</string>
+    <string name="season_conditional">alleen onder voorwaarde</string>
+    <string name="photo_copy_failed">De foto kon niet worden opgeslagen. Kies hem opnieuw.</string>
+    <string name="delete_entry_tracking_hint">Toegewezen waypoints en routes van de nazoek worden ook verwijderd.</string>
+    <string name="stream_reconnecting">Verbinding verbroken. Nieuwe poging (%1$d)…</string>
+    <string name="map_source">Kaartbron</string>
+    <string name="map_source_osm">OpenStreetMap</string>
+    <string name="map_source_bkg">TopPlusOpen (officieel, BKG)</string>
+    <string name="map_save_area">Gebied offline opslaan</string>
+    <string name="map_save_area_bkg_only">Alleen toegestaan met de officiële kaart</string>
+    <string name="map_save_area_text">%1$d kaartdelen worden geladen, ongeveer %2$d MB. Houd de kaart zolang open.</string>
+    <string name="map_area_too_large">Het gebied is te groot. Zoom in op je jachtveld.</string>
+    <string name="map_download_progress">Kaart laden: %1$d van %2$d</string>
+    <string name="map_download_done">Het gebied is offline beschikbaar.</string>
+    <string name="map_download_incomplete">%1$d van %2$d kaartdelen ontbreken. Controleer de internetverbinding en sla het gebied opnieuw op.</string>
+    <string name="tracking_for_kill">Nazoek voor</string>
+    <string name="no_kill_assigned">Geen afschot toegewezen</string>
+    <string name="assign_to_kill">Aan afschot toewijzen</string>
+    <string name="track_section">ROUTE</string>
+    <string name="track_start">Route opnemen</string>
+    <string name="track_stop">Opname stoppen</string>
+    <string name="track_hint">De route wordt alleen opgenomen zolang dit scherm open is. Het display blijft aan. Je ziet de route ook op de kaart.</string>
+    <string name="backup">Back-up</string>
+    <string name="backup_subtitle">Afschot, hoogzitten en waypoints opslaan</string>
+    <string name="backup_text">Slaat afschot met foto\'s, hoogzitten, waypoints en routes op in één bestand, voor een nieuwe telefoon. Bij het inlezen blijft alles bestaan; dubbele items worden overgeslagen.</string>
+    <string name="backup_export">Back-up opslaan</string>
+    <string name="backup_import">Back-up inlezen</string>
+    <string name="backup_export_done">Opgeslagen: %1$d keer afschot, %2$d hoogzitten.</string>
+    <string name="backup_missing_photos">%1$d foto\'s waren niet meer leesbaar en ontbreken in de back-up.</string>
+    <string name="backup_import_done">Ingelezen: %1$d keer afschot, %2$d hoogzitten, %3$d waypoints. Al aanwezig: %4$d.</string>
+    <string name="backup_export_failed">De back-up kon niet worden opgeslagen.</string>
+    <string name="backup_import_failed">Het bestand kon niet worden ingelezen. Er is niets gewijzigd.</string>
+    <string name="backup_privacy_note">Het bestand is niet versleuteld en bevat de locaties van je afschot en hoogzitten. Bewaar het veilig.</string>
+    <string name="whatsnew_seasons_title">Jachttijden voor alle 16 deelstaten</string>
+    <string name="whatsnew_seasons_text">Elke deelstaat heeft nu eigen jachttijden met bron en datum. Zonder garantie.</string>
+    <string name="whatsnew_backup_title">Back-up</string>
+    <string name="whatsnew_backup_text">Sla afschot met foto\'s, hoogzitten en waypoints op en lees ze in op een nieuwe telefoon.</string>
+    <string name="whatsnew_map_title">Kaart zonder bereik</string>
+    <string name="whatsnew_map_text">Kies de officiële kaart van het BKG en sla je jachtveld vooraf op.</string>
+    <string name="whatsnew_tracking_title">Nazoek</string>
+    <string name="whatsnew_tracking_text">Neem je route op en wijs waypoints en route toe aan een afschot.</string>
+    <string name="whatsnew_stream_title">Livebeeld</string>
+    <string name="whatsnew_stream_text">Het display blijft aan en de stream maakt zelf opnieuw verbinding. Automatisch verbinden werkt nu bij het starten van de app.</string>
 </resources>

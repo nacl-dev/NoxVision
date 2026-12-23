@@ -39,6 +39,7 @@ jobs:
           path: |
             app/build/reports/
             app/build/test-results/
+            app/schemas/
           retention-days: 14
 
       - name: Upload UI screenshots

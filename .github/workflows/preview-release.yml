@@ -74,4 +74,8 @@ jobs:
             - Release variant with R8, signed with a debug key. Android will ask to allow installing from this source.
             - arm64 devices only, Android 7.0+.
 
+            **Jagdzeiten:** Alle Angaben ohne Gewähr, verbindlich ist nur die amtliche Verordnung.
+
+            **Hunting seasons:** no liability for accuracy; only the official ordinance is binding.
+
             See CHANGELOG.md for what changed.

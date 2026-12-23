@@ -5,6 +5,7 @@ import android.os.Looper
 import android.view.SurfaceView
 import com.noxvision.app.CameraApiClient
 import com.noxvision.app.CameraSettings
+import com.noxvision.app.DeviceInfo
 import com.noxvision.app.NightMode
 import com.noxvision.app.camera.CameraSessionController
 import com.noxvision.app.camera.SessionEvent
@@ -115,6 +116,37 @@ class LiveViewModelTest {
         assertEquals(0, session.connectCalls)
         assertEquals(0, session.disconnectCalls)
     }
+
+    @Test
+    fun autoConnectWaitsForTheFirstRealConnection() {
+        CameraSettings.setAutoConnectEnabled(app, true)
+        viewModel.autoConnectOnLaunch()
+        assertEquals(0, session.connectCalls)
+
+        rememberCamera()
+        viewModel.autoConnectOnLaunch()
+        assertEquals(1, session.connectCalls)
+
+        // Already connected: nothing to do.
+        viewModel.autoConnectOnLaunch()
+        assertEquals(1, session.connectCalls)
+    }
+
+    @Test
+    fun autoConnectRespectsTheSwitch() {
+        rememberCamera()
+        CameraSettings.setAutoConnectEnabled(app, false)
+        viewModel.autoConnectOnLaunch()
+        assertEquals(0, session.connectCalls)
+    }
+
+    private fun rememberCamera() = CameraSettings.saveDeviceInfo(
+        app,
+        DeviceInfo(
+            deviceName = "TE211M", cameraName = "", videoWidth = 256, videoHeight = 192, videoFps = 25,
+            measureGear = 0, cameraLens = "", measureRange = ""
+        )
+    )
 
     @Test
     fun toggleConnectionSwitchesBetweenConnectAndDisconnect() {

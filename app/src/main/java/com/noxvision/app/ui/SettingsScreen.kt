@@ -591,35 +591,34 @@ private fun ConnectionSettingsPage(
             }
         )
 
-        if (autoConnectEnabled) {
-            OutlinedTextField(
-                value = editingSsid,
-                onValueChange = {
-                    editingSsid = it
-                    onWifiSsidChange(it)
-                },
-                label = { Text(stringResource(R.string.wifi_ssid)) },
-                supportingText = { Text(stringResource(R.string.wifi_ssid_hint)) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                colors = nightTextFieldColors()
-            )
+        // Needed for connecting by hand as well, so shown regardless of the switch.
+        OutlinedTextField(
+            value = editingSsid,
+            onValueChange = {
+                editingSsid = it
+                onWifiSsidChange(it)
+            },
+            label = { Text(stringResource(R.string.wifi_ssid)) },
+            supportingText = { Text(stringResource(R.string.wifi_ssid_hint)) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            colors = nightTextFieldColors()
+        )
 
-            OutlinedTextField(
-                value = editingPassword,
-                onValueChange = {
-                    editingPassword = it
-                    onWifiPasswordChange(it)
-                },
-                label = { Text(stringResource(R.string.wifi_password)) },
-                supportingText = { Text(stringResource(R.string.wifi_password_hint)) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                colors = nightTextFieldColors()
-            )
-        }
+        OutlinedTextField(
+            value = editingPassword,
+            onValueChange = {
+                editingPassword = it
+                onWifiPasswordChange(it)
+            },
+            label = { Text(stringResource(R.string.wifi_password)) },
+            supportingText = { Text(stringResource(R.string.wifi_password_hint)) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            colors = nightTextFieldColors()
+        )
 
         Spacer(modifier = Modifier.height(32.dp))
     }

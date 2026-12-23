@@ -27,6 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -79,7 +80,7 @@ fun AboutDialogContent(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = stringResource(R.string.version, "1.0"),
+                            text = stringResource(R.string.version, appVersionName(LocalContext.current)),
                             color = NightColors.primary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp
@@ -211,3 +212,6 @@ fun AboutDialogContent(
         textContentColor = NightColors.onSurface
     )
 }
+
+private fun appVersionName(context: android.content.Context): String =
+    runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
