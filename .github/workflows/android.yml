@@ -28,6 +28,12 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
 
+      # TEMPORARY, removed before merge: exports schema 3 for the commit.
+      - name: Print new schema
+        run: |
+          ./gradlew kspDebugKotlin
+          echo SCHEMA-BEGIN; base64 -w 200 app/schemas/*/3.json; echo SCHEMA-END
+
       - name: Unit tests, lint, release build (R8)
         run: ./gradlew --stacktrace testDebugUnitTest lintDebug assembleRelease
 
@@ -41,6 +47,15 @@ jobs:
             app/build/test-results/
             app/schemas/
           retention-days: 14
+
+      # TEMPORARY, removed before merge.
+      - name: Print new screenshots
+        if: always()
+        run: |
+          for n in seasons_phone seasons tracking backup map_attribution; do
+            f=app/build/outputs/screenshots/$n.png
+            [ -f $f ] && { echo "PNG-BEGIN $n"; base64 -w 1000 $f; echo PNG-END; }
+          done; true
 
       - name: Upload UI screenshots
         if: always()
